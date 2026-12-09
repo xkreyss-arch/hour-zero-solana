@@ -34,13 +34,15 @@ itself, so every number can be audited against the snapshot in
 `data/latest.json`.
 
 **What the shipped snapshot actually measures:** the snapshot in this repo
-is a labelled SAMPLE — n=30 pools (40 raw rows, 27 tokens), 1 of 5 cohorts
-measured, all pools 72–111 seconds old. Active-Alive at 0–1h is 18/30 =
-60.0% (Wilson 95% CI 42.3–75.4%). The 1–6h, 6–24h, 1–7d and 7–30d cohorts
-are n=0 in this snapshot — **not measured**, so there are no 7-day or
-30-day numbers in the shipped sample and no curve is drawn (one age slice
-is not a trend). A live fetch with the CoinGecko Analyst key fills the
-other cohorts; see [Run it](#run-it).
+is LIVE — n=489 pools (473 tokens), all 5 cohorts measured, from the
+CoinGecko Pro API (Analyst plan), snapshot 2026-12-09T01:19:59Z.
+Active-Alive at 0–1h is 58/100 = 58.0% (Wilson 95% CI 48.2–67.2%); 1–6h
+46/100 = 46.0%, 6–24h 69/100 = 69.0%, 1–7d 49/100 = 49.0%, 7–30d 0/89 =
+0.0%. The 7–30d cohort is 89 pools from a single 2.6-minute slice just over
+7 days old with no trades in 24h — it is not a survival rate across 7–30
+days. Cohort membership follows the snapshot's own per-cohort created-at
+windows; the page reproduces the snapshot's cohort table exactly (see
+`site/app.js`, "Cohort assignment").
 
 ## What it shows
 
