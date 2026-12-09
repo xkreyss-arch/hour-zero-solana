@@ -4,11 +4,18 @@
 Collects Solana pool data from the CoinGecko onchain API and computes
 per-cohort survival aggregates, writing data/latest.json (+ a dated copy
 under data/snapshots/) and the raw API responses under data/raw/.
+The snapshot is also mirrored to site/data/latest.json, which is the
+file the page renders — the site never reads data/latest.json directly.
 
 Two modes:
-  * Live mode (default): needs a CoinGecko Pro "Analyst" key in .env
-    (COINGECKO_API_KEY) or the environment. Calls the Pro API megafilter
-    endpoint per age cohort, pages 1-2 per cohort.
+  * Live mode (default): needs a CoinGecko Pro "Analyst" key. The key is
+    obtained in memory only via the Secure Vault surrogate
+    (connector custom.coingecko), falling back to COINGECKO_API_KEY from
+    the environment or a local .env. Calls the Pro API megafilter
+    endpoint per age cohort, pages 1-6 per cohort at the documented 20/page
+    (120 raw/cohort, 30 calls total), capped at 100 pools/cohort after
+    dedup by pool address (keeping the LAST row per address).
+  * Sample mode (--sample): no key. Calls the keyless Demo API
   * Sample mode (--sample): no key. Calls the keyless Demo API
     /onchain/networks/solana/new_pools, pages 1-3. This endpoint only
     returns pools created in the past 48h, so cohorts older than 48h
@@ -31,6 +38,7 @@ Usage:
 import argparse
 import json
 import os
+import random
 import statistics
 import sys
 import time
@@ -51,22 +59,45 @@ COHORTS = [
     {"id": "168-720h", "age_label": "7-30d", "age_hours_min": 168, "age_hours_max": 720},
 ]
 
-MAX_POOLS_PER_COHORT = 40
+MAX_POOLS_PER_COHORT = 100
 
 ALIVE_RESERVE_MIN_USD = 1000.0
-RESERVE_TIERS_USD = (1000, 10000, 100000)
+ALIVE_VOLUME_MIN_USD = 10.0
+ALIVE_TX_MIN = 2
+STRICT_VOLUME_MIN_USD = 100.0
+STRICT_TX_MIN = 5
+RESERVE_TIERS_USD = (100, 1000, 10000, 100000)
+
+# Venue (DEX) -> launchpad where known. Anything not listed here is
+# "unknown/AMM" — never guessed. (Framework §5.7: venue = DEX, not launchpad.)
+LAUNCHPAD_MAP = {
+    "pump-fun": "Pump.fun",
+    "meteora-dbc": "Meteora DBC",
+}
+
+
+def launchpad_for_dex(dex):
+    """Launchpad name where known, else 'unknown/AMM' (never guessed)."""
+    return LAUNCHPAD_MAP.get(dex or "", "unknown/AMM")
 
 PRO_BASE = "https://pro-api.coingecko.com/api/v3"
 DEMO_BASE = "https://api.coingecko.com/api/v3"
 GT_BASE = "https://api.geckoterminal.com/api/v2"
 
-LIVE_SLEEP_SECONDS = 1.0        # well under the Analyst 500 RPM limit
+LIVE_SLEEP_SECONDS = 1.5         # well under the Analyst 500 RPM limit
+LIVE_JITTER_SECONDS = 0.3      # +/- jitter on the live sleep (40 RPM, 8% of cap)
 SAMPLE_SLEEP_SECONDS = 20.0     # Demo plan is rate-limited (30 calls/min);
                                # keyless new_pools is gated even harder in
                                # practice (~1 call per short window), so be
                                # gentle and tolerate partial fetches (below).
 SAMPLE_MAX_PAGES = 3
-LIVE_MAX_PAGES = 2
+LIVE_MAX_PAGES = 6
+LIVE_PER_PAGE = 20  # documented megafilter page size is 20; no per_page param exists
+
+
+def live_sleep():
+    """Sleep between live calls: 1.5s +/- 0.3s jitter."""
+    time.sleep(LIVE_SLEEP_SECONDS + random.uniform(-LIVE_JITTER_SECONDS, LIVE_JITTER_SECONDS))
 
 
 # ---------------------------------------------------------------------------
@@ -108,8 +139,9 @@ def median_or_none(values):
 
 
 def pct(part, whole):
+    """Percentage, or None when n=0 (never 0.0% — 'not measured')."""
     if not whole:
-        return 0.0
+        return None
     return round(100.0 * part / whole, 2)
 
 
@@ -117,18 +149,36 @@ def pct(part, whole):
 # HTTP
 # ---------------------------------------------------------------------------
 
-def http_get_json(url, headers=None, max_retries=3, keyless=False):
+def _apply_vault_credential(request):
+    """Attach the CoinGecko Analyst key via the Secure Vault surrogate.
+
+    The real key is never in this process: dynamic_credentials returns an
+    hsurr: surrogate which authd swaps in on the approved request to
+    pro-api.coingecko.com. Raises DynamicCredentialError (surfaced to the
+    caller) if the vault cannot supply it.
+    """
+    sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
+    from dynamic_credentials import add_surrogate_to_request
+    add_surrogate_to_request(request, "custom.coingecko",
+                             allowed_hosts=["pro-api.coingecko.com"])
+
+
+def http_get_json(url, headers=None, max_retries=3, keyless=False, vault=False):
     """GET a URL, return parsed JSON.
 
-    Handles 429 by honouring Retry-After (or waiting 60s) and retrying;
+    Handles 429 by honouring Retry-After (capped at 300s) and retrying;
     raises a clear RuntimeError on 401 or on repeated failure. Never
-    logs headers (they may contain the API key).
+    logs headers (they may contain the API key). When vault=True the
+    credential is attached via the Secure Vault surrogate instead of a
+    header value passed in.
     """
     headers = dict(headers or {})
     headers.setdefault("Accept", "application/json")
     last_error = None
     for attempt in range(1, max_retries + 1):
         req = urllib.request.Request(url, headers=headers, method="GET")
+        if vault:
+            _apply_vault_credential(req)
         try:
             with urllib.request.urlopen(req, timeout=60) as resp:
                 return json.loads(resp.read().decode("utf-8"))
@@ -157,7 +207,7 @@ def http_get_json(url, headers=None, max_retries=3, keyless=False):
                         "aborting. Server said: %s" % (max_retries, body)
                     )
                 retry_after = e.headers.get("Retry-After") if e.headers else None
-                wait = float(retry_after) if retry_after else 60.0
+                wait = min(float(retry_after), 300.0) if retry_after else 60.0
                 print("  429 rate-limited; waiting %.0fs before retry %d/%d ..."
                       % (wait, attempt + 1, max_retries), file=sys.stderr)
                 time.sleep(wait)
@@ -220,8 +270,43 @@ def normalise_pool(item, snapshot_time, token_symbols=None):
 
 
 def is_alive(pool):
-    """Alive = reserve >= $1,000 AND h24 volume > $0 (see SPEC.md)."""
+    """Active-Alive (HEADLINE, framework §5.2): reserve >= $1,000 AND
+    h24 volume >= $10 AND h24 tx count >= 2 at snapshot time."""
+    return (pool["reserve_in_usd"] >= ALIVE_RESERVE_MIN_USD
+            and pool["volume_h24_usd"] >= ALIVE_VOLUME_MIN_USD
+            and pool["tx_count_h24"] >= ALIVE_TX_MIN)
+
+
+def is_alive_legacy(pool):
+    """Legacy Alive (sensitivity comparator only, never the headline):
+    reserve >= $1,000 AND h24 volume > $0."""
     return pool["reserve_in_usd"] >= ALIVE_RESERVE_MIN_USD and pool["volume_h24_usd"] > 0
+
+
+def is_strict_alive(pool):
+    """Strict Alive (robustness check): reserve >= $1,000 AND h24 volume
+    >= $100 AND h24 tx count >= 5."""
+    return (pool["reserve_in_usd"] >= ALIVE_RESERVE_MIN_USD
+            and pool["volume_h24_usd"] >= STRICT_VOLUME_MIN_USD
+            and pool["tx_count_h24"] >= STRICT_TX_MIN)
+
+
+def dedup_pools(rows):
+    """Dedup by pool address BEFORE the per-cohort cap, keeping the LAST
+    row per address (framework §5.4 tie-break). Rows without an address
+    are kept as-is (they cannot collide)."""
+    by_address = {}
+    order = []
+    no_address = []
+    for row in rows:
+        addr = row.get("address")
+        if not addr:
+            no_address.append(row)
+            continue
+        if addr not in by_address:
+            order.append(addr)
+        by_address[addr] = row  # overwrite: last row wins
+    return [by_address[addr] for addr in order] + no_address
 
 
 def cohort_id_for_age(age_hours):
@@ -237,11 +322,20 @@ def cohort_id_for_age(age_hours):
 # Aggregation
 # ---------------------------------------------------------------------------
 
-def aggregate_cohort(cohort_def, pools):
-    """Compute the per-cohort aggregates for one cohort's pool rows."""
+def aggregate_cohort(cohort_def, pools, cohort_meta=None):
+    """Compute the per-cohort aggregates for one cohort's pool rows.
+
+    pools must already be deduped and capped by the caller. cohort_meta
+    (from collect_live) carries n_raw, fetch_status, fetch_error and the
+    min/max pool_created_at of the raw rows.
+    """
     n = len(pools)
     reserves = [p["reserve_in_usd"] for p in pools]
     fdvs = [p["fdv_usd"] for p in pools if p["fdv_usd"] > 0]
+
+    n_active = sum(1 for p in pools if is_alive(p))
+    n_legacy = sum(1 for p in pools if is_alive_legacy(p))
+    n_strict = sum(1 for p in pools if is_strict_alive(p))
 
     by_venue = {}
     for p in pools:
@@ -250,37 +344,65 @@ def aggregate_cohort(cohort_def, pools):
     venue_rows = [
         {
             "dex": dex,
+            "launchpad": launchpad_for_dex(dex),
             "n": len(rows),
+            "n_active_alive": sum(1 for p in rows if is_alive(p)),
             "pct_alive": pct(sum(1 for p in rows if is_alive(p)), len(rows)),
+            "pct_active_alive": pct(sum(1 for p in rows if is_alive(p)), len(rows)),
         }
         for dex, rows in sorted(by_venue.items(), key=lambda kv: -len(kv[1]))
     ]
 
+    created = sorted(p["pool_created_at"] for p in pools if p.get("pool_created_at"))
+    meta = cohort_meta or {}
     result = {
         "id": cohort_def["id"],
         "age_label": cohort_def["age_label"],
         "age_hours_min": cohort_def["age_hours_min"],
         "age_hours_max": cohort_def["age_hours_max"],
         "n": n,
+        "n_raw": meta.get("n_raw", n),
+        "n_deduped": n,
+        "fetch_status": meta.get("fetch_status", "ok"),
+        "fetch_error": meta.get("fetch_error"),
+        "min_pool_created_at": meta.get("min_pool_created_at") or (created[0] if created else None),
+        "max_pool_created_at": meta.get("max_pool_created_at") or (created[-1] if created else None),
         "median_reserve_usd": median_or_none(reserves),
         "median_fdv_usd": median_or_none(fdvs),
+        "pct_reserve_ge_100": pct(sum(1 for r in reserves if r >= 100), n),
         "pct_reserve_ge_1000": pct(sum(1 for r in reserves if r >= 1000), n),
         "pct_reserve_ge_10000": pct(sum(1 for r in reserves if r >= 10000), n),
         "pct_reserve_ge_100000": pct(sum(1 for r in reserves if r >= 100000), n),
         "pct_volume_h24_gt0": pct(sum(1 for p in pools if p["volume_h24_usd"] > 0), n),
-        "pct_alive": pct(sum(1 for p in pools if is_alive(p)), n),
+        "n_active_alive": n_active,
+        "pct_active_alive": pct(n_active, n),
+        "pct_alive": pct(n_active, n),
+        "n_alive_legacy": n_legacy,
+        "pct_alive_legacy": pct(n_legacy, n),
+        "n_strict_alive": n_strict,
+        "pct_strict_alive": pct(n_strict, n),
         "by_venue": venue_rows,
     }
     return result
 
 
-def build_snapshot(source, pools_by_cohort, snapshot_time, endpoints_used, snapshot_note):
+def build_snapshot(source, pools_by_cohort, snapshot_time, endpoints_used, snapshot_note,
+                   cohort_meta=None):
+    """Dedup by pool address BEFORE the cap (keep-last), then cap at
+    MAX_POOLS_PER_COHORT per cohort. Sort/cap semantics are logged in the
+    snapshot note: megafilter sort=pool_created_at_desc, pages 1-6 at
+    20/page (120 raw/cohort), dedup keep-last, cap 100.
+    """
     cohorts = []
     all_pools = []
     for cohort_def in COHORTS:
         rows = pools_by_cohort.get(cohort_def["id"], [])
+        n_raw = len(rows)
+        rows = dedup_pools(rows)
         rows = rows[:MAX_POOLS_PER_COHORT]
-        cohorts.append(aggregate_cohort(cohort_def, rows))
+        meta = dict(cohort_meta or {}).get(cohort_def["id"], {})
+        meta.setdefault("n_raw", n_raw)
+        cohorts.append(aggregate_cohort(cohort_def, rows, meta))
         all_pools.extend(rows)
 
     return {
@@ -291,14 +413,27 @@ def build_snapshot(source, pools_by_cohort, snapshot_time, endpoints_used, snaps
         "pools": all_pools,
         "methodology": {
             "alive_definition": (
-                "Alive = reserve_in_usd >= $1,000 AND volume_usd.h24 > $0 "
-                "at snapshot time."
+                "Active-Alive (headline) = reserve_in_usd >= $1,000 AND "
+                "volume_usd.h24 >= $10 AND tx_count_h24 >= 2 at snapshot "
+                "time. Legacy Alive (comparator) = reserve >= $1,000 AND "
+                "volume_h24 > $0. Strict Alive (robustness) = reserve >= "
+                "$1,000 AND volume_h24 >= $100 AND tx_count_h24 >= 5."
             ),
             "thresholds": {
                 "alive_reserve_usd_min": ALIVE_RESERVE_MIN_USD,
+                "alive_volume_usd_min": ALIVE_VOLUME_MIN_USD,
+                "alive_tx_count_min": ALIVE_TX_MIN,
+                "strict_volume_usd_min": STRICT_VOLUME_MIN_USD,
+                "strict_tx_count_min": STRICT_TX_MIN,
                 "reserve_tiers_usd": list(RESERVE_TIERS_USD),
                 "max_pools_stored_per_cohort": MAX_POOLS_PER_COHORT,
             },
+            "dedup": "by pool address before the cap, keeping the LAST row per address",
+            "sort_cap": (
+                "megafilter sort=pool_created_at_desc, pages 1-6 per cohort "
+                "at 20/page (120 raw/cohort), dedup keep-last by pool "
+                "address, cap 100 pools/cohort"
+            ),
             "endpoints_used": endpoints_used,
         },
     }
@@ -308,32 +443,61 @@ def build_snapshot(source, pools_by_cohort, snapshot_time, endpoints_used, snaps
 # Modes
 # ---------------------------------------------------------------------------
 
-def load_api_key():
-    """Read COINGECKO_API_KEY from the environment or a local .env file.
+_VAULT_ERROR = ""
 
-    The key is returned in memory only and is never printed or written.
+
+def load_api_key():
+    """Return (api_key, use_vault).
+
+    Priority: COINGECKO_API_KEY env var, then the Secure Vault surrogate
+    (connector custom.coingecko — key in memory only, never on disk),
+    then a local .env file. use_vault=True means the credential is
+    attached per-request via the surrogate, so api_key is "".
+    On vault failure _VAULT_ERROR records the exact block for reporting.
     """
+    global _VAULT_ERROR
     key = os.environ.get("COINGECKO_API_KEY", "").strip()
     if key:
-        return key
+        return key, False
+    try:
+        sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
+        from dynamic_credentials import dynamic_credential_entry
+        dynamic_credential_entry("custom.coingecko")
+        return "", True
+    except Exception as e:  # noqa: BLE001 - vault unavailable; fall through
+        _VAULT_ERROR = str(e)
     env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
     if os.path.exists(env_path):
         with open(env_path, "r", encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if line.startswith("COINGECKO_API_KEY="):
-                    return line.split("=", 1)[1].strip().strip('"').strip("'")
-    return ""
+                    return line.split("=", 1)[1].strip().strip('"').strip("'"), False
+    return "", False
 
 
-def collect_live(api_key, snapshot_time):
-    """Live mode: megafilter per cohort, pages 1-2, Pro API."""
-    headers = {"x-cg-pro-api-key": api_key}
+def collect_live(api_key, snapshot_time, use_vault=False):
+    """Live mode: megafilter per cohort, pages 1-6 at 20/page (documented page size), Pro API.
+
+    Sort/cap semantics (framework §5.4/§5.6): sort=pool_created_at_desc,
+    120 raw/cohort max, dedup by pool address keeping the LAST row per
+    address BEFORE the 100/cohort cap (dedup happens in build_snapshot).
+    429 -> honour Retry-After (max 3 attempts) then mark that cohort
+    fetch_failed, never n=0; 401 aborts the whole run. Returns
+    (pools_by_cohort, raw_items, endpoints_used, note, cohort_meta).
+    """
+    headers = {} if use_vault else {"x-cg-pro-api-key": api_key}
     pools_by_cohort = {c["id"]: [] for c in COHORTS}
+    cohort_meta = {c["id"]: {"fetch_status": "ok", "fetch_error": None,
+                             "n_raw": 0, "min_pool_created_at": None,
+                             "max_pool_created_at": None} for c in COHORTS}
     raw_items = []
     endpoints_used = []
 
     for cohort in COHORTS:
+        cohort_raw = 0
+        created = []
+        failed = None
         for page in range(1, LIVE_MAX_PAGES + 1):
             params = {
                 "networks": "solana",
@@ -351,9 +515,17 @@ def collect_live(api_key, snapshot_time):
                 % (cohort["age_hours_min"], cohort["age_hours_max"], page)
             )
             print("  live: cohort %s page %d ..." % (cohort["id"], page))
-            payload = http_get_json(url, headers=headers)
+            try:
+                payload = http_get_json(url, headers=headers, vault=use_vault)
+            except RuntimeError as e:
+                if "401" in str(e):
+                    raise  # 401 aborts the whole run
+                failed = str(e)
+                print("  cohort %s FAILED: %s" % (cohort["id"], failed), file=sys.stderr)
+                break
             items = payload.get("data") or []
             raw_items.extend(items)
+            cohort_raw += len(items)
             # Map base_token id -> symbol from the `included` array
             # (megafilter include=base_token).
             token_symbols = {}
@@ -364,22 +536,47 @@ def collect_live(api_key, snapshot_time):
                         token_symbols[inc.get("id")] = sym
             for item in items:
                 row = normalise_pool(item, snapshot_time, token_symbols)
+                if row.get("pool_created_at"):
+                    created.append(row["pool_created_at"])
                 if cohort_id_for_age(row["age_hours"]) == cohort["id"]:
                     pools_by_cohort[cohort["id"]].append(row)
-            if len(items) < 20:
+            if len(items) < LIVE_PER_PAGE:
                 break  # last page for this cohort
-            time.sleep(LIVE_SLEEP_SECONDS)
-        time.sleep(LIVE_SLEEP_SECONDS)
+            live_sleep()
+        meta = cohort_meta[cohort["id"]]
+        meta["n_raw"] = cohort_raw
+        if created:
+            meta["min_pool_created_at"] = min(created)
+            meta["max_pool_created_at"] = max(created)
+        if failed is not None:
+            meta["fetch_status"] = "fetch_failed"
+            meta["fetch_error"] = failed
+        print("  live: cohort %s raw=%d kept=%d fetch=%s min_created=%s max_created=%s"
+              % (cohort["id"], cohort_raw, len(pools_by_cohort[cohort["id"]]),
+                 meta["fetch_status"], meta["min_pool_created_at"],
+                 meta["max_pool_created_at"]))
+        live_sleep()
 
+    failed_cohorts = [c for c, m in cohort_meta.items() if m["fetch_status"] == "fetch_failed"]
     note = (
         "Live snapshot from the CoinGecko Pro API (Analyst plan), "
         "Solana pools via /onchain/pools/megafilter, cohorts by pool age "
-        "at snapshot time. Up to %d pools stored per cohort "
-        "(pages 1-2 per cohort, newest first). Figures are point-in-time: "
-        "reserve and h24 volume as reported by CoinGecko at snapshot time."
-        % MAX_POOLS_PER_COHORT
+        "at snapshot time. Sort/cap: sort=pool_created_at_desc, pages 1-6 "
+        "per cohort at 20/page (120 raw/cohort, 30 calls total), dedup "
+        "by pool address keeping the LAST row per address BEFORE the cap "
+        "of %d pools/cohort. Per-cohort pool_created_at ranges: %s. "
+        "Figures are point-in-time: reserve and h24 volume as reported "
+        "by CoinGecko at snapshot time.%s"
+        % (MAX_POOLS_PER_COHORT,
+           "; ".join("%s %s..%s (raw %d, %s)" % (
+               c["id"], cohort_meta[c["id"]]["min_pool_created_at"],
+               cohort_meta[c["id"]]["max_pool_created_at"],
+               cohort_meta[c["id"]]["n_raw"], cohort_meta[c["id"]]["fetch_status"])
+               for c in COHORTS),
+           (" Failed cohorts (fetch_failed, no data — never n=0): %s."
+            % ", ".join(failed_cohorts)) if failed_cohorts else "")
     )
-    return pools_by_cohort, raw_items, endpoints_used, note
+    return pools_by_cohort, raw_items, endpoints_used, note, cohort_meta
 
 
 def _fetch_new_pools_pages(url_for_page, endpoint_for_page, label, snapshot_time):
@@ -505,6 +702,14 @@ def collect_sample(snapshot_time):
 # ---------------------------------------------------------------------------
 
 def write_outputs(snapshot, raw_items, data_dir):
+    """Write latest.json + dated snapshot + raw file, and mirror the
+    snapshot to site/data/latest.json (the file the page renders).
+
+    The mirror target is <parent-of-data_dir>/site/data/latest.json;
+    it is written only when that site/data directory already exists
+    (e.g. it is skipped for --out scratch directories with no site
+    tree next to them). Returns (latest, dated, raw, mirrored_or_None).
+    """
     data_dir = os.path.abspath(data_dir)
     snapshots_dir = os.path.join(data_dir, "snapshots")
     raw_dir = os.path.join(data_dir, "raw")
@@ -531,13 +736,24 @@ def write_outputs(snapshot, raw_items, data_dir):
         )
         f.write("\n")
 
-    return latest_path, dated_path, raw_path
+    site_data_dir = os.path.join(os.path.dirname(data_dir), "site", "data")
+    mirrored_path = None
+    if os.path.isdir(site_data_dir):
+        mirrored_path = os.path.join(site_data_dir, "latest.json")
+        with open(mirrored_path, "w", encoding="utf-8") as f:
+            json.dump(snapshot, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+
+    return latest_path, dated_path, raw_path, mirrored_path
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Hour Zero data collector")
     parser.add_argument("--sample", action="store_true",
                         help="sample mode: keyless Demo API, past 48h only")
+    parser.add_argument("--force", action="store_true",
+                        help="allow --sample even when a live (source: "
+                        "coingecko) snapshot exists")
     parser.add_argument("--out", default=None,
                         help="data directory (default: <repo>/data)")
     args = parser.parse_args(argv)
@@ -547,23 +763,46 @@ def main(argv=None):
     snapshot_time = now_utc()
 
     if args.sample:
+        # Guard (framework §5.6): never overwrite live with sample.
+        latest_path = os.path.join(data_dir, "latest.json")
+        if not args.force and os.path.exists(latest_path):
+            try:
+                with open(latest_path, "r", encoding="utf-8") as f:
+                    existing = json.load(f)
+                if existing.get("source") == "coingecko":
+                    print("ERROR: refusing --sample: a live (source: "
+                          "coingecko) snapshot already exists at %s "
+                          "(generated_at %s). Re-run with --force to "
+                          "overwrite it with sample data."
+                          % (latest_path, existing.get("generated_at")),
+                          file=sys.stderr)
+                    return 2
+            except (json.JSONDecodeError, OSError):
+                pass
         print("Sample mode: keyless CoinGecko Demo API (new_pools, past 48h).")
         pools_by_cohort, raw_items, endpoints, note = collect_sample(snapshot_time)
         source = "sample"
+        cohort_meta = None
     else:
-        api_key = load_api_key()
-        if not api_key:
+        api_key, use_vault = load_api_key()
+        if not api_key and not use_vault:
             print("ERROR: no CoinGecko API key found.\n"
                   "  Set COINGECKO_API_KEY in a .env file (see .env.example) "
                   "or as an environment variable,\n"
                   "  or run with --sample for a keyless sample snapshot.",
                   file=sys.stderr)
+            if _VAULT_ERROR:
+                print("  Secure Vault (custom.coingecko) was also "
+                      "unavailable: %s" % _VAULT_ERROR, file=sys.stderr)
             return 2
-        print("Live mode: CoinGecko Pro API (megafilter, Solana).")
-        pools_by_cohort, raw_items, endpoints, note = collect_live(api_key, snapshot_time)
+        print("Live mode: CoinGecko Pro API (megafilter, Solana)%s."
+              % (" via Secure Vault surrogate" if use_vault else ""))
+        pools_by_cohort, raw_items, endpoints, note, cohort_meta = collect_live(
+            api_key, snapshot_time, use_vault=use_vault)
         source = "coingecko"
 
-    snapshot = build_snapshot(source, pools_by_cohort, snapshot_time, endpoints, note)
+    snapshot = build_snapshot(source, pools_by_cohort, snapshot_time, endpoints, note,
+                              cohort_meta=cohort_meta)
 
     # Mark cohorts that could not be measured in sample mode.
     if source == "sample":
@@ -574,18 +813,26 @@ def main(argv=None):
                     "the past 48h, so n=0 here is a data limit, not a finding."
                 )
 
-    latest_path, dated_path, raw_path = write_outputs(snapshot, raw_items, data_dir)
+    latest_path, dated_path, raw_path, mirrored_path = write_outputs(
+        snapshot, raw_items, data_dir)
 
     total = sum(c["n"] for c in snapshot["cohorts"])
     print("\nSnapshot written:")
     print("  latest : %s" % latest_path)
+    print("  mirror : %s" % (mirrored_path or "(skipped — no site/data next to %s)" % data_dir))
     print("  dated  : %s" % dated_path)
     print("  raw    : %s (%d pool objects)" % (raw_path, len(raw_items)))
     print("  source : %s | generated_at: %s | pools: %d"
           % (source, snapshot["generated_at"], total))
+    print("  sort/cap: sort=pool_created_at_desc, dedup keep-last by pool "
+          "address BEFORE cap %d/cohort" % MAX_POOLS_PER_COHORT)
     for c in snapshot["cohorts"]:
-        print("    %-9s n=%-3d pct_alive=%s%% median_reserve=%s"
-              % (c["id"], c["n"], c["pct_alive"], c["median_reserve_usd"]))
+        print("    %-9s n=%-3d raw=%-3d active_alive=%s/%s (%s%%) "
+              "legacy=%s strict=%s status=%s min_created=%s max_created=%s"
+              % (c["id"], c["n"], c["n_raw"], c["n_active_alive"], c["n"],
+                 c["pct_active_alive"], c["n_alive_legacy"],
+                 c["n_strict_alive"], c["fetch_status"],
+                 c["min_pool_created_at"], c["max_pool_created_at"]))
     return 0
 
 

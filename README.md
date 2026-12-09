@@ -1,31 +1,56 @@
-# Hour Zero — How Solana Tokens Die in the First Hour
+# Hour Zero — Is Solana Pool Survival Decided in the First Hour?
 
-A data study of Solana launchpad survival, built for the **CoinGecko API ×
+> **Serve it, don't double-click it.** This is a static site that loads its
+> snapshot (`site/data/latest.json`) over HTTP. If you open `site/index.html`
+> directly from your file manager (a `file://` URL), the browser blocks the
+> data load and the page shows an error instead of figures — nothing is
+> broken, it just needs to be served. See [Run it](#run-it) below: one
+> `git clone`, one `python3 -m http.server` command, then open
+> http://localhost:8000.
+
+A data study of Solana pool survival by age, built for the **CoinGecko API ×
 Superteam "Long Tail" Hackathon** (Analytics, Data & Media track, 1–15 Dec 2026).
 
 **Live demo:** https://xkreyss-arch.github.io/hour-zero-solana/
+**Repo:** https://github.com/xkreyss-arch/hour-zero-solana
 **Track:** Analytics, Data & Media — one project, one track.
 
 ## The question
 
-Most Solana tokens die fast. Everyone quotes "most tokens die in a week" —
-but *when* exactly does the curve collapse? Hour Zero measures liquidity
-survival as a decay curve by pool age — cohorts aged 0–1h, 1–6h, 6–24h,
-1–7 days and 7–30 days — and shows where the cliff is. The 7-day and
-30-day survival numbers are in there too (the tail of the curve); the
-headline finding is whether survival is decided in the first hour.
+Everyone quotes a vibe — "most new pools are gone within a week" — but
+*when* in that week does the share alive fall? Hour Zero measures liquidity
+survival as a cross-sectional snapshot by pool age — cohorts aged 0–1h,
+1–6h, 6–24h, 1–7 days and 7–30 days — and tests whether the first hour is
+where the share alive drops most. The headline question, stated exactly:
+in this snapshot, is the share alive already much lower among pools aged
+1–6h than among pools aged 0–1h — and if so, by how much, with what
+uncertainty?
 
-**Alive** means a pool holds at least **$1,000 of liquidity** (`reserve_in_usd`)
-**and** recorded volume in the last 24h (`volume_usd.h24 > 0`) at snapshot
-time. The definition is shown on the site itself, so every number can be
-audited against the snapshot in `data/latest.json`.
+**Active-Alive** (the headline definition) means a pool held at least
+**$1,000 of liquidity** (`reserve_in_usd`) **and** at least **$10 of 24h
+volume across at least 2 trades** (`volume_usd.h24 >= $10`,
+`tx_count_h24 >= 2`) at snapshot time. The definition is shown on the site
+itself, so every number can be audited against the snapshot in
+`data/latest.json`.
+
+**What the shipped snapshot actually measures:** the snapshot in this repo
+is a labelled SAMPLE — n=30 pools (40 raw rows, 27 tokens), 1 of 5 cohorts
+measured, all pools 72–111 seconds old. Active-Alive at 0–1h is 18/30 =
+60.0% (Wilson 95% CI 42.3–75.4%). The 1–6h, 6–24h, 1–7d and 7–30d cohorts
+are n=0 in this snapshot — **not measured**, so there are no 7-day or
+30-day numbers in the shipped sample and no curve is drawn (one age slice
+is not a trend). A live fetch with the CoinGecko Analyst key fills the
+other cohorts; see [Run it](#run-it).
 
 ## What it shows
 
-- **Decay curve:** % alive by cohort age, with $1k / $10k / $100k liquidity tiers.
-- **Venue leaderboard:** per-DEX (launchpad) cohort size, % alive at 1h / 24h /
-  7d / 30d, median liquidity. Venues are the DEX where a pool trades
-  (CoinGecko lists launchpads as DEXs) — the site says so explicitly.
+- **Decay curve:** % alive by cohort age, with $100 / $1k / $10k / $100k
+  liquidity tiers. A curve is drawn only when at least 3 of the 5 cohorts
+  each have n≥30; below that, single points only — no line, no interpolation.
+- **Venue (DEX) leaderboard:** cohort size, % alive at 1h, and median
+  liquidity per venue, where "venue" means the DEX where a pool trades —
+  not the launchpad that created the token. "Launchpad (where known)" is a
+  separate, versioned mapping on the site; most venues are unknown.
 - **Cohort explorer:** per-pool rows (name, venue, age, liquidity, 24h volume,
   FDV, 24h price change) with a Solscan link per pool.
 - **Methodology + limitations:** sample sizes, snapshot time, thresholds, and
@@ -44,7 +69,7 @@ CoinGecko data is the core of the product, via the Pro API
 
 | Endpoint | Used for |
 | --- | --- |
-| `GET /onchain/pools/megafilter?networks=solana` (sorted by `pool_created_at_desc`, `pool_created_hour_min` / `pool_created_hour_max` per cohort) | Cohort intake — pools grouped by age; each pool's `dex` relationship identifies its venue/launchpad |
+| `GET /onchain/pools/megafilter?networks=solana` (sorted by `pool_created_at_desc`, `pool_created_hour_min` / `pool_created_hour_max` per cohort) | Cohort intake — pools grouped by age; each pool's `dex` relationship identifies its venue (DEX) |
 | `GET /onchain/networks/solana/new_pools` (keyless) | Sample mode — the newest Solana pools, for the youngest cohorts and for offline demo |
 
 Every screen that shows data carries the attribution **"Data by CoinGecko API"**.
@@ -64,6 +89,10 @@ Static site — no backend, no build step. Python 3.12 for the data collector
 (stdlib only).
 
 ```bash
+# 0. Get the repo
+git clone https://github.com/xkreyss-arch/hour-zero-solana
+cd hour-zero-solana
+
 # 1. Serve the site (uses the shipped snapshot in site/data/latest.json)
 python3 -m http.server 8000 --directory site
 # open http://localhost:8000

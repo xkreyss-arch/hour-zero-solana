@@ -12,11 +12,11 @@
 
 - **Generated:** 2026-12-08T22:15:03Z (9 Dec 2026, 05:15 WIB)
 - **Source:** `sample` — SAMPLE data, labelled as such in the file and to be badged SAMPLE on the site.
-- **How generated:** `python3 scripts/collect.py --sample`
-- **Pools:** 60 fetched, 40 stored (cap: 40 per cohort, newest first).
-- **Cohort sizes:** 0–1h n=40; 1–6h n=0; 6–24h n=0; 1–7d n=0; 7–30d n=0.
-- **0–1h cohort:** 67.5% alive (27/40), median reserve $1,537.17, median FDV $2,858.93. Venues: pump-fun 26 (73.08% alive), meteora-damm-v2 7 (42.86%), meteora-dbc 4 (50.0%), pumpswap 3 (100.0%).
-- **Host that served it:** GeckoTerminal (`api.geckoterminal.com`) — see "Honest limits" below. All 60 pools were 0.02–0.031h old (1–2 minutes) at snapshot time.
+- **How generated:** `python3 scripts/collect.py --sample` (3 pages of keyless `new_pools`, 60 pools fetched); regenerated 2026-12-09 with the fixed collector from the same stored rows — pool rows unchanged, methodology fields corrected to Active-Alive (see `snapshot_note`).
+- **Pools:** 60 fetched, 40 raw rows stored in 0–1h (cap 40 at generation time; the current collector caps at 100 per cohort), 30 unique pools after dedup by pool address (keeping the last row per address), 27 unique tokens.
+- **Cohort sizes (deduped pools):** 0–1h n=30; 1–6h n=0; 6–24h n=0; 1–7d n=0; 7–30d n=0. Cohorts other than 0–1h are **not measured** in this snapshot — their n=0 is a data limit, not a finding, and no percentage is reported for them.
+- **0–1h cohort (deduped n=30):** Active-Alive 18/30 = 60.0% (Wilson 95% CI 42.3–75.4%). Raw (n=40): 24/40 = 60.0%. Legacy Alive (reserve ≥ $1,000, volume > $0, comparator only): 19/30 = 63.3% deduped. Strict Alive (volume ≥ $100, ≥ 5 trades): 12/30 = 40.0% deduped. Median reserve $1,367.50, median FDV $2,557.70 (deduped; the raw medians are $1,537.17 and $2,858.93). Reserve tiers (deduped): ≥ $100 80.0%, ≥ $1k 63.3%, ≥ $10k 16.7%, ≥ $100k 0.0%. Venues (deduped): pump-fun 19 (13 alive), meteora-damm-v2 6 (2), meteora-dbc 3 (1), pumpswap 2 (2). Per-token Active-Alive (max-reserve pool per token): 18/27.
+- **Host that served it:** GeckoTerminal (`api.geckoterminal.com`) — see "Honest limits" below. All 30 deduped pools were 72–111 seconds old at snapshot time.
 
 ## How a snapshot is generated
 
@@ -29,11 +29,18 @@
   `methodology.endpoints_used`.
 - **Live mode (needs Analyst key):** put the key in `.env` (copy from
   `.env.example`, never commit it) and run `python3 scripts/collect.py`.
-  Calls the Pro API megafilter endpoint per cohort, pages 1–2 per cohort.
+  Calls the Pro API megafilter endpoint per cohort, pages 1–6 per cohort
+  at the documented 20/page (120 raw per cohort, 30 calls total), dedup
+  by pool address keeping the last row per address before the cap of
+  100 pools per cohort. The snapshot is mirrored to
+  `site/data/latest.json`, which is the file the page renders.
 
 ## Definitions
 
-- **Alive:** `reserve_in_usd >= $1,000` AND `volume_usd.h24 > $0` at snapshot time.
+- **Active-Alive (headline):** `reserve_in_usd >= $1,000` AND `volume_usd.h24 >= $10` AND `tx_count_h24 >= 2` at snapshot time.
+- **Legacy Alive (sensitivity comparator only, never the headline):** reserve ≥ $1,000 AND volume > $0.
+- **Strict Alive (robustness check):** reserve ≥ $1,000 AND volume ≥ $100 AND tx ≥ 5.
+- **Reserve tiers reported:** $100 / $1k / $10k / $100k.
 - **Cohorts by pool age at snapshot time:** 0–1h, 1–6h, 6–24h, 24–168h (1–7d), 168–720h (7–30d).
 - **Per-pool rows** carry: address, name, symbol, dex id, pool_created_at,
   age_hours at snapshot, reserve_in_usd, volume_h24_usd, fdv_usd,
@@ -62,6 +69,6 @@
   CoinGecko at snapshot time; a pool "alive" now may be dead an hour
   later. Re-run the collector for a fresh snapshot; the site never
   calls the API from the browser.
-- **Small sample.** n=40, all under 2 minutes old, from a single
+- **Small sample.** n=30 deduped pools (40 raw rows), all 72–111 seconds old, from a single
   snapshot. This sample can illustrate the pipeline and the youngest
   cohort only — it cannot support claims about the decay curve.

@@ -1,51 +1,113 @@
-# Demo video script — Hour Zero (≤ 3 minutes)
+# Demo video script — Hour Zero (target 2:40 + 0:20 slack, hard limit 3:00)
+
+Sample-state branch only. This script is written for the SHIPPED SAMPLE
+snapshot (n=30 pools, 1 of 5 cohorts measured, no curve). If full live data
+arrives, RE-RECORD the whole video from the live snapshot — do not splice
+full-data narration over sample footage.
 
 Record a screen capture with voiceover (phone or laptop mic is fine).
-Keep it under 3:00. Suggested timing:
+Record the LIVE demo at https://xkreyss-arch.github.io/hour-zero-solana/ — never
+`file://` — BUT ONLY after the pre-flight check in
+discussion/video-storyboard.md passes (hero must read SAMPLE — n=30 pools ·
+1 OF 5 COHORTS, 60.0% Active-Alive at 0–1h, pools 72–111s old). If the live
+page shows any other numbers, STOP: the deployment is stale — serve the
+current repo locally (`python3 -m http.server 8000 --directory site`, open
+http://localhost:8000) and report the stale deploy. The SAMPLE badge must be
+in frame for beats 1–5.
 
-## 0:00–0:20 — Hook
-Show the live site hero.
-> "Every day, thousands of tokens launch on Solana. Everyone says most of
-> them die in a week — but nobody says *when*. Hour Zero measures exactly
-> that: we follow whole launch cohorts from birth and watch their liquidity
-> decay, hour by hour."
+**Numbers come from the screen, never from memory.** Every bracketed number
+below means: read that number off the chart/table on screen while recording.
+The "Numbers on screen" box at the end lists what the current sample shows
+so you can check you are reading the right row — if the snapshot has
+changed, use the numbers on screen, not the ones in that box.
 
-## 0:20–1:00 — The decay curve
-Scroll to the decay curve; point at the cohorts.
-> "These are real pools from the CoinGecko API, grouped by age — one hour
-> old, six hours, one day, seven days, thirty days. A token counts as alive
-> if its pool still holds at least a thousand dollars of liquidity and traded
-> in the last 24 hours. Watch the curve: [read the two or three numbers off
-> the live chart — e.g. % alive at 1 hour vs at 24 hours vs at 30 days].
-> The cliff isn't day seven. It's [hour/day X, as the data shows]."
+If any beat overruns, cut beats 6–7 first — never beats 3, 4, 5 or 8, and
+never the 0:20 slack.
 
-## 1:00–1:40 — By venue
+## Beat 1 — 0:00–0:12 — Hook
+Show the live site hero, SAMPLE badge visible.
+> "Every day, new pools appear on Solana. Everyone quotes a
+> vibe about how fast they go quiet — but nobody says when the share alive
+> falls. Hour Zero measures it, honestly, starting from one age slice."
+
+## Beat 2 — 0:12–0:32 — Method lead
+Stay on the hero for the first half; point at the stat row and the cohort checklist.
+Mid-beat, scroll down to the decay section and point at the chart note —
+"Alive (Active-Alive) means reserve ≥ $1,000 and 24h volume ≥ $10 across at
+least 2 trades" — while reading the thresholds, so the numbers are on screen
+as you say them. (The thresholds are printed in the chart note and the
+methodology Definitions card, not in the hero — do not read them over the hero.)
+> "One snapshot from the CoinGecko API. Pools grouped by age at snapshot
+> time. A pool counts as Active-Alive if it holds at least a thousand
+> dollars of liquidity, and at least ten dollars of 24-hour volume across
+> at least two trades. Every percentage carries its sample size and a 95%
+> confidence interval."
+
+## Beat 3 — 0:32–0:42 — Curve beat (sample state, 10 seconds)
+Scroll to the decay curve; show the single-point marker strip and the
+hatched "not measured" band.
+> "There is no curve yet. Thirty pools, seventy-two to one hundred eleven
+> seconds old — n equals thirty. We will not draw a line through one age
+> slice and call it a trend."
+
+## Beat 4 — 0:42–1:07 — Methodology + audit
+Scroll to the methodology section; point at the definitions and the
+sensitivity table.
+> "The method is on the page: thresholds, sample sizes, snapshot time.
+> The headline share alive at 0 to 1 hour is [read the % off the sensitivity
+> table — with its n and confidence interval]. The sensitivity table repeats
+> it at a hundred- and a five-hundred-dollar volume floor — the finding does
+> not depend on one threshold."
+
+## Beat 5 — 1:07–1:27 — Live-fetch / provenance
+Scroll to the provenance strip; point at the snapshot time, the endpoints,
+and the per-cohort fetch-status table.
+> "Provenance is on the page, not in devtools: snapshot time, the
+> endpoints actually called, and fetch status per cohort. One of five
+> cohorts measured; four not yet measured. Data by CoinGecko API."
+
+## Beat 6 — 1:27–1:47 — Tiers (definitions only)
+Back to the decay table; point at the four tier columns.
+> "We also report the share of pools holding at least a hundred, a
+> thousand, ten thousand, and a hundred thousand dollars of liquidity.
+> Those are reserve-only shares — definitions, not a ranking. [Read the
+> four tier percentages for the 0–1h row off the table.]"
+
+## Beat 7 — 1:47–2:07 — Venues (sample venue only)
 Scroll to the venue leaderboard.
-> "Split by venue — Pump.fun, Raydium, Orca, Meteora — the picture changes.
-> [Name the best and worst venue by 7-day survival from the live table.]
-> Same market, same week, very different survival."
+> "By venue: Pump.fun is the biggest venue in this one age slice —
+> [read its pool count off the table]. But with fewer than twenty pools we
+> do not rank venues, and the other cohorts are not yet measured, so there
+> is no venue leaderboard to read a winner from yet."
 
-## 1:40–2:20 — Drill down + methodology
-Open the cohort explorer; click one pool, show its Solscan link.
-> "Every number traces back to a pool you can check — here's one, on
-> Solscan. And the method is on the page: thresholds, sample sizes, snapshot
-> time, and what the data can't prove. No invented numbers."
+## Beat 8 — 2:07–2:27 — Limits + weakest point
+Show the "What we could not measure" and "What this data cannot prove"
+cards.
+> "The weakest point, stated plainly: this is one cross-sectional
+> snapshot, one age slice, four gaps. It compares pools of different ages
+> at one instant — it does not follow the same pools over time, and pool
+> death is not token death. The site proves the method and the integrity,
+> not the insight, until the live snapshot lands."
 
-## 2:20–2:50 — How it's built
-Show the repo briefly (README + scripts/collect.py + data/latest.json).
-> "It's a static site — no backend. The collector pulls CoinGecko's onchain
-> megafilter by pool age, and the site renders the snapshot. Data by
-> CoinGecko API, on Solana."
-
-## 2:50–3:00 — Close
+## Beat 9 — 2:27–2:40 — Close
 Back to the hero.
-> "Hour Zero — Solana launchpad survival, decided in the first hour.
-> Built for the Long Tail Hackathon, Analytics track."
+> "Hour Zero — is the share alive already much lower by age 1 to 6 hours
+> than at 0 to 1 hour? We could not measure a curve in this snapshot. The
+> method is ready. Built for the Long Tail Hackathon."
+
+## Numbers on screen (verify before recording — read off the screen, not this box)
+- Sample snapshot 2026-12-08T22:15:03Z: n=30 pools (40 raw rows, 27 tokens), 1 of 5 cohorts measured, all pools 72–111s old.
+- Active-Alive at 0–1h: 18/30 = 60.0%, Wilson 95% CI 42.3–75.4%.
+- Reserve tiers at 0–1h (deduped): ≥ $100 80.0%, ≥ $1k 63.3%, ≥ $10k 16.7%, ≥ $100k 0.0%.
+- Sensitivity (deduped): volume floor $10 → 60.0% (18/30); $100 → 40.0% (12/30); $500 → 23.3% (7/30).
+- Venues (deduped, 0–1h): pump-fun 19 pools (13 Active-Alive); meteora-damm-v2 6 (2); meteora-dbc 3 (1); pumpswap 2 (2).
+- Cohorts 1–6h, 6–24h, 1–7d, 7–30d: n=0, not measured — say so, do not read a number for them.
+- Do NOT use 14/20 = 70.0% from any fresh sample run — the canonical sample
+  is the 2026-12-08 snapshot above (18/30 = 60.0%). If the page on screen
+  shows any other headline number, STOP recording: the deployment is stale.
 
 ## Recording notes
 - Record at 1080p, capture the live demo site (not slides).
-- Read the numbers OFF the live chart — do not quote numbers from this
-  script; the script's bracketed numbers must be replaced with the actual
-  snapshot values before recording.
+- SAMPLE badge in frame for beats 1–5.
 - Upload to YouTube (unlisted is fine) or Loom; the link must be viewable
   by anyone with the link.

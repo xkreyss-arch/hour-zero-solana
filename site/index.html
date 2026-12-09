@@ -3,73 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hour Zero — How Solana Tokens Die in the First Hour</title>
-<meta name="description" content="A data study of Solana launchpad survival: is survival decided in the first hour? Decay curve by pool age, venue leaderboard and cohort explorer from CoinGecko API data.">
+<title>Hour Zero — Is Solana Pool Survival Decided in the First Hour?</title>
+<meta name="description" content="Hour Zero measures liquidity survival of Solana pools by age cohort, from CoinGecko API data. One snapshot, five age cohorts, every percentage with its sample size.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1117'/%3E%3Ctext x='16' y='23' font-size='19' font-family='monospace' font-weight='bold' fill='%2314f195' text-anchor='middle'%3E0%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+<noscript>
+  <p class="noscript-note">Hour Zero needs JavaScript to render the snapshot. The data is in
+  <code>data/latest.json</code> — serve the site and enable JavaScript to see it.</p>
+</noscript>
+
+<!-- file:// error panel: shown only when the page was opened directly.
+     Exact wording from the framework spec (§9). -->
+<div id="file-error" class="file-error hidden" role="alert">
+  <div class="wrap">
+    <h2>Hour Zero didn&rsquo;t load &mdash; you opened this file directly.</h2>
+    <p>Browsers block local file fetches, so the snapshot in <code>data/latest.json</code>
+    could not load and no figures are shown. This page renders its numbers from that
+    snapshot file over HTTP &mdash; it never invents them.</p>
+    <p>To run it instead: serve this folder over HTTP &mdash; see &lsquo;Run it&rsquo; in the README.</p>
+    <p>No data has been lost. This is a how-you-opened-it problem, not a broken download.</p>
+  </div>
+</div>
+
 <header class="site-header">
   <div class="wrap">
-    <p class="eyebrow">Long Tail Hackathon · Analytics, Data &amp; Media · CoinGecko API × Superteam</p>
+    <p class="eyebrow">Long Tail Hackathon &middot; Analytics, Data &amp; Media &middot; CoinGecko API &times; Superteam</p>
     <h1>Hour Zero</h1>
-    <p class="subtitle">Most Solana tokens die fast. Everyone quotes “most tokens die in a week” —
-      but <em>when</em> exactly does the curve collapse? Hour Zero measures liquidity survival
-      as a decay curve by pool age and shows where the cliff is.</p>
+    <p class="subtitle">Hour Zero: what happens in the first hour after launch &mdash; measured
+      honestly, starting from one age slice.</p>
+
+    <!-- SAMPLE badge: amber, unmissable. Shown in the hero, the chart region,
+         and as a video lower-third (see #video-lower-third). -->
+    <p class="sample-badge" id="sample-badge-hero" role="status">SAMPLE &mdash; loading snapshot&hellip;</p>
+
     <div class="badges">
-      <span class="badge" id="source-badge">Loading snapshot…</span>
-      <span class="badge" id="snapshot-time">Snapshot: —</span>
-      <span class="badge" id="pool-count-hero">— pools in snapshot</span>
-      <span class="badge" id="cohort-count-hero">— cohorts measured</span>
+      <span class="badge" id="snapshot-time">Snapshot: loading&hellip;</span>
+      <span class="badge fetch-chip" id="fetch-chip">Live fetch: loading&hellip;</span>
     </div>
 
     <div id="load-notice" class="notice hidden" role="status"></div>
 
-    <div class="hero-finding">
-      <p id="hero-finding-text">Loading the snapshot…</p>
+    <div class="hero-finding" id="hero-finding">
+      <p id="hero-finding-text">Loading the snapshot&hellip;</p>
+      <p class="rule-cited" id="hero-rule-cited"></p>
     </div>
 
-    <div class="stat-row">
-      <div class="stat"><span class="stat-value" id="stat-alive-1h">—</span><span class="stat-label">alive at 1h</span></div>
-      <div class="stat"><span class="stat-value" id="stat-alive-oldest">—</span><span class="stat-label" id="stat-alive-oldest-label">alive at oldest cohort</span></div>
-      <div class="stat"><span class="stat-value">$1,000</span><span class="stat-label">reserve floor for “alive”</span></div>
-      <div class="stat"><span class="stat-value">24h</span><span class="stat-label">volume window for “alive”</span></div>
+    <!-- Stat row: never shows a "&mdash;" value. When the oldest cohort is
+         unmeasured, the oldest-cohort stat is replaced by the sample-n block. -->
+    <div class="stat-row" id="stat-row">
+      <div class="stat"><span class="stat-value" id="stat-pools">loading&hellip;</span><span class="stat-label" id="stat-pools-label">pools in snapshot</span></div>
+      <div class="stat"><span class="stat-value" id="stat-cohorts">loading&hellip;</span><span class="stat-label">cohorts measured</span></div>
+      <div class="stat"><span class="stat-value" id="stat-age">loading&hellip;</span><span class="stat-label">age of every pool in snapshot</span></div>
+      <div class="stat"><span class="stat-value" id="stat-alive">loading&hellip;</span><span class="stat-label" id="stat-alive-label">Active-Alive at 0&ndash;1h</span></div>
     </div>
 
-    <p class="attribution">Data by CoinGecko API</p>
-    <p class="subtitle" id="snapshot-note" style="font-size:0.9rem"></p>
+    <div class="cohort-checklist">
+      <h2>What this snapshot measures</h2>
+      <ul id="checklist-rows">
+        <li>Loading&hellip;</li>
+      </ul>
+    </div>
   </div>
 </header>
+
+<!-- CoinGecko provenance strip (in the UI, not devtools). -->
+<section class="provenance" id="provenance" aria-labelledby="provenance-heading">
+  <div class="wrap">
+    <h2 id="provenance-heading">Provenance &mdash; CoinGecko</h2>
+    <dl class="prov-grid">
+      <div><dt>Snapshot time</dt><dd id="prov-time">loading&hellip;</dd></div>
+      <div><dt>Endpoint(s) actually called</dt><dd id="prov-endpoints">loading&hellip;</dd></div>
+      <div><dt>Attribution</dt><dd>Market data powered by CoinGecko API</dd></div>
+      <div><dt>Disclaimer</dt><dd>Scores, labels, and any trading decisions are Hour Zero&rsquo;s, not CoinGecko fields.</dd></div>
+    </dl>
+    <div class="table-scroll">
+      <table class="prov-table">
+        <caption>Fetch status per cohort. OK means pools were returned for that cohort;
+        NOT YET MEASURED means the cohort has n=0 in this snapshot &mdash; a data limit, not a finding.</caption>
+        <thead>
+          <tr><th scope="col">Cohort</th><th scope="col">Pools (n)</th><th scope="col">Fetch status</th></tr>
+        </thead>
+        <tbody id="prov-table-body"></tbody>
+      </table>
+    </div>
+    <p class="prov-note" id="snapshot-note"></p>
+  </div>
+</section>
+
+<nav class="sticky-nav" aria-label="Page sections">
+  <div class="wrap">
+    <a href="#decay">Curve</a>
+    <a href="#venues">Venues</a>
+    <a href="#explorer">Pools</a>
+    <a href="#methodology">Method</a>
+  </div>
+</nav>
 
 <main>
   <!-- (b) Decay curve -->
   <section id="decay" aria-labelledby="decay-heading">
     <div class="wrap">
       <h2 id="decay-heading">The decay curve</h2>
-      <p class="attribution">Data by CoinGecko API</p>
+      <p class="sample-badge sample-badge--small" id="sample-badge-chart">SAMPLE &mdash; loading snapshot&hellip;</p>
+      <p class="attribution">Market data powered by CoinGecko API</p>
       <p class="section-intro">Share of pools still alive in each age cohort, plus the share
-        holding at least $1k / $10k / $100k of liquidity. Cohorts with no pools are shown as
-        “no data yet” — a missing cohort is a gap in the data, not a 0% survival rate.</p>
+        holding at least $100 / $1k / $10k / $100k of liquidity. A curve is drawn only when
+        at least 3 of the 5 cohorts each have n&ge;30. Below that, single points only &mdash;
+        no line, no interpolation. Cohorts with no pools are &ldquo;not measured&rdquo;, never 0%.</p>
       <div class="chart-card">
         <div id="decay-chart" aria-live="polite"></div>
         <div class="chart-legend" id="chart-legend"></div>
+        <p class="chart-error hidden" id="chart-error" role="alert"></p>
       </div>
-      <p class="chart-note">“Alive” means reserve ≥ $1,000 <em>and</em> 24h volume &gt; $0 at
-        snapshot time. The $1k / $10k / $100k lines are reserve-only shares (no volume condition),
-        so they sit above the alive line wherever pools hold liquidity but stopped trading.</p>
+      <!-- Video lower-third: keep in frame when recording the demo video. -->
+      <div class="video-lower-third" id="video-lower-third" aria-label="Video lower-third">
+        <span class="lower-third-badge">SAMPLE &mdash; loading snapshot&hellip;</span>
+        <span class="lower-third-title">Hour Zero &middot; <span id="lower-third-date">snapshot loading&hellip;</span></span>
+      </div>
+      <p class="chart-note">&ldquo;Alive&rdquo; (Active-Alive) means reserve &ge; $1,000 <em>and</em>
+        24h volume &ge; $10 across at least 2 trades at snapshot time. The $100 / $1k / $10k / $100k
+        lines are reserve-only shares (no volume condition). Every percentage shows its n and a
+        Wilson 95% confidence interval; no percentage is shown for a cohort with n&lt;30.</p>
       <h3>Exact values</h3>
       <div class="table-scroll">
         <table>
-          <caption>Survival by cohort — “—” means the cohort has no pools in this snapshot.</caption>
+          <caption>Share alive by cohort. &ldquo;not measured&rdquo; means n=0 in this snapshot;
+          &ldquo;suppressed&rdquo; means n&lt;10; &ldquo;% withheld&rdquo; means 10&le;n&lt;30 &mdash; the n is shown, the % is not.</caption>
           <thead>
-            <tr><th scope="col">Cohort age</th><th scope="col">Pools (n)</th><th scope="col">Alive</th>
-            <th scope="col">Reserve ≥ $1k</th><th scope="col">Reserve ≥ $10k</th><th scope="col">Reserve ≥ $100k</th>
-            <th scope="col">Any 24h volume</th></tr>
+            <tr><th scope="col">Cohort age</th><th scope="col">Pools (n)</th><th scope="col">Active-Alive</th>
+            <th scope="col">Reserve &ge; $100</th><th scope="col">Reserve &ge; $1k</th><th scope="col">Reserve &ge; $10k</th>
+            <th scope="col">Reserve &ge; $100k</th><th scope="col">Any 24h volume</th></tr>
           </thead>
           <tbody id="decay-table-body"></tbody>
         </table>
       </div>
+      <p class="chart-note" id="per-token-note"></p>
     </div>
   </section>
 
@@ -77,17 +148,42 @@
   <section id="venues" aria-labelledby="venues-heading">
     <div class="wrap">
       <h2 id="venues-heading">Venue leaderboard</h2>
-      <p class="attribution">Data by CoinGecko API</p>
-      <p class="section-intro">Per-DEX survival. “Venue” is the DEX where a pool trades —
-        CoinGecko lists launchpads as DEXs, so a launchpad appears here as the DEX its pools
-        trade on. A DEX is never claimed to <em>be</em> a launchpad. “—” means that venue had
-        no pools in that cohort.</p>
+      <p class="venue-disclaimer"><strong>Venue (DEX) is not a launchpad.</strong> &ldquo;Venue&rdquo; means
+        the DEX where a pool trades. A launchpad appears here as the DEX its pools trade on; a DEX
+        is never claimed to <em>be</em> a launchpad. &ldquo;Launchpad (where known)&rdquo; is a separate,
+        versioned mapping &mdash; most venues are unknown.</p>
+      <p class="attribution">Market data powered by CoinGecko API</p>
+      <p class="section-intro">Share of pools vs share alive, with Pump.fun pinned as the
+        benchmark row (not ranked). Venues are ranked only when their n&ge;30; smaller venues are
+        listed as &ldquo;n too small to rank&rdquo; with their n visible. A venue percentage is shown
+        only when that venue has n&ge;10 in the cohort.</p>
+
+      <h3>Share vs survival &mdash; benchmark &amp; challengers</h3>
       <div class="table-scroll">
         <table>
-          <caption>Venue leaderboard — % alive per cohort and median reserve across all cohorts.</caption>
+          <caption>Benchmark row (Pump.fun, pinned, not ranked) and challenger venues.
+          Gap = share alive minus share of pools, in percentage points.</caption>
           <thead>
-            <tr><th scope="col">Venue (DEX)</th><th scope="col">Pools (n)</th><th scope="col">Alive 1h</th>
-            <th scope="col">Alive 24h</th><th scope="col">Alive 7d</th><th scope="col">Alive 30d</th>
+            <tr><th scope="col">Venue (DEX)</th><th scope="col">Launchpad (where known)</th>
+            <th scope="col">Pools (n)</th><th scope="col">Share of pools</th>
+            <th scope="col">Share alive at 0&ndash;1h</th><th scope="col">Gap (pp)</th>
+            <th scope="col">Median reserve</th><th scope="col">Status</th></tr>
+          </thead>
+          <tbody id="venue-board-body"></tbody>
+        </table>
+      </div>
+      <p class="chart-note" id="venue-switch-note"></p>
+
+      <h3>Appendix &mdash; full venue table</h3>
+      <div class="table-scroll">
+        <table>
+          <caption>Full venue table, % alive per cohort. A cell shows a % only when that
+          venue has n&ge;10 in that cohort; otherwise the n is shown and the % is withheld.</caption>
+          <thead>
+            <tr><th scope="col">Venue (DEX)</th><th scope="col">Launchpad (where known)</th>
+            <th scope="col">Pools (n)</th><th scope="col">Alive 0&ndash;1h</th>
+            <th scope="col">Alive 1&ndash;6h</th><th scope="col">Alive 6&ndash;24h</th>
+            <th scope="col">Alive 1&ndash;7d</th><th scope="col">Alive 7&ndash;30d</th>
             <th scope="col">Median reserve</th></tr>
           </thead>
           <tbody id="venue-table-body"></tbody>
@@ -100,34 +196,36 @@
   <section id="explorer" aria-labelledby="explorer-heading">
     <div class="wrap">
       <h2 id="explorer-heading">Cohort explorer</h2>
-      <p class="attribution">Data by CoinGecko API</p>
-      <p class="section-intro">Every pool in the snapshot, youngest first. The Solscan link opens
+      <p class="attribution">Market data powered by CoinGecko API</p>
+      <p class="section-intro">Every unique pool in the snapshot, youngest first. Pools are
+        deduplicated by pool address, keeping the last row per address. The Solscan link opens
         the token page when the base token address is in the data; when it is not, it opens the
-        pool account page instead and is labelled “pool” — the link text always says which one it is.</p>
+        pool account page instead and is labelled &ldquo;pool&rdquo; &mdash; the link text always says which one it is.</p>
       <div class="controls">
         <label>Venue
           <select id="filter-venue"><option value="">All venues</option></select>
         </label>
         <label>Sort by
           <select id="sort-pools">
-            <option value="age-asc">Age — youngest first</option>
-            <option value="age-desc">Age — oldest first</option>
-            <option value="reserve-desc">Reserve — highest first</option>
-            <option value="volume-desc">24h volume — highest first</option>
-            <option value="fdv-desc">FDV — highest first</option>
-            <option value="change-desc">Price change 24h — highest first</option>
-            <option value="change-asc">Price change 24h — lowest first</option>
+            <option value="age-asc">Age &mdash; youngest first</option>
+            <option value="age-desc">Age &mdash; oldest first</option>
+            <option value="reserve-desc">Reserve &mdash; highest first</option>
+            <option value="volume-desc">24h volume &mdash; highest first</option>
+            <option value="fdv-desc">FDV &mdash; highest first</option>
+            <option value="change-desc">Price change 24h &mdash; highest first</option>
+            <option value="change-asc">Price change 24h &mdash; lowest first</option>
           </select>
         </label>
       </div>
       <p class="pool-count" id="pool-count"></p>
       <div class="table-scroll">
         <table>
-          <caption>Pools in this snapshot. Reserve, volume and FDV in USD; price change is the last 24h.</caption>
+          <caption>Pools in this snapshot. Reserve, volume and FDV in USD; price change is the last 24h.
+          &ldquo;Alive&rdquo; = Active-Alive (reserve &ge; $1,000 and 24h volume &ge; $10 across &ge; 2 trades).</caption>
           <thead>
-            <tr><th scope="col">Pool</th><th scope="col">Venue</th><th scope="col">Age</th>
+            <tr><th scope="col">Pool</th><th scope="col">Venue (DEX)</th><th scope="col">Age</th>
             <th scope="col">Reserve</th><th scope="col">Volume 24h</th><th scope="col">FDV</th>
-            <th scope="col">Price chg 24h</th><th scope="col">Solscan</th></tr>
+            <th scope="col">Price chg 24h</th><th scope="col">Alive</th><th scope="col">Solscan</th></tr>
           </thead>
           <tbody id="pool-table-body"></tbody>
         </table>
@@ -139,19 +237,60 @@
   <section id="methodology" aria-labelledby="methodology-heading">
     <div class="wrap">
       <h2 id="methodology-heading">Methodology &amp; limitations</h2>
-      <p class="attribution">Data by CoinGecko API</p>
+      <p class="attribution">Market data powered by CoinGecko API</p>
+
+      <blockquote class="method-text">
+        <p><strong>How we measured this.</strong> One snapshot from the CoinGecko onchain API
+        (<code>generated_at</code> shown above). Pools are grouped by age at snapshot time into
+        0&ndash;1h, 1&ndash;6h, 6&ndash;24h, 1&ndash;7d and 7&ndash;30d cohorts; within each cohort we take the
+        newest pools (100 per cohort in live mode). <strong>Alive</strong> means a pool held at least
+        <strong>$1,000 of liquidity</strong> (<code>reserve_in_usd</code>) <strong>and</strong> at least
+        <strong>$10 of 24h volume across at least 2 trades</strong> at snapshot time. We also report
+        the share above $100, $10,000 and $100,000 so the finding does not depend on one threshold.
+        Every percentage shows its sample size n and a 95% confidence interval; we report no
+        percentage for n&lt;30 (cohorts) or n&lt;10 (venues). <strong>What this is not:</strong> we
+        compare pools of different ages at one instant &mdash; we do not follow the same tokens over
+        time. Pool death is not token death: a token that migrates to another pool leaves a dead
+        pool behind. Volume can be washed, and &ldquo;venue&rdquo; means the DEX where the pool trades,
+        not necessarily the launchpad that created the token. Full data: <code>data/latest.json</code>
+        and <code>data/raw/</code> in the repo. Data by CoinGecko API.</p>
+      </blockquote>
+
       <div class="method-grid">
+        <div class="method-card">
+          <h3>How this differs from AfterLaunch</h3>
+          <p>AfterLaunch answers 7/30-day survival with true longitudinal follow-up, half-life and
+          day-of-death &mdash; we do not replicate that. Hour Zero answers the question AfterLaunch&rsquo;s
+          daily curves cannot: where inside the first day does the curve collapse &mdash; 0&ndash;1h bins,
+          $1k/$10k/$100k tiers, % alive at 1h by venue, for all pools including never-graduated tokens.</p>
+          <p>The $1,000 reserve floor follows AfterLaunch (4 Dec 2026) and the wider pump.fun
+          yardstick; it is retained for comparability and is <strong>not claimed as novel</strong>.</p>
+        </div>
+        <div class="method-card">
+          <h3>How this differs from MemeFees</h3>
+          <p>MemeFees reports that 25.8% of graduated tokens (n=64,576, graduations 3 Sep&ndash;8 Dec 2026,
+          data version 2026-12-09)
+          still trade at or above their graduation market cap 1 hour after graduation. Hour Zero
+          measures something different: all Solana pools from pool creation &mdash; including the ~98%
+          that never graduate &mdash; on whether they still hold &ge; $1,000 liquidity with 24h volume
+          &ge; $10 across at least 2 trades, in age bins across the first day. The two numbers are
+          not comparable, and neither substitutes for the other.</p>
+        </div>
         <div class="method-card">
           <h3>Definitions</h3>
           <ul>
-            <li><strong>Alive:</strong> <span id="method-alive-def">—</span></li>
-            <li><strong>Reserve tiers reported:</strong> <span id="method-tiers">—</span></li>
-            <li><strong>Cohorts by pool age</strong> at snapshot time: 0–1h, 1–6h, 6–24h, 1–7d, 7–30d
-              (age from <code>pool_created_at</code>).</li>
-            <li><strong>Pools stored per cohort:</strong> up to <span id="method-max-pools">—</span>,
-              newest first — this is a snapshot slice, not every pool ever created.</li>
-            <li><strong>Snapshot time:</strong> <span id="method-generated">—</span></li>
-            <li><strong>Source:</strong> <span id="method-source">—</span></li>
+            <li><strong>Unit = one pool, not one token.</strong> A token can have several pools at once.
+              This site says &ldquo;pools&rdquo;, never &ldquo;tokens&rdquo;, in every number.</li>
+            <li><strong>Alive (Active-Alive, headline):</strong> <span id="method-alive-def">reserve_in_usd &ge; $1,000 AND volume_usd.h24 &ge; $10 AND tx_count_h24 &ge; 2 at snapshot time.</span></li>
+            <li><strong>Reserve tiers reported:</strong> $100 / $1,000 / $10,000 / $100,000.</li>
+            <li><strong>Cohorts by pool age</strong> at snapshot time: 0&ndash;1h, 1&ndash;6h, 6&ndash;24h, 1&ndash;7d, 7&ndash;30d
+              (age from <code>pool_created_at</code>; boundaries half-open [min, max)).</li>
+            <li><strong>Pools stored per cohort:</strong> up to <span id="method-max-pools">loading&hellip;</span>,
+              newest first &mdash; this is a snapshot slice, not every pool ever created.</li>
+            <li><strong>Snapshot time:</strong> <span id="method-generated">loading&hellip;</span></li>
+            <li><strong>Source:</strong> <span id="method-source">loading&hellip;</span></li>
+            <li><strong>Denominator:</strong> pools CoinGecko still indexes in that age window. Every
+              &ldquo;% alive&rdquo; is an <strong>upper bound</strong> on true survival (survivorship bias).</li>
           </ul>
         </div>
         <div class="method-card">
@@ -163,24 +302,59 @@
           <ul id="method-endpoints"></ul>
         </div>
         <div class="method-card">
-          <h3>What this data cannot prove</h3>
-          <ul>
-            <li><strong>Cross-sectional, not longitudinal.</strong> Each cohort is a different set of
-              pools at a different age. The curve compares different pools — it does not follow one
-              set of pools for 30 days, so it cannot prove an individual pool's fate.</li>
-            <li><strong>“Alive” is a liquidity proxy, not a verdict.</strong> A pool can be alive
-              while its token is worthless, and a token can matter while its pool is below $1k.</li>
-            <li><strong>Small, newest-first samples.</strong> At most 40 pools per cohort, taken from
-              the newest pages. A cohort's rate is an estimate from that slice, with wide
-              uncertainty when n is small.</li>
-            <li><strong>Point in time.</strong> Reserve and 24h volume are as reported at the snapshot
-              time; a pool can die or revive minutes later.</li>
-            <li><strong>Sample mode limits.</strong> Without the Analyst key, only the past 48h can be
-              measured — older cohorts show n=0, which is a data limit, not a finding.</li>
-            <li><strong>Venue ≠ launchpad.</strong> A launchpad appears as the DEX where its pools
-              trade; venue survival describes where pools trade, not which launchpad “caused” it.</li>
-          </ul>
+          <h3>Sensitivity &mdash; the headline depends on its threshold</h3>
+          <p>Any &ldquo;% alive&rdquo; claim without its threshold is meaningless. Active-Alive share in the
+          0&ndash;1h cohort (deduped pools) at different 24h-volume floors, with reserve &ge; $1,000 and
+          &ge; 2 trades held fixed:</p>
+          <div class="table-scroll">
+            <table class="inner-table">
+              <thead>
+                <tr><th scope="col">Definition</th><th scope="col">Share alive</th></tr>
+              </thead>
+              <tbody id="sensitivity-body"></tbody>
+            </table>
+          </div>
+          <p class="chart-note">Thresholds are provisional: in this sample, deduped volumes near the
+          boundary are $1.56 then $18.15 &mdash; any volume threshold in ($1.56, $18.15] gives the
+          identical headline. The $10/2-tx and $100/5-tx bars must be re-checked on the live n=100
+          distribution before the headline is frozen.</p>
         </div>
+      </div>
+
+      <div class="method-card method-card--wide">
+        <h3>What we could not measure</h3>
+        <ul id="not-measured-list"></ul>
+      </div>
+
+      <div class="method-card method-card--wide">
+        <h3>Cite this</h3>
+        <p id="cite-text">Loading&hellip;</p>
+        <p>Repo: <a href="https://github.com/xkreyss-arch/hour-zero-solana">github.com/xkreyss-arch/hour-zero-solana</a>.
+        Snapshot file: <code>data/latest.json</code>.</p>
+      </div>
+
+      <div class="method-card method-card--wide">
+        <h3>What this data cannot prove</h3>
+        <ul>
+          <li><strong>Cross-sectional, not longitudinal.</strong> Each cohort is a different set of
+            pools at a different age. The curve compares different pools &mdash; it does not follow one
+            set of pools over time, so it cannot prove an individual pool&rsquo;s fate.</li>
+          <li><strong>Survivorship bias.</strong> Reported survival is an upper bound: only pools
+            CoinGecko still indexes appear in the denominator.</li>
+          <li><strong>Pool death is not token death.</strong> A token that migrates to another pool
+            leaves a dead pool behind; a token that graduates leaves a dead birth pool behind.</li>
+          <li><strong>Wash volume / fake activity.</strong> The $10/2-tx bar filters dust, not fraud.</li>
+          <li><strong>Venue = DEX, not launchpad.</strong> Venue survival describes where pools trade,
+            not which launchpad &ldquo;caused&rdquo; it. No &ldquo;top launchpads&rdquo; ranking until &ge;80% of
+            pools have a known launchpad.</li>
+          <li><strong>No causality.</strong> The curve shows <em>when</em> pools stop being alive,
+            never <em>why</em>.</li>
+          <li><strong>One snapshot, one regime.</strong> Age effects and cohort (calendar) effects are
+            confounded; reserve is a point-in-time mark.</li>
+          <li><strong>Small, newest-first samples.</strong> At most 100 pools per cohort are stored
+            (this sample: 30 deduped pools in 0&ndash;1h), taken from the newest pages. A cohort&rsquo;s rate is an estimate from that slice, with wide
+            uncertainty when n is small.</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -188,11 +362,12 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>Data by CoinGecko API — every figure on this page comes from the snapshot in
+    <p>Market data powered by CoinGecko API &mdash; every figure on this page comes from the snapshot in
       <code>data/latest.json</code> (mirrored from the collector output). No numbers are invented;
-      cohorts with no pools show “no data yet”.</p>
-    <p>Hour Zero — Solana launchpad survival, decided in the first hour. Built for the
-      CoinGecko API × Superteam “Long Tail” Hackathon (Analytics, Data &amp; Media track).
+      cohorts with no pools show &ldquo;not measured&rdquo;. Scores, labels, and any trading decisions
+      are Hour Zero&rsquo;s, not CoinGecko fields.</p>
+    <p>Hour Zero &mdash; Solana pool survival by age, from the first hour. Built for the
+      CoinGecko API &times; Superteam &ldquo;Long Tail&rdquo; Hackathon (Analytics, Data &amp; Media track).
       Source, setup and collector docs:
       <a href="https://github.com/xkreyss-arch/hour-zero-solana">github.com/xkreyss-arch/hour-zero-solana</a>
       (README).</p>
@@ -201,7 +376,6 @@
 
 <!-- No embedded data: the page fetches data/latest.json over HTTP.
      Opened via file:// it shows an error instead of figures, by design. -->
-
 
 <script src="app.js"></script>
 </body>
