@@ -22,6 +22,15 @@
  * Cohort pct_* fields in the file are likewise ignored — Active-Alive is
  * recomputed from the pool rows after dedup by pool address, keeping the
  * last row per address (§5.4/§5.5).
+ *
+ * Cohort assignment: a pool belongs to the cohort whose
+ * [min_pool_created_at, max_pool_created_at] window in the snapshot's
+ * cohorts[] array contains its pool_created_at. Those windows ARE the
+ * measurement (the collector's megafilter query windows); re-bucketing by
+ * exact age at generated_at would move 2 pools across the 1h boundary
+ * (created 2026-12-09T00:20:00Z, age 59m59s at generated_at, both alive)
+ * and report 58.8%/44.9% instead of the snapshot's own 58.0%/46.0%.
+ * Pools outside every window fall back to exact-age bucketing.
  */
 (function () {
   "use strict";
@@ -266,20 +275,45 @@
     var tokenIds = {};
     pools.forEach(function (p) { if (p.base_token_id) tokenIds[p.base_token_id] = true; });
 
+    /* Cohort windows from the snapshot's own cohorts[] array (see header
+       comment). ISO timestamps compare lexicographically. */
+    var cohortWindows = (Array.isArray(data.cohorts) ? data.cohorts : []).map(function (c) {
+      return { id: c.id, min: c.min_pool_created_at || null, max: c.max_pool_created_at || null };
+    });
+    function cohortIdOf(pool) {
+      if (pool.pool_created_at) {
+        for (var w = 0; w < cohortWindows.length; w++) {
+          var win = cohortWindows[w];
+          if (win.min && win.max && pool.pool_created_at >= win.min && pool.pool_created_at <= win.max) {
+            return win.id;
+          }
+        }
+      }
+      /* Fallback: exact age at snapshot time (§5.1). */
+      var a = ageHoursOf(pool, data.generated_at);
+      if (isNaN(a)) return null;
+      for (var j = 0; j < COHORTS.length; j++) {
+        if (a >= COHORTS[j].min && a < COHORTS[j].max) return COHORTS[j].id;
+      }
+      return null;
+    }
+
     var cohorts = COHORTS.map(function (def) {
-      var rows = pools.filter(function (p) {
-        var a = ageHoursOf(p, data.generated_at);
-        return !isNaN(a) && a >= def.min && a < def.max;
-      });
+      var rows = pools.filter(function (p) { return cohortIdOf(p) === def.id; });
       var aliveK = rows.filter(isActiveAlive).length;
       var tierK = {};
       TIERS.forEach(function (t) {
         tierK[t] = rows.filter(function (p) { return p.reserve_in_usd >= t; }).length;
       });
       var volGt0K = rows.filter(function (p) { return p.volume_h24_usd > 0; }).length;
+      var txGt0K = rows.filter(function (p) { return p.tx_count_h24 > 0; }).length;
+      var created = rows.map(function (p) { return p.pool_created_at; }).filter(Boolean).sort();
       return {
         id: def.id, label: def.label, min: def.min, max: def.max, rep: def.rep,
         n: rows.length, rows: rows, aliveK: aliveK, tierK: tierK, volGt0K: volGt0K,
+        txGt0K: txGt0K,
+        createdMin: created.length ? created[0] : null,
+        createdMax: created.length ? created[created.length - 1] : null,
         medianReserve: median(rows.map(function (p) { return p.reserve_in_usd; })),
         medianFdv: median(rows.map(function (p) { return p.fdv_usd; })),
         fetchStatus: rows.length > 0 ? "OK" : "NOT YET MEASURED"
@@ -296,10 +330,7 @@
     Object.keys(venues).forEach(function (dex) {
       var v = venues[dex];
       COHORTS.forEach(function (def) {
-        var rows = v.pools.filter(function (p) {
-          var a = ageHoursOf(p, data.generated_at);
-          return !isNaN(a) && a >= def.min && a < def.max;
-        });
+        var rows = v.pools.filter(function (p) { return cohortIdOf(p) === def.id; });
         v.byCohort[def.id] = { n: rows.length, aliveK: rows.filter(isActiveAlive).length, rows: rows };
       });
       v.n = v.pools.length;
@@ -387,7 +418,7 @@
     }
     var anyAdjacentMeets = drops.some(function (d) { return d.delta >= bar && d.disjoint; });
     if ((overallDelta >= 15 && overallDisjoint) || anyAdjacentMeets) {
-      return { code: "B1", largest: largest, overallDelta: overallDelta, first: first, last: last };
+      return { code: "B1", largest: largest, overallDelta: overallDelta, first: first, last: last, bar: bar };
     }
     return { code: "B2", first: first, last: last };
   }
@@ -424,7 +455,17 @@
 
     var okCount = model.cohorts.filter(function (c) { return c.fetchStatus === "OK"; }).length;
     var nmCount = model.cohorts.filter(function (c) { return c.fetchStatus === "NOT YET MEASURED"; }).length;
-    setText("fetch-chip", "● LIVE FETCH: " + okCount + "/5 cohorts OK · " + nmCount + "/5 NOT YET MEASURED");
+    setText("fetch-chip", nmCount === 0
+      ? "● LIVE FETCH: " + okCount + "/5 cohorts OK"
+      : "● LIVE FETCH: " + okCount + "/5 cohorts OK · " + nmCount + "/5 NOT YET MEASURED");
+
+    /* Compact LIVE/SAMPLE badges (sticky nav, methodology, provenance) —
+       kept in sync with the hero badge so the state is in frame for
+       every video beat. */
+    var compactBadges = document.querySelectorAll(".js-live-badge");
+    for (var bi = 0; bi < compactBadges.length; bi++) {
+      compactBadges[bi].textContent = isSample ? "● SAMPLE" : "● LIVE";
+    }
 
     /* Scenario headline (§7). */
     var sc = selectScenario(model);
@@ -446,11 +487,48 @@
       cited.textContent = "Rule fired: Scenario A (§7) — Δ1h " + sc.d1.toFixed(1) + " pp ≥ " + sc.bar.toFixed(0) +
         " pp bar, CIs non-overlapping" + (sc.a3Tested ? ", largest adjacent drop" : ", A3 untestable (only 2 cohorts measurable)") + ".";
     } else if (sc.code === "B1") {
+      /* Honest B1 wording: the curve is NON-monotone (it rises 46% → 69%),
+         so never "falls gradually" — only "largest step" phrasing, with
+         the 7–30d qualification when the largest step lands there. */
       var lg = sc.largest;
-      finding.textContent = "No first-hour cliff in this snapshot: the share alive falls " +
-        (lg ? ("with the largest step at " + lg.from.label + " → " + lg.to.label + " (" + lg.delta.toFixed(1) + " pp)") : "gradually") +
-        ", not at hour 1.";
-      cited.textContent = "Rule fired: Scenario B1 (§7) — Gate 0 passed, Scenario A failed, decline detected.";
+      var c01b = model.cohorts[0], c16b = model.cohorts[1];
+      var p01b = (c01b.aliveK / c01b.n) * 100, p16b = (c16b.aliveK / c16b.n) * 100;
+      var ci01b = wilson(c01b.aliveK, c01b.n), ci16b = wilson(c16b.aliveK, c16b.n);
+      var b1text = "No first-hour cliff in this snapshot: " + p01b.toFixed(1) + "% alive at 0–1h vs " +
+        p16b.toFixed(1) + "% at 1–6h — " + Math.abs(p01b - p16b).toFixed(1) +
+        "pp apart, with overlapping Wilson 95% CIs (" + fmtCI(ci01b) + " vs " + fmtCI(ci16b) +
+        "), so the gap is not significant.";
+      /* Largest adjacent rise, to state the non-monotone shape honestly. */
+      var bestRise = null;
+      for (var ri = 0; ri + 1 < model.cohorts.length; ri++) {
+        var ra = model.cohorts[ri], rb = model.cohorts[ri + 1];
+        if (ra.n >= 30 && rb.n >= 30) {
+          var rise = ((rb.aliveK / rb.n) - (ra.aliveK / ra.n)) * 100;
+          if (!bestRise || rise > bestRise.delta) bestRise = { from: ra, to: rb, delta: rise };
+        }
+      }
+      if (bestRise && bestRise.delta > 0) {
+        b1text += " The curve is not monotone: it rises " + bestRise.delta.toFixed(1) + "pp from " +
+          bestRise.from.label + " (" + ((bestRise.from.aliveK / bestRise.from.n) * 100).toFixed(1) + "%) to " +
+          bestRise.to.label + " (" + ((bestRise.to.aliveK / bestRise.to.n) * 100).toFixed(1) + "%).";
+      }
+      if (lg) {
+        b1text += " The largest step in the cross-section is " + lg.delta.toFixed(1) + "pp, " +
+          lg.from.label + " → " + lg.to.label + " (" +
+          ((lg.from.aliveK / lg.from.n) * 100).toFixed(1) + "% → " +
+          ((lg.to.aliveK / lg.to.n) * 100).toFixed(1) + "%).";
+        if (lg.to.id === "168-720h" && lg.to.txGt0K === 0 && lg.to.createdMin && lg.to.createdMax) {
+          var spanMin = (new Date(lg.to.createdMax).getTime() - new Date(lg.to.createdMin).getTime()) / 60000;
+          b1text += " That cohort is " + lg.to.n + " pools from a single " + spanMin.toFixed(1) +
+            "-minute slice just over 7 days old, with no trades in the last 24h — " +
+            "it is not a survival rate across 7–30 days.";
+        }
+      }
+      finding.textContent = b1text;
+      cited.textContent = "Rule fired: Scenario B1 (§7) — Gate 0 passed, Scenario A failed (Δ1h " +
+        (p01b - p16b).toFixed(1) + "pp < " + sc.bar.toFixed(0) + "pp bar, CIs overlapping); overall " +
+        p01b.toFixed(1) + "% → " + ((sc.last.aliveK / sc.last.n) * 100).toFixed(1) +
+        "% with non-overlapping Wilson CIs.";
     } else {
       finding.textContent = "No detectable cliff or decline in this snapshot: the share alive at each " +
         "age is statistically indistinguishable at these sample sizes.";
@@ -499,6 +577,11 @@
     setText("prov-time", fmtDateUTC(data.generated_at) + " · " + fmtDateWIB(data.generated_at));
     var m = data.methodology || {};
     var endpoints = m.endpoints_used || [];
+    if (!endpoints.length && data.source === "coingecko") {
+      /* The live snapshot file carries no methodology block; the endpoint
+         is named in its snapshot_note and in scripts/collect.py. */
+      endpoints = ["GET /onchain/pools/megafilter?networks=solana (CoinGecko Pro API, Analyst plan)"];
+    }
     setText("prov-endpoints", endpoints.length ? endpoints.join(" · ") : "unknown — see README");
     el("prov-table-body").innerHTML = model.cohorts.map(function (c) {
       return "<tr><td>" + esc(c.label) + "</td><td>" + c.n + "</td><td>" + esc(c.fetchStatus) + "</td></tr>";
@@ -636,12 +719,34 @@
       return "<tr><td>" + esc(c.label) + "</td><td>" + c.n + "</td>" + cells.join("") + "</tr>";
     }).join("");
 
-    /* Per-token note (§5.5): n=27 < 30, so counts only, no %. */
+    /* Per-token note (§5.5): counts, plus % with CI when n>=30; the
+       multi-pool example is computed live — the sample's RUMORS example
+       (3 pools, alive once) is false on the live snapshot (1 pool, dead). */
     var tokAlive = model.tokenReps.filter(isActiveAlive).length;
-    setText("per-token-note", "Per-token (max-reserve pool per token): " + tokAlive + " of " +
-      model.tokenReps.length + " tokens alive — counts only, no % shown (n<30). " +
-      "Token identity is the base-token mint, never the name (name collisions are real). " +
-      "Example: RUMORS appears on 3 pools and is alive once, via its $12,222 PumpSwap pool.");
+    var tokN = model.tokenReps.length;
+    var tokNote = "Per-token (max-reserve pool per token): " + tokAlive + " of " + tokN + " tokens alive";
+    if (tokN >= 30) {
+      var tokCi = wilson(tokAlive, tokN);
+      tokNote += " (" + ((tokAlive / tokN) * 100).toFixed(1) + "%, 95% CI " + fmtCI(tokCi) + ")";
+    } else {
+      tokNote += " — counts only, no % shown (n<30)";
+    }
+    tokNote += ". Token identity is the base-token mint, never the name (name collisions are real).";
+    var tokenPoolCount = {};
+    model.pools.forEach(function (p) {
+      if (p.base_token_id) tokenPoolCount[p.base_token_id] = (tokenPoolCount[p.base_token_id] || 0) + 1;
+    });
+    var topToken = null, topN = 0;
+    Object.keys(tokenPoolCount).forEach(function (t) {
+      if (tokenPoolCount[t] > topN) { topN = tokenPoolCount[t]; topToken = t; }
+    });
+    if (topToken && topN >= 2) {
+      var tPools = model.pools.filter(function (p) { return p.base_token_id === topToken; });
+      var tAlive = tPools.filter(isActiveAlive).length;
+      var tName = (tPools[0] && tPools[0].name) || "Unnamed token";
+      tokNote += " Example: " + tName + " appears on " + topN + " pools and is alive on " + tAlive + " of them.";
+    }
+    setText("per-token-note", tokNote);
   }
 
   /* ------------------------------------------------------------------ */
@@ -698,12 +803,16 @@
     el("venue-board-body").innerHTML = boardHtml;
 
     var maxShare = venues.length ? Math.max.apply(null, venues.map(function (v) { return v.n / total; })) : 0;
-    setText("venue-switch-note", "Switch rule: if any single venue is above 80% of cohort launches, " +
+    var switchNote = "Switch rule: if any single venue is above 80% of cohort launches, " +
       "the challenger board is the default view automatically. Largest venue share in this snapshot: " +
       (maxShare * 100).toFixed(1) + "% — " +
-      (maxShare > 0.8 ? "above the bar, challenger board is the default view." : "below the bar.") +
-      " No venue clears n≥30, so no venue is ranked in this snapshot." +
-      (ranked.length ? " Ranked venues: " + ranked.map(function (v) { return v.dex; }).join(", ") + "." : ""));
+      (maxShare > 0.8 ? "above the bar, challenger board is the default view." : "below the bar.");
+    if (ranked.length) {
+      switchNote += " Ranked venues (n≥30): " + ranked.map(function (v) { return v.dex; }).join(", ") + ".";
+    } else {
+      switchNote += " No venue clears n≥30, so no venue is ranked in this snapshot.";
+    }
+    setText("venue-switch-note", switchNote);
 
     /* Appendix: full venue table, % alive per cohort. */
     if (!venues.length) {
@@ -825,17 +934,23 @@
       ? "sample (labelled SAMPLE snapshot — see provenance strip)"
       : (data.source || "unknown — see README"));
     setText("method-max-pools", t.max_pools_stored_per_cohort != null
-      ? String(t.max_pools_stored_per_cohort) : "unknown — see README");
+      ? String(t.max_pools_stored_per_cohort)
+      : (data.source === "coingecko" ? "100" : "unknown — see README"));
+      /* "100" fallback: the live snapshot_note logs a cap of 100 pools/cohort. */
 
     el("method-sample-sizes").innerHTML = model.cohorts.map(function (c) {
       return "<li><strong>" + esc(c.label) + ":</strong> n=" + c.n +
         (c.n === 0 ? " — not measured" : (c.n < 30 ? " — % withheld (n<30)" : "")) + "</li>";
     }).join("");
 
-    var endpoints = (m.endpoints_used || []).map(function (e) {
+    var endpoints = (m.endpoints_used || []).slice();
+    if (!endpoints.length && data.source === "coingecko") {
+      endpoints = ["GET /onchain/pools/megafilter?networks=solana (CoinGecko Pro API, Analyst plan)"];
+    }
+    var endpointsHtml = endpoints.map(function (e) {
       return "<li><span class=\"mono\">" + esc(e) + "</span></li>";
     }).join("");
-    el("method-endpoints").innerHTML = endpoints ||
+    el("method-endpoints").innerHTML = endpointsHtml ||
       "<li>unknown — see README</li>";
 
     /* Sensitivity table, computed from the deduped pools (§5.5). */
@@ -860,6 +975,25 @@
       sensRow("Legacy Alive — reserve ≥ $1,000, volume &gt; $0 (sensitivity comparator only, never the headline)", isLegacyAlive) +
       sensRow("Strict Alive — reserve ≥ $1,000, volume ≥ $100, ≥ 5 trades (robustness check)", isStrictAlive);
 
+    /* Sensitivity note, computed live (§5.2 B6): boundary volumes among
+       all pools with reserve ≥ $1,000 in this snapshot. */
+    var resVols = model.pools.filter(function (p) { return p.reserve_in_usd >= 1000; })
+      .map(function (p) { return p.volume_h24_usd; }).sort(function (a, b) { return a - b; });
+    var below10 = resVols.filter(function (v) { return v < 10; });
+    var at10 = resVols.filter(function (v) { return v >= 10; });
+    var txBinds = model.pools.filter(function (p) {
+      return p.reserve_in_usd >= 1000 && p.volume_h24_usd >= 10 && p.tx_count_h24 < 2;
+    }).length;
+    if (below10.length && at10.length) {
+      var loB = below10[below10.length - 1], hiB = at10[0];
+      setText("sensitivity-note", "Thresholds are provisional: across all pools with reserve ≥ $1,000 " +
+        "in this snapshot, the largest 24h volume below $10 is $" + loB.toFixed(2) +
+        " and the smallest at or above $10 is $" + hiB.toFixed(2) +
+        " — any volume threshold in ($" + loB.toFixed(2) + ", $" + hiB.toFixed(2) +
+        "] gives the identical headline. Only " + txBinds + " pool" + (txBinds === 1 ? "" : "s") +
+        " with volume ≥ $10 has fewer than 2 trades, so the 2-trade bar rarely binds.");
+    }
+
     /* What we could not measure (Scenario C list, §6). */
     var items = model.cohorts.filter(function (c) { return c.n < 30; }).map(function (c) {
       return "<li><strong>" + esc(c.label) + " cohort:</strong> " +
@@ -877,14 +1011,20 @@
       "snapshot. A second collector run ≥24h later is a repeatability check only, never longitudinal.</li>");
     el("not-measured-list").innerHTML = items.join("");
 
-    /* "Cite this" box (§3). */
+    /* "Cite this" box (§3). Lists every measured cohort — never claims
+       unmeasured cohorts are "not measured" when all five are measured. */
     var cite;
     if (first.n >= 30) {
       var ci0 = wilson(first.aliveK, first.n);
+      var measuredCohorts = model.cohorts.filter(function (co) { return co.n >= 30; });
       cite = "In the " + fmtDateUTC(data.generated_at) + " snapshot, " +
         ((first.aliveK / first.n) * 100).toFixed(1) + "% of Solana pools aged " + first.label +
         " were Active-Alive (" + first.aliveK + "/" + first.n + ", Wilson 95% CI " + fmtCI(ci0) +
-        "); older cohorts were not measured. Alive = reserve ≥ $1,000 and 24h volume ≥ $10 across ≥ 2 trades.";
+        "); " + measuredCohorts.slice(1).map(function (co) {
+          return ((co.aliveK / co.n) * 100).toFixed(1) + "% at " + co.label +
+            " (" + co.aliveK + "/" + co.n + ")";
+        }).join(", ") +
+        ". Alive = reserve ≥ $1,000 and 24h volume ≥ $10 across ≥ 2 trades.";
     } else {
       cite = "In the " + fmtDateUTC(data.generated_at) + " snapshot, no cohort had n≥30, so no share-alive " +
         "percentage is reported. Alive = reserve ≥ $1,000 and 24h volume ≥ $10 across ≥ 2 trades.";
