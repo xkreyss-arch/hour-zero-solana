@@ -1,0 +1,73 @@
+{
+  "docH": 11819,
+  "hero": {
+    "x": 0,
+    "y": 0,
+    "w": 1905,
+    "h": 864.71875
+  },
+  "provenance": {
+    "x": 0,
+    "y": 921.71875,
+    "w": 1905,
+    "h": 2658.5625
+  },
+  "provTable": {
+    "x": 433.5,
+    "y": 3226.40625,
+    "w": 1038,
+    "h": 218.5625
+  },
+  "decay": {
+    "x": 0,
+    "y": 3580.28125,
+    "w": 1905,
+    "h": 1784.59375
+  },
+  "decayChart": {
+    "x": 449.5,
+    "y": 3968.015625,
+    "w": 1006,
+    "h": 582.40625
+  },
+  "decayTable": {
+    "x": 433.5,
+    "y": 4887.25,
+    "w": 1038,
+    "h": 412
+  },
+  "venues": {
+    "x": 0,
+    "y": 5364.875,
+    "w": 1905,
+    "h": 1577.9375
+  },
+  "venueBoard": {
+    "x": 433.5,
+    "y": 5840.015625,
+    "w": 1156.71875,
+    "h": 432.5
+  },
+  "methodology": {
+    "x": 0,
+    "y": 8059.28125,
+    "w": 1905,
+    "h": 3589.234375
+  },
+  "sensitivity": {
+    "x": 980.5,
+    "y": 9936.265625,
+    "w": 472,
+    "h": 446.6875
+  },
+  "notMeasured": {
+    "x": 451.5,
+    "y": 10590.28125,
+    "w": 1002,
+    "h": 105.1875
+  },
+  "badgeHero": "LIVE — n=489 pools · 5 OF 5 COHORTS",
+  "finding": "No first-hour cliff in this snapshot: 58.0% alive at 0–1h vs 46.0% at 1–6h — 12.0pp apart, with overlapping Wilson 95% CIs (48.2–67.2% vs 36.6–55.7%), so the gap is not significant. The curve is not monotone: it rises 23.0pp from 1–6h (46.0%) to 6–24h (69.0%). The largest step in the cross-section is 49.0pp, 1–7d → 7–30d (49.0% → 0.0%). That cohort is 89 pools from a single 2.6-minute slice just over 7 days old, with no trades in the last 24h — it is not a survival rate across 7–30 days.",
+  "pools": "n=489 pools",
+  "fetchChip": "● LIVE FETCH: 5/5 cohorts OK"
+}

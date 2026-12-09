@@ -10,8 +10,19 @@
 
 ## Current snapshot
 
-- **Generated:** 2026-12-08T22:15:03Z (9 Dec 2026, 05:15 WIB)
-- **Source:** `sample` — SAMPLE data, labelled as such in the file and to be badged SAMPLE on the site.
+- **Generated:** 2026-12-09T01:19:59Z (9 Dec 2026, 08:19 WIB)
+- **Source:** `coingecko` — LIVE data from the CoinGecko Pro API (Analyst plan), megafilter per cohort.
+- **How generated:** `python3 scripts/collect.py` (live mode; 30 calls — 6 pages × 5 cohorts at the documented 20/page; dedup by pool address keeping the last row per address before the cap of 100 pools per cohort; per-cohort `pool_created_at` ranges logged in `snapshot_note`).
+- **Pools:** 600 raw rows fetched (120 per cohort), 590 unique pool addresses after dedup, 489 pools stored after the age filter (31 spill rows aged 167.983–167.999h dropped from the 7–30d fetch) and the per-cohort cap of 100 (70 rows capped: 17/19/14/20 in 0–1h/1–6h/6–24h/1–7d). 473 unique tokens.
+- **Cohort sizes (pools):** 0–1h n=100; 1–6h n=100; 6–24h n=100; 1–7d n=100; 7–30d n=89. All 5 cohorts measured.
+- **Active-Alive by cohort:** 0–1h 58/100 = 58.0% (Wilson 95% CI 48.2–67.2%); 1–6h 46/100 = 46.0% (36.6–55.7%); 6–24h 69/100 = 69.0% (59.4–77.2%); 1–7d 49/100 = 49.0% (39.4–58.7%); 7–30d 0/89 = 0.0% (0.0–4.1%). Total Active-Alive 222/489.
+- **Medians (0–1h / 1–6h / 6–24h / 1–7d / 7–30d):** median reserve $1,348.41 / $1,297.61 / $1,331.47 / $1,331.25 / $1,528.26; median FDV $2,148.92 / $1,690.99 / $2,551.85 / $1,669.60 / $2,026.61. The 7–30d cohort: 55/89 (61.8%) still hold ≥ $1,000 reserve, but median volume_h24 $0 and median tx_h24 0 — no trades in the last 24h among the kept 89. That cohort is 89 pools from a single 2.6-minute birth slice just over 7 days old (created 2026-12-02T01:17:21Z–01:19:56Z), not a spread across 7–30 days; it is below the n=100 live target (the page-7 headroom fetch was not run) but clears the n≥30 reporting gate.
+- **Venues:** pump-fun 414 (84.7%), pumpswap 26, meteora-damm-v2 23, meteora-dbc 14, letsbonk-fun 4, raydium-launchlab 3, meteora 2, stonkfun 2, raydium 1. Per-token Active-Alive (max-reserve pool per token): 222/473 = 46.9% (Wilson 95% CI 42.5–51.4%).
+- **Note on `n_deduped`:** the `cohorts[].n_deduped` field in the shipped `data/latest.json` holds the post-cap count (100/100/100/100/89), not the true deduped count. The true deduped counts (raw rows per cohort fetch, keep-last by pool address, before cap/age filter) are 117/119/114/120/120. The collector (`scripts/collect.py`, fixed 10 Dec 2026) now records the true deduped count in that field; the shipped snapshot file is frozen and was NOT rewritten — do not trust its `n_deduped` values.
+
+### Historical sample snapshot (no longer current)
+
+- **Generated:** 2026-12-08T22:15:03Z (9 Dec 2026, 05:15 WIB), stored at `data/snapshots/20261208T221503Z.json`. **Source:** `sample` — SAMPLE data, labelled as such in the file.
 - **How generated:** `python3 scripts/collect.py --sample` (3 pages of keyless `new_pools`, 60 pools fetched); regenerated 2026-12-09 with the fixed collector from the same stored rows — pool rows unchanged, methodology fields corrected to Active-Alive (see `snapshot_note`).
 - **Pools:** 60 fetched, 40 raw rows stored in 0–1h (cap 40 at generation time; the current collector caps at 100 per cohort), 30 unique pools after dedup by pool address (keeping the last row per address), 27 unique tokens.
 - **Cohort sizes (deduped pools):** 0–1h n=30; 1–6h n=0; 6–24h n=0; 1–7d n=0; 7–30d n=0. Cohorts other than 0–1h are **not measured** in this snapshot — their n=0 is a data limit, not a finding, and no percentage is reported for them.
@@ -42,6 +53,7 @@
 - **Strict Alive (robustness check):** reserve ≥ $1,000 AND volume ≥ $100 AND tx ≥ 5.
 - **Reserve tiers reported:** $100 / $1k / $10k / $100k.
 - **Cohorts by pool age at snapshot time:** 0–1h, 1–6h, 6–24h, 24–168h (1–7d), 168–720h (7–30d).
+- **n_deduped:** the true deduped count per cohort — raw rows for that cohort's fetch, deduped by pool address keeping the last row, before the cap and before the age filter. (The shipped `data/latest.json` still carries the old post-cap values in this field; see the note in "Current snapshot".)
 - **Per-pool rows** carry: address, name, symbol, dex id, pool_created_at,
   age_hours at snapshot, reserve_in_usd, volume_h24_usd, fdv_usd,
   price_change_h24, tx_count_h24. `symbol` is null in sample mode
@@ -69,6 +81,7 @@
   CoinGecko at snapshot time; a pool "alive" now may be dead an hour
   later. Re-run the collector for a fresh snapshot; the site never
   calls the API from the browser.
-- **Small sample.** n=30 deduped pools (40 raw rows), all 72–111 seconds old, from a single
-  snapshot. This sample can illustrate the pipeline and the youngest
-  cohort only — it cannot support claims about the decay curve.
+- **Small sample (historical sample snapshot only).** The 8 Dec 2026 sample
+  snapshot held n=30 deduped pools (40 raw rows), all 72–111 seconds old,
+  from a single snapshot. This sample can illustrate the pipeline and the
+  youngest cohort only — it cannot support claims about the decay curve.

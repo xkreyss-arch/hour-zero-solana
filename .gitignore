@@ -4,3 +4,11 @@
 # Python
 __pycache__/
 *.pyc
+
+# Build / video artefacts (never commit)
+node_modules/
+video-work/remotion/out/
+video-work/remotion/node_modules/
+demo-video-master-114mb.mp4
+demo-video-v1-dark.mp4
+demo-video-small.mp4

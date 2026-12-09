@@ -1,3 +1,5 @@
+> **SUPERSEDED — 10 Dec 2026 (M7).** This script is the SAMPLE-STATE branch only (n=30 pools, 60.0% Active-Alive at 0–1h). It is superseded by `video-work/NARRATION_LIVE.md` for the live demo. Its pre-flight check — demanding the hero read SAMPLE 60.0% — must NOT be followed against the live demo (which shows LIVE, n=489 pools, 58.0%); following it literally would halt recording. Kept as the historical record of the sample-state branch.
+>
 # Demo video script — Hour Zero (target 2:40 + 0:20 slack, hard limit 3:00)
 
 Sample-state branch only. This script is written for the SHIPPED SAMPLE

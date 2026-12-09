@@ -70,9 +70,15 @@ RESERVE_TIERS_USD = (100, 1000, 10000, 100000)
 
 # Venue (DEX) -> launchpad where known. Anything not listed here is
 # "unknown/AMM" — never guessed. (Framework §5.7: venue = DEX, not launchpad.)
+# Venue (DEX) -> launchpad, where known. Versioned static map (framework §5.7),
+# conformed to site/app.js 10 Dec 2026. meteora-dbc is NOT a launchpad: DBC is a
+# shared bonding-curve program used by many launchpads, so the launchpad behind a
+# DBC pool is not identifiable from the venue -> "unknown/AMM".
 LAUNCHPAD_MAP = {
     "pump-fun": "Pump.fun",
-    "meteora-dbc": "Meteora DBC",
+    "raydium-launchlab": "Raydium LaunchLab",
+    "letsbonk-fun": "LetsBonk.fun",
+    "stonkfun": "Stonk.fun",
 }
 
 
@@ -246,6 +252,9 @@ def normalise_pool(item, snapshot_time, token_symbols=None):
     created = parse_created_at(attrs.get("pool_created_at"))
     age_hours = None
     if created is not None:
+        # Display only, rounded to 3 decimals. Cohort assignment must use
+        # exact_age_hours() — rounding flipped 2 boundary pools in the
+        # 9 Dec 2026 snapshot (see exact_age_hours).
         age_hours = round((snapshot_time - created).total_seconds() / 3600.0, 3)
 
     volume = attrs.get("volume_usd") or {}
@@ -318,6 +327,21 @@ def cohort_id_for_age(age_hours):
     return None
 
 
+def exact_age_hours(created_at_value, snapshot_time):
+    """Unrounded age in hours from a pool_created_at string.
+
+    Cohort assignment MUST use this, never the rounded `age_hours`
+    display field: rounding to 3 decimals flipped the 2 boundary pools
+    created 2026-12-09T00:20:00Z (age 59m59s = 0.99972h, which rounds to
+    1.0h) from 0–1h into 1–6h in the 9 Dec 2026 snapshot. Rounded values
+    are for display only.
+    """
+    created = parse_created_at(created_at_value)
+    if created is None:
+        return None
+    return (snapshot_time - created).total_seconds() / 3600.0
+
+
 # ---------------------------------------------------------------------------
 # Aggregation
 # ---------------------------------------------------------------------------
@@ -326,7 +350,8 @@ def aggregate_cohort(cohort_def, pools, cohort_meta=None):
     """Compute the per-cohort aggregates for one cohort's pool rows.
 
     pools must already be deduped and capped by the caller. cohort_meta
-    (from collect_live) carries n_raw, fetch_status, fetch_error and the
+    (from collect_live) carries n_raw, n_deduped (true deduped count
+    before cap/age filter), fetch_status, fetch_error and the
     min/max pool_created_at of the raw rows.
     """
     n = len(pools)
@@ -362,7 +387,7 @@ def aggregate_cohort(cohort_def, pools, cohort_meta=None):
         "age_hours_max": cohort_def["age_hours_max"],
         "n": n,
         "n_raw": meta.get("n_raw", n),
-        "n_deduped": n,
+        "n_deduped": meta.get("n_deduped", n),
         "fetch_status": meta.get("fetch_status", "ok"),
         "fetch_error": meta.get("fetch_error"),
         "min_pool_created_at": meta.get("min_pool_created_at") or (created[0] if created else None),
@@ -399,9 +424,14 @@ def build_snapshot(source, pools_by_cohort, snapshot_time, endpoints_used, snaps
         rows = pools_by_cohort.get(cohort_def["id"], [])
         n_raw = len(rows)
         rows = dedup_pools(rows)
+        # True deduped count, BEFORE the cap (and, in live mode, before
+        # the age filter — collect_live passes that via cohort_meta).
+        # Previously this field recorded the post-cap count (M10).
+        n_deduped = len(rows)
         rows = rows[:MAX_POOLS_PER_COHORT]
         meta = dict(cohort_meta or {}).get(cohort_def["id"], {})
         meta.setdefault("n_raw", n_raw)
+        meta.setdefault("n_deduped", n_deduped)
         cohorts.append(aggregate_cohort(cohort_def, rows, meta))
         all_pools.extend(rows)
 
@@ -496,6 +526,7 @@ def collect_live(api_key, snapshot_time, use_vault=False):
 
     for cohort in COHORTS:
         cohort_raw = 0
+        cohort_rows_all = []  # every fetched row for this cohort, before the age filter
         created = []
         failed = None
         for page in range(1, LIVE_MAX_PAGES + 1):
@@ -536,15 +567,21 @@ def collect_live(api_key, snapshot_time, use_vault=False):
                         token_symbols[inc.get("id")] = sym
             for item in items:
                 row = normalise_pool(item, snapshot_time, token_symbols)
+                cohort_rows_all.append(row)
                 if row.get("pool_created_at"):
                     created.append(row["pool_created_at"])
-                if cohort_id_for_age(row["age_hours"]) == cohort["id"]:
+                # Cohort assignment uses the UNROUNDED age (exact_age_hours),
+                # never the rounded age_hours display field.
+                if cohort_id_for_age(exact_age_hours(row["pool_created_at"], snapshot_time)) == cohort["id"]:
                     pools_by_cohort[cohort["id"]].append(row)
             if len(items) < LIVE_PER_PAGE:
                 break  # last page for this cohort
             live_sleep()
         meta = cohort_meta[cohort["id"]]
         meta["n_raw"] = cohort_raw
+        # True deduped count: unique pool addresses across ALL rows fetched
+        # for this cohort, before the age filter and before the cap (M10).
+        meta["n_deduped"] = len(dedup_pools(cohort_rows_all))
         if created:
             meta["min_pool_created_at"] = min(created)
             meta["max_pool_created_at"] = max(created)
@@ -617,7 +654,9 @@ def _fetch_new_pools_pages(url_for_page, endpoint_for_page, label, snapshot_time
         pages_fetched += 1
         for item in items:
             row = normalise_pool(item, snapshot_time)
-            cid = cohort_id_for_age(row["age_hours"])
+            # Cohort assignment uses the UNROUNDED age (exact_age_hours),
+            # never the rounded age_hours display field.
+            cid = cohort_id_for_age(exact_age_hours(row["pool_created_at"], snapshot_time))
             if cid:
                 pools_by_cohort[cid].append(row)
         if len(items) < 20:

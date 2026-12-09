@@ -1,0 +1,1 @@
+Provenance is on the page, not in devtools: snapshot time, endpoints called, and fetch status per cohort.

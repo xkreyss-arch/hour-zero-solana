@@ -1,39 +1,72 @@
-/* Hour Zero — dark theme, system fonts only, no external dependencies. */
+/* Hour Zero — light theme (warm paper), system fonts only, no external dependencies.
+ * Palette: warm paper background, dark ink text, hairline dividers, near-zero
+ * radius. Colour discipline: green is the "alive" series ONLY (darkened for a
+ * light background); amber is the qualified/threshold state ONLY (7–30d point,
+ * SAMPLE badge, warnings). Every text colour is ≥4.5:1 on every background it
+ * sits on (computed, see verification report). */
 :root {
-  --bg: #0d1117;
-  --panel: #161b26;
-  --panel-2: #1c2333;
-  --border: #2a3347;
-  --text: #e6e9f0;
-  --muted: #9aa5b8;
-  --accent: #14f195;   /* Solana green */
-  --accent-2: #9945ff; /* Solana purple */
-  --accent-3: #4aa8ff;
-  --accent-4: #ff9f43;
-  --accent-5: #ff6b9d;
-  --danger: #ff6b6b;
-  --warn-bg: #3a2f10;
-  --warn-border: #8a6d1d;
-  --warn-text: #ffd479;
-  --radius: 10px;
-  --max-width: 1020px;
+  --bg: #f6f3ec;        /* warm paper */
+  --panel: #ffffff;
+  --panel-2: #efeadd;
+  --border: #d9d2c2;    /* hairline */
+  --text: #211d18;      /* dark ink — 15.12:1 on bg, 16.75:1 on panel */
+  --muted: #5d564a;     /* 6.54:1 on bg, 7.25:1 on panel, 6.04:1 on panel-2 */
+  --accent: #006b43;    /* Solana green, darkened — "alive" ONLY (5.95:1 on bg, 6.60:1 on panel) */
+  --accent-3: #1d4fa1;  /* links — 7.06:1 on bg, 7.82:1 on panel */
+  --danger: #b3261e;    /* negative price change — 5.90:1 on bg, 6.54:1 on panel */
+  --tier: #7a879c;      /* demoted reserve-tier lines: one grey, dash varies (graphics only, 3.64:1 on panel) */
+  --warn-bg: #fdf0c8;
+  --warn-border: #a67c00;
+  --warn-text: #6d4c00; /* amber, darkened — qualified/threshold ONLY (7.06:1 on bg, 7.82:1 on panel) */
+  --error-bg: #fdecea;
+  --error-border: #e0a49e;
+  --error-text: #8f1d1d; /* 8.02:1 on bg, 7.78:1 on error-bg */
+  --ink: #1a1714;
+  --radius: 2px;
+  --max-width: 1080px;
 }
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
 
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   font-size: 16px;
   line-height: 1.55;
+  font-variant-numeric: tabular-nums;
 }
 
-a { color: var(--accent-3); }
+/* Visible keyboard focus everywhere (WCAG 2.4.7, 2.4.11). Ink outline:
+   15.12:1 on bg, 16.75:1 on panel — well above the 3:1 minimum. */
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* In-text links are underlined, never colour alone (WCAG 1.4.1). The
+   sticky-nav links keep their pill style (navigation, not in-text links). */
+a { color: var(--accent-3); text-decoration: underline; }
 a:hover { text-decoration: underline; }
+
+/* Skip links (WCAG 2.4.1): visually hidden until focused, then pinned to
+   the top of the viewport. */
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  background: var(--text);
+  color: var(--bg);
+  padding: 10px 14px;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: var(--radius);
+}
+.skip-link:focus { top: 12px; }
 
 .wrap {
   max-width: var(--max-width);
@@ -44,12 +77,12 @@ a:hover { text-decoration: underline; }
 /* ---------- Header / hero ---------- */
 .site-header {
   border-bottom: 1px solid var(--border);
-  background: linear-gradient(180deg, #12172a 0%, var(--bg) 100%);
+  background: var(--bg);
   padding: 28px 0 8px;
 }
 
 .eyebrow {
-  color: var(--accent);
+  color: var(--muted);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -70,10 +103,10 @@ h1 {
   max-width: 68ch;
 }
 
-/* SAMPLE badge — amber, unmissable (§9). */
+/* SAMPLE badge — amber, unmissable (§9). Amber = qualified/caution state. */
 .sample-badge {
   display: block;
-  background: var(--warn-text);
+  background: #ffd479;
   color: #1a1200;
   font-weight: 800;
   font-size: 0.95rem;
@@ -87,10 +120,12 @@ h1 {
 
 .sample-badge--small { font-size: 0.85rem; padding: 8px 12px; }
 
+/* LIVE badge: dark ink pill, paper text (16.11:1). Green is reserved for
+   the "alive" series, so live state does not borrow it. */
 .sample-badge--live {
-  background: var(--accent);
-  color: #04140b;
-  border-color: #04140b;
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
 }
 
 .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
@@ -100,7 +135,7 @@ h1 {
   font-size: 0.78rem;
   font-weight: 700;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   color: var(--muted);
   background: var(--panel);
@@ -111,9 +146,9 @@ h1 {
 /* Compact LIVE badge (§9): in frame in the sticky nav, methodology and
    provenance, so the live state is visible in every video beat. */
 .badge--live-compact {
-  background: var(--accent);
-  color: #04140b;
-  border-color: #04140b;
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
 }
 
 .sticky-nav .badge--live-compact {
@@ -129,14 +164,23 @@ h2 .badge--live-compact { vertical-align: middle; margin-left: 8px; }
   border: 1px solid var(--border);
   border-left: 4px solid var(--accent);
   border-radius: var(--radius);
-  padding: 18px 20px;
+  padding: 20px 22px;
   margin: 0 0 18px;
 }
 
 .hero-finding p {
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   line-height: 1.45;
   margin: 0;
+}
+
+/* One restrained load reveal, on the hero finding only. The class is added
+   by app.js once the finding text is rendered; reduced-motion kills it. */
+.hero-finding.revealed { animation: hero-in 0.5s ease-out both; }
+
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .hero-finding .rule-cited {
@@ -173,43 +217,54 @@ h2 .badge--live-compact { vertical-align: middle; margin-left: 8px; }
   margin-top: 2px;
 }
 
-/* Cohort checklist (§9). */
+/* Cohort checklist (§9) — demoted to a compact strip, not a card: no panel
+   background, hairline rules top and bottom, rows run inline and wrap. */
 .cohort-checklist {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 2px;
   margin: 0 0 22px;
 }
 
-.cohort-checklist h2 { font-size: 1rem; margin: 0 0 8px; }
+.cohort-checklist h2 { font-size: 0.85rem; color: var(--muted); margin: 0 0 6px; }
 
-.cohort-checklist ul { list-style: none; margin: 0; padding: 0; }
-
-.cohort-checklist li {
-  padding: 6px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.95rem;
+.cohort-checklist ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
 }
 
-.cohort-checklist li:last-child { border-bottom: 0; }
+.cohort-checklist li {
+  padding: 2px 0;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
 
 .cohort-checklist li.measured { color: var(--text); }
-.cohort-checklist li.measured .check-mark { color: var(--accent); font-weight: 800; }
+.cohort-checklist li.measured .check-mark { color: var(--text); font-weight: 800; }
 .cohort-checklist li.thin .check-mark { color: var(--warn-text); font-weight: 800; }
 .cohort-checklist li.unmeasured { color: var(--muted); }
 .cohort-checklist li.unmeasured .check-mark { color: var(--muted); }
 
 .cohort-checklist .check-mark { display: inline-block; width: 1.4em; }
 
-/* ---------- Provenance strip ---------- */
-.provenance {
-  border-bottom: 1px solid var(--border);
-  padding: 22px 0;
-  background: var(--panel);
+.checklist-meta {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 8px 0 0;
 }
 
-.provenance h2 { font-size: 1.1rem; margin: 0 0 12px; }
+/* ---------- Provenance strip — kept, but quieter: no panel background,
+   tighter padding, smaller heading. ---------- */
+.provenance {
+  border-bottom: 1px solid var(--border);
+  padding: 16px 0;
+}
+
+.provenance h2 { font-size: 1rem; margin: 0 0 10px; }
 
 .prov-grid {
   display: grid;
@@ -240,7 +295,7 @@ h2 .badge--live-compact { vertical-align: middle; margin-left: 8px; }
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(13, 17, 23, 0.95);
+  background: var(--bg); /* opaque: 0.97 alpha let scrolled text ghost through */
   border-bottom: 1px solid var(--border);
 }
 
@@ -259,7 +314,7 @@ h2 .badge--live-compact { vertical-align: middle; margin-left: 8px; }
   font-size: 0.9rem;
   font-weight: 600;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -275,7 +330,7 @@ main section {
 
 main section:last-of-type { border-bottom: 0; }
 
-h2 { font-size: 1.5rem; margin: 0 0 4px; }
+h2 { font-size: 1.35rem; margin: 0 0 4px; }
 h3 { font-size: 1.1rem; margin: 22px 0 8px; }
 
 .section-intro { color: var(--muted); margin: 0 0 16px; max-width: 72ch; }
@@ -296,7 +351,7 @@ h3 { font-size: 1.1rem; margin: 22px 0 8px; }
   margin: 0 0 14px;
 }
 
-.attribution::before { content: "▸ "; color: var(--accent); }
+.attribution::before { content: "▸ "; color: var(--muted); }
 
 /* ---------- Notices / errors ---------- */
 .notice {
@@ -313,17 +368,17 @@ h3 { font-size: 1.1rem; margin: 22px 0 8px; }
 }
 
 .notice.error {
-  background: #3a1414;
-  border: 1px solid #7a2a2a;
-  color: #ffb3b3;
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error-text);
 }
 
 .notice p { margin: 0 0 6px; }
 .notice p:last-child { margin-bottom: 0; }
 .notice code {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.06);
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   font-size: 0.9em;
 }
 
@@ -331,24 +386,24 @@ h3 { font-size: 1.1rem; margin: 22px 0 8px; }
 
 /* file:// error panel (§9 exact text). */
 .file-error {
-  background: #3a1414;
-  border-bottom: 2px solid #7a2a2a;
-  color: #ffb3b3;
+  background: var(--error-bg);
+  border-bottom: 2px solid var(--error-border);
+  color: var(--error-text);
   padding: 22px 0;
 }
 
-.file-error h2 { color: #ffd7d7; margin-bottom: 10px; }
+.file-error h2 { color: var(--error-text); margin-bottom: 10px; }
 .file-error p { margin: 0 0 8px; max-width: 72ch; }
 .file-error code {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.06);
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   font-size: 0.9em;
 }
 
 .noscript-note {
-  background: #3a1414;
-  color: #ffb3b3;
+  background: var(--error-bg);
+  color: var(--error-text);
   margin: 0;
   padding: 14px 20px;
   font-size: 0.95rem;
@@ -388,41 +443,47 @@ h3 { font-size: 1.1rem; margin: 22px 0 8px; }
 .chart-note { font-size: 0.88rem; color: var(--muted); margin: 12px 0 0; }
 
 .chart-error {
-  background: #3a1414;
-  border: 1px solid #7a2a2a;
-  color: #ffb3b3;
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error-text);
   border-radius: var(--radius);
   padding: 12px 16px;
   margin: 12px 0 0;
   font-size: 0.95rem;
 }
 
-/* Video lower-third (§9): badge placement for the demo recording. */
+/* Video lower-third (§9): badge placement for the demo recording.
+   Two stacked zones — badge row, then title row — so the badge and the
+   title (the narration caption line) can never overlap at any width. */
 .video-lower-third {
   margin-top: 14px;
-  background: #000;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
   padding: 10px 14px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
 }
 
 .lower-third-badge {
-  background: var(--warn-text);
+  background: #ffd479;
   color: #1a1200;
   font-weight: 800;
   font-size: 0.85rem;
   padding: 3px 10px;
-  border-radius: 4px;
+  border-radius: var(--radius);
 }
 
-.lower-third-title { font-size: 0.9rem; color: var(--text); font-weight: 600; }
+.lower-third-title { font-size: 0.9rem; color: var(--bg); font-weight: 600; line-height: 1.4; }
 
 /* ---------- Tables ---------- */
 .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+
+/* The 489-row explorer table scrolls vertically inside the page, so its
+   sticky header actually sticks (WCAG: headers stay visible while reading). */
+.table-scroll--tall { max-height: 72vh; overflow: auto; }
 
 table {
   width: 100%;
@@ -430,7 +491,18 @@ table {
   background: var(--panel);
   font-size: 0.92rem;
   min-width: 560px;
+  font-variant-numeric: tabular-nums;
 }
+
+/* Appendix venue table: 9 columns must fit 1038px at 1280px without
+   horizontal scroll (viz F3). Fixed layout splits the width evenly so the
+   table can never exceed its container; venue/launchpad cells wrap
+   (hyphen/space breaks), and cells use tighter padding. */
+.table--dense { table-layout: fixed; }
+.table--dense th, .table--dense td { padding: 8px; }
+.table--dense td { white-space: normal; }
+.table--dense th:first-child, .table--dense td:first-child,
+.table--dense th:nth-child(2), .table--dense td:nth-child(2) { white-space: normal; }
 
 table.inner-table { min-width: 0; }
 
@@ -450,7 +522,7 @@ caption {
 }
 
 th, td {
-  padding: 9px 12px;
+  padding: 10px;
   text-align: right;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
@@ -459,7 +531,11 @@ th, td {
 th:first-child, td:first-child,
 th:nth-child(2), td:nth-child(2) { text-align: left; }
 
-td small {
+/* Row headers: first-column cells are th scope="row" (WCAG 1.3.1). */
+tbody th[scope="row"] { font-weight: 600; text-align: left; }
+.inner-table tbody th[scope="row"] { font-weight: 400; }
+
+td small, th small {
   display: block;
   font-weight: 400;
   color: var(--muted);
@@ -475,17 +551,21 @@ thead th {
   color: var(--muted);
   position: sticky;
   top: 0;
+  z-index: 1;
 }
 
 tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
-tbody tr:hover td { background: rgba(255, 255, 255, 0.03); }
+tbody tr:hover td, tbody tr:hover th { background: rgba(0, 0, 0, 0.04); }
+
+/* Solscan links: ≥24px target (WCAG 2.5.8) — inline-block with padding. */
+td a { display: inline-block; padding: 4px 6px; }
 
 td.num-alive { font-weight: 700; color: var(--accent); }
 td.num-dead { color: var(--danger); }
 td.missing { color: var(--muted); }
 
-tr.benchmark-row td {
-  background: rgba(255, 212, 121, 0.07);
+tr.benchmark-row td, tr.benchmark-row th {
+  background: #fbf0cd;
   font-weight: 600;
 }
 
@@ -513,7 +593,7 @@ tr.benchmark-row td {
   background: var(--panel);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius);
   padding: 7px 10px;
   font-size: 0.95rem;
   min-width: 170px;
@@ -553,9 +633,9 @@ tr.benchmark-row td {
 .method-card li:last-child { margin-bottom: 0; }
 
 .method-card code {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.06);
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   font-size: 0.9em;
 }
 
@@ -564,6 +644,16 @@ tr.benchmark-row td {
   font-size: 0.85rem;
   word-break: break-all;
 }
+
+/* Endpoints list collapses into a <details>: 30 raw URLs are pipeline
+   footnote material, not methodology a reader must scroll past. */
+.endpoints-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 4px 0;
+}
+.endpoints-details ul { margin-top: 8px; }
 
 .method-text {
   background: var(--panel);
@@ -578,9 +668,9 @@ tr.benchmark-row td {
 .method-text p { margin: 0; }
 
 .method-text code {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.06);
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   font-size: 0.9em;
 }
 
@@ -597,13 +687,20 @@ tr.benchmark-row td {
 /* ---------- Responsive ---------- */
 @media (max-width: 720px) {
   h1 { font-size: 1.8rem; }
-  .hero-finding p { font-size: 1.1rem; }
+  .hero-finding p { font-size: 1.25rem; }
   .stat-row { grid-template-columns: repeat(2, 1fr); }
   .method-grid { grid-template-columns: 1fr; }
   .prov-grid { grid-template-columns: 1fr; }
   main section { padding: 22px 0 6px; }
   .wrap { padding: 0 14px; }
   table { font-size: 0.85rem; }
-  th, td { padding: 8px 9px; }
+  th, td { padding: 8px 10px; }
   .sample-badge { font-size: 0.82rem; }
+}
+
+/* Honor reduced motion (WCAG 2.3.3): no load reveal, no smooth scroll. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-finding.revealed { animation: none; }
+  .skip-link { transition: none; }
 }
