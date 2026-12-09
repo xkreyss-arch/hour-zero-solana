@@ -103,8 +103,11 @@ cp .env.example .env
 python3 scripts/collect.py
 
 # 2b. ...or sample mode — no key needed, builds a snapshot from the newest
-#     Solana pools so the whole pipeline runs offline
-python3 scripts/collect.py --sample
+#     Solana pools so the whole pipeline runs offline. NOTE: plain --sample
+#     REFUSES to overwrite a live snapshot (exit 2) — that guard protects the
+#     shipped live data. --force below overrides the guard deliberately; it is
+#     a no-op when no live snapshot exists, so this command works either way.
+python3 scripts/collect.py --sample --force
 ```
 
 `scripts/collect.py` writes `data/latest.json` (plus a dated copy under
