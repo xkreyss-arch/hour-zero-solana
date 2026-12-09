@@ -72,7 +72,7 @@
 <!-- CoinGecko provenance strip (in the UI, not devtools). -->
 <section class="provenance" id="provenance" aria-labelledby="provenance-heading">
   <div class="wrap">
-    <h2 id="provenance-heading">Provenance &mdash; CoinGecko</h2>
+    <h2 id="provenance-heading">Provenance &mdash; CoinGecko <span class="badge badge--live-compact js-live-badge">&bull; LIVE</span></h2>
     <dl class="prov-grid">
       <div><dt>Snapshot time</dt><dd id="prov-time">loading&hellip;</dd></div>
       <div><dt>Endpoint(s) actually called</dt><dd id="prov-endpoints">loading&hellip;</dd></div>
@@ -99,6 +99,7 @@
     <a href="#venues">Venues</a>
     <a href="#explorer">Pools</a>
     <a href="#methodology">Method</a>
+    <span class="badge badge--live-compact js-live-badge">&bull; LIVE</span>
   </div>
 </nav>
 
@@ -236,14 +237,15 @@
   <!-- (e) Methodology + limitations -->
   <section id="methodology" aria-labelledby="methodology-heading">
     <div class="wrap">
-      <h2 id="methodology-heading">Methodology &amp; limitations</h2>
+      <h2 id="methodology-heading">Methodology &amp; limitations <span class="badge badge--live-compact js-live-badge">&bull; LIVE</span></h2>
       <p class="attribution">Market data powered by CoinGecko API</p>
 
       <blockquote class="method-text">
         <p><strong>How we measured this.</strong> One snapshot from the CoinGecko onchain API
         (<code>generated_at</code> shown above). Pools are grouped by age at snapshot time into
         0&ndash;1h, 1&ndash;6h, 6&ndash;24h, 1&ndash;7d and 7&ndash;30d cohorts; within each cohort we take the
-        newest pools (100 per cohort in live mode). <strong>Alive</strong> means a pool held at least
+        newest pools (up to 100 per cohort in live mode; 89 in the 7&ndash;30d cohort
+        of the 9 Dec snapshot). <strong>Alive</strong> means a pool held at least
         <strong>$1,000 of liquidity</strong> (<code>reserve_in_usd</code>) <strong>and</strong> at least
         <strong>$10 of 24h volume across at least 2 trades</strong> at snapshot time. We also report
         the share above $100, $10,000 and $100,000 so the finding does not depend on one threshold.
@@ -314,10 +316,11 @@
               <tbody id="sensitivity-body"></tbody>
             </table>
           </div>
-          <p class="chart-note">Thresholds are provisional: in this sample, deduped volumes near the
-          boundary are $1.56 then $18.15 &mdash; any volume threshold in ($1.56, $18.15] gives the
-          identical headline. The $10/2-tx and $100/5-tx bars must be re-checked on the live n=100
-          distribution before the headline is frozen.</p>
+          <p class="chart-note" id="sensitivity-note">Thresholds are provisional: across all pools with
+          reserve &ge; $1,000 in this snapshot, the largest 24h volume below $10 is $9.96 and the
+          smallest at or above $10 is $10.35 &mdash; any volume threshold in ($9.96, $10.35] gives the
+          identical headline. Only 1 pool with volume &ge; $10 has fewer than 2 trades, so the
+          2-trade bar rarely binds.</p>
         </div>
       </div>
 
@@ -352,7 +355,8 @@
           <li><strong>One snapshot, one regime.</strong> Age effects and cohort (calendar) effects are
             confounded; reserve is a point-in-time mark.</li>
           <li><strong>Small, newest-first samples.</strong> At most 100 pools per cohort are stored
-            (this sample: 30 deduped pools in 0&ndash;1h), taken from the newest pages. A cohort&rsquo;s rate is an estimate from that slice, with wide
+            (this snapshot: 100 pools in each of the 0&ndash;1h, 1&ndash;6h, 6&ndash;24h and 1&ndash;7d cohorts,
+            89 in 7&ndash;30d — 489 pools total), taken from the newest pages. A cohort&rsquo;s rate is an estimate from that slice, with wide
             uncertainty when n is small.</li>
         </ul>
       </div>

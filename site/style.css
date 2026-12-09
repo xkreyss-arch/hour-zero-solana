@@ -108,6 +108,22 @@ h1 {
 
 .badge.fetch-chip { border-color: var(--warn-border); color: var(--warn-text); }
 
+/* Compact LIVE badge (§9): in frame in the sticky nav, methodology and
+   provenance, so the live state is visible in every video beat. */
+.badge--live-compact {
+  background: var(--accent);
+  color: #04140b;
+  border-color: #04140b;
+}
+
+.sticky-nav .badge--live-compact {
+  margin-left: auto;
+  align-self: center;
+  flex: 0 0 auto;
+}
+
+h2 .badge--live-compact { vertical-align: middle; margin-left: 8px; }
+
 .hero-finding {
   background: var(--panel);
   border: 1px solid var(--border);
