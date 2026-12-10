@@ -167,7 +167,7 @@ export const Beat: React.FC<BeatProps> = ({
             color: '#f6f3ec',
           }}
         >
-          Narration: AI text-to-speech voice
+          Narration: ElevenLabs AI voice (Magellan)
         </div>
       </div>
 

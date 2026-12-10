@@ -7,7 +7,7 @@
 # Sensitivity 0-1h: $10 floor 58.0%, $100 floor 50.0%, $500 floor 34.0%.
 # Tiers 0-1h: >=$100 86.0%, >=$1k 71.0%, >=$10k 7.0%, >=$100k 1.0%.
 # Venues: pump-fun 414 pools, 84.7% of snapshot.
-# Voice: AI text-to-speech (Helio via /opt/hatch/bin/tts). Captioned in-video.
+# Voice: ElevenLabs AI text-to-speech (Magellan — Deep Documentary Narrator, voice_id CJlEMfhTiz6ruIfdcWB8). Captioned in-video.
 
 ## Beat 1 — hero (0:00-0:12)
 Every day, new pools appear on Solana. Everyone quotes a vibe about how fast they go quiet — but nobody says when the share alive falls. Hour Zero measures it, honestly, from a live snapshot.
