@@ -501,6 +501,11 @@ table {
 .table--dense { table-layout: fixed; }
 .table--dense th, .table--dense td { padding: 8px; }
 .table--dense td { white-space: normal; }
+/* Pills must wrap inside the 104px fixed columns: a nowrap
+   "suppressed (n=8)" pill is wider than its cell and gets painted over
+   by the next cell's background. Two lines ("suppressed" / "(n=8)") is
+   the honest rendering of the same state. */
+.table--dense .pill { white-space: normal; }
 .table--dense th:first-child, .table--dense td:first-child,
 .table--dense th:nth-child(2), .table--dense td:nth-child(2) { white-space: normal; }
 
@@ -527,6 +532,15 @@ th, td {
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
+
+/* Headers may wrap to two lines: a nowrap header ("Reserve ≥ $100k (%)")
+   is what forced the decay and venue tables wider than their container
+   at 1280px. Body cells stay nowrap (values must not break). */
+thead th { white-space: normal; }
+
+/* Compact tables: 8px cell padding where the column count forces it
+   (decay exact-values, explorer). */
+.table--compact th, .table--compact td { padding: 8px; }
 
 th:first-child, td:first-child,
 th:nth-child(2), td:nth-child(2) { text-align: left; }
@@ -683,6 +697,131 @@ tr.benchmark-row td, tr.benchmark-row th {
 }
 
 .site-footer p { margin: 0 0 8px; }
+
+/* ---------- Chart header / source / reading block (Phase 2) ---------- */
+/* FT/NYT action title + subtitle + source line; Glassnode Definition /
+   Technical / Interpretation block, one sentence each. The chart card is
+   position:relative so the hover tooltip anchors to it. */
+.chart-card { position: relative; }
+
+.chart-header { margin: 2px 2px 10px; }
+
+.chart-action-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.35;
+  margin: 0 0 4px;
+}
+
+.chart-subtitle {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.chart-source {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 10px 2px 0;
+}
+
+.chart-reading {
+  margin: 12px 2px 0;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.chart-reading > div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.chart-reading dt {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.chart-reading dd { margin: 0; font-size: 0.9rem; }
+
+/* Hover crosshair tooltip: dark pill on the white card (paper on ink,
+   16.11:1). Positioned by app.js; hidden until the pointer is over the plot. */
+.chart-tip {
+  position: absolute;
+  z-index: 5;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  pointer-events: none;
+  max-width: 260px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.chart-tip strong { color: #ffffff; }
+
+/* ---------- Soft semantic status pills (Stripe tables) ---------- */
+/* Colour = state only. Text ratios on their own pill backgrounds:
+   ok #006b43 on #dcefe4 5.50:1; warn #6d4c00 on #fdf0c8 6.88:1;
+   muted #5d564a on #efeadd 6.04:1 — all ≥ 4.5:1. */
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.pill--ok { background: #dcefe4; color: #006b43; }
+.pill--warn { background: #fdf0c8; color: #6d4c00; }
+.pill--muted { background: #efeadd; color: #5d564a; }
+
+/* Venue status pill rides under the venue name, on its own line. Block
+   layout so it fills the cell width and its text wraps inside it: as an
+   inline-block its nowrap max-content (~218px) overflowed the 209px
+   column into the Launchpad cell. */
+.venue-status { display: block; margin-top: 4px; white-space: normal; text-align: left; }
+
+/* Explicit dash for an empty / withheld cell — never a blank cell. */
+.empty { color: var(--muted); }
+
+/* ---------- Progress bars & sparklines (one visual column per table) ---------- */
+/* Bars are linear length encodings on a stated 0–100% scale; the number
+   always rides beside the bar, so a 0% bar is still readable as "0.0%". */
+.bar {
+  display: inline-block;
+  width: 64px;
+  height: 8px;
+  background: var(--panel-2);
+  border-radius: var(--radius);
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.bar-fill { display: block; height: 100%; background: var(--accent); }
+
+.bar-val { font-size: 0.85rem; margin-left: 6px; white-space: nowrap; }
+
+/* Explorer reserve bar: stacked under the $ value in the same cell. */
+.bar--stacked { display: block; width: 64px; margin-top: 4px; }
+
+.spark { display: block; }
+
+/* ---------- Sortable table headers ---------- */
+th.sortable { cursor: pointer; }
+th.sortable:hover { color: var(--text); }
+th[aria-sort="ascending"]::after { content: " \25B2"; }
+th[aria-sort="descending"]::after { content: " \25BC"; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 720px) {

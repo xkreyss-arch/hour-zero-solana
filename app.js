@@ -207,12 +207,18 @@
       .replace(/"/g, "&quot;");
   }
 
-  /* Wilson 95% score interval (z = 1.96). Returns [lo, hi] as fractions. */
-  function wilson(k, n) {
-    var z = 1.96, ph = k / n, den = 1 + (z * z) / n;
+  /* Wilson score interval. z = 1.96 is the published 95% interval;
+   * z = 0.6745 is the 50% interval used ONLY for the chart's inner CI
+   * band — computed live from the same k and n, never a new data source. */
+  function wilsonZ(k, n, z) {
+    var ph = k / n, den = 1 + (z * z) / n;
     var c = (ph + (z * z) / (2 * n)) / den;
     var h = z * Math.sqrt((ph * (1 - ph)) / n + (z * z) / (4 * n * n)) / den;
     return [Math.max(0, c - h), Math.min(1, c + h)];
+  }
+
+  function wilson(k, n) {
+    return wilsonZ(k, n, 1.96);
   }
 
   function fmtCI(ci) {
@@ -223,30 +229,136 @@
   /* Suppression helpers (§5.4)                                          */
   /* ------------------------------------------------------------------ */
 
-  /* Cohort-level percentage cell. Returns HTML. */
+  /* Cohort-level percentage cell. Returns HTML. Suppression states ride
+   * as soft pills (same wording as before — presentation only). Every cell
+   * carries data-sort so the table headers can sort it: measured % sorts
+   * by its value; withheld / not-measured sorts below 0% (data-sort -1). */
   function cohortPctCell(k, n) {
-    if (n === 0) return '<td class="missing">not measured</td>';
-    if (n < 10) return '<td class="missing">suppressed (n=' + n + ")</td>";
-    if (n < 30) return '<td class="missing">n=' + n + " · % withheld</td>";
+    if (n === 0) return '<td data-sort="-1"><span class="pill pill--muted">not measured</span></td>';
+    if (n < 10) return '<td data-sort="-1"><span class="pill pill--muted">suppressed (n=' + n + ")</span></td>";
+    if (n < 30) return '<td data-sort="-1"><span class="pill pill--warn">n=' + n + " · % withheld</span></td>";
     var ci = wilson(k, n);
-    return '<td><strong>' + ((k / n) * 100).toFixed(1) + "%</strong>" +
+    var pct = (k / n) * 100;
+    return '<td data-sort="' + pct.toFixed(4) + '"><strong>' + pct.toFixed(1) + "%</strong>" +
       "<small>n=" + n + " · 95% CI " + fmtCI(ci) + "</small></td>";
   }
 
   /* Venue-level percentage cell: % only if the venue's n in the cohort >= 10. */
   function venuePctCell(k, n) {
-    if (n === 0) return '<td class="missing">not measured</td>';
-    if (n < 10) return '<td class="missing">suppressed (n=' + n + ")</td>";
+    if (n === 0) return '<td data-sort="-1"><span class="pill pill--muted">not measured</span></td>';
+    if (n < 10) return '<td data-sort="-1"><span class="pill pill--muted">suppressed (n=' + n + ")</span></td>";
     var ci = wilson(k, n);
-    return '<td><strong>' + ((k / n) * 100).toFixed(1) + "%</strong>" +
+    var pct = (k / n) * 100;
+    return '<td data-sort="' + pct.toFixed(4) + '"><strong>' + pct.toFixed(1) + "%</strong>" +
       "<small>n=" + n + " · 95% CI " + fmtCI(ci) + "</small></td>";
   }
 
   /* Median cell: only if n >= 10. */
   function medianCell(values, n) {
-    if (n === 0) return '<td class="missing">not measured</td>';
-    if (n < 10) return '<td class="missing">suppressed (n=' + n + ")</td>";
-    return "<td>" + fmtUSD(median(values)) + "</td>";
+    if (n === 0) return '<td data-sort="-1"><span class="pill pill--muted">not measured</span></td>';
+    if (n < 10) return '<td data-sort="-1"><span class="pill pill--muted">suppressed (n=' + n + ")</span></td>";
+    var med = median(values);
+    return '<td data-sort="' + med + '">' + fmtUSD(med) + "</td>";
+  }
+
+  /* Progress-bar cell: a linear 0–100% bar with the number beside it, so a
+   * 0% value is still readable as "0.0%" (explicit non-length form for the
+   * zero). pct is null when the value is withheld — then an explicit dash. */
+  function barCell(pct) {
+    if (pct === null || pct === undefined || isNaN(pct)) {
+      return '<td data-sort="-1"><span class="empty">—</span></td>';
+    }
+    var w = Math.max(0, Math.min(100, pct));
+    return '<td data-sort="' + pct.toFixed(4) + '"><span class="bar" role="img" aria-label="' +
+      pct.toFixed(1) + '%"><span class="bar-fill" style="width:' + w.toFixed(1) + '%"></span></span>' +
+      '<span class="bar-val">' + pct.toFixed(1) + "%</span></td>";
+  }
+
+  /* Per-venue sparkline: % alive across the 5 cohorts (only where that
+   * venue's n in the cohort >= 10; gaps break the line). Fewer than 2
+   * measurable points → an explicit dash, never a flat zero line. */
+  function venueSparkline(v, cohorts) {
+    var pts = [];
+    cohorts.forEach(function (co, i) {
+      var e = v.byCohort[co.id];
+      if (e.n >= 10) pts.push({ i: i, v: (e.aliveK / e.n) * 100 });
+    });
+    if (pts.length < 2) return '<td data-sort="-1"><span class="empty">—</span></td>';
+    var W = 90, H = 28, P = 3;
+    function sx(i) { return P + (i / 4) * (W - 2 * P); }
+    function sy(v) { return P + (1 - v / 100) * (H - 2 * P); }
+    var path = "";
+    for (var k = 0; k < pts.length; k++) {
+      if (k === 0 || pts[k].i !== pts[k - 1].i + 1) {
+        path += (k === 0 ? "M" : " M") + sx(pts[k].i).toFixed(1) + " " + sy(pts[k].v).toFixed(1);
+      } else {
+        path += " L" + sx(pts[k].i).toFixed(1) + " " + sy(pts[k].v).toFixed(1);
+      }
+    }
+    var dots = pts.map(function (p) {
+      return '<circle cx="' + sx(p.i).toFixed(1) + '" cy="' + sy(p.v).toFixed(1) +
+        '" r="1.8" fill="#006b43"/>';
+    }).join("");
+    var label = pts.map(function (p) { return p.v.toFixed(1) + "%"; }).join(", ") +
+      " alive by cohort (cohorts with n<10 omitted)";
+    var firstV = pts[0].v, lastV = pts[pts.length - 1].v;
+    return '<td data-sort="' + lastV.toFixed(4) + '"><svg class="spark" viewBox="0 0 ' + W + " " + H +
+      '" width="84" height="26" role="img" aria-label="' + esc(label) + '">' +
+      '<path d="' + path + '" fill="none" stroke="#006b43" stroke-width="1.5" ' +
+      'stroke-linejoin="round" stroke-linecap="round"/>' + dots + "</svg></td>";
+  }
+
+  /* Generic sortable table headers (Stripe tables): click or Enter/Space
+   * on a th toggles ascending/descending, sets aria-sort, and reorders the
+   * tbody rows by each cell's data-sort attribute (numeric when parseable,
+   * else text). Rows matching opts.pinned stay pinned at the top. */
+  function makeSortable(table, opts) {
+    if (!table) return;
+    opts = opts || {};
+    var pinnedSel = opts.pinned || null;
+    var ths = table.querySelectorAll("thead th");
+    var state = { idx: -1, dir: 1 };
+    function cellSortVal(td) {
+      if (!td) return "";
+      var v = td.getAttribute("data-sort");
+      if (v !== null && v !== "") {
+        var num = Number(v);
+        return isNaN(num) ? v : num;
+      }
+      return td.textContent.trim();
+    }
+    function compare(a, b) {
+      if (typeof a === "number" && typeof b === "number") return a - b;
+      return String(a).localeCompare(String(b));
+    }
+    for (var ti = 0; ti < ths.length; ti++) {
+      (function (th, idx) {
+        th.classList.add("sortable");
+        th.setAttribute("aria-sort", "none");
+        th.setAttribute("tabindex", "0");
+        function toggle() {
+          var dir = (state.idx === idx && state.dir === 1) ? -1 : 1;
+          state = { idx: idx, dir: dir };
+          for (var j = 0; j < ths.length; j++) {
+            ths[j].setAttribute("aria-sort", j === idx
+              ? (dir === 1 ? "ascending" : "descending") : "none");
+          }
+          var tbody = table.querySelector("tbody");
+          if (!tbody) return;
+          var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
+          var head = pinnedSel ? rows.filter(function (r) { return r.matches(pinnedSel); }) : [];
+          var rest = pinnedSel ? rows.filter(function (r) { return !r.matches(pinnedSel); }) : rows;
+          rest.sort(function (ra, rb) {
+            return dir * compare(cellSortVal(ra.children[idx]), cellSortVal(rb.children[idx]));
+          });
+          head.concat(rest).forEach(function (r) { tbody.appendChild(r); });
+        }
+        th.addEventListener("click", toggle);
+        th.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(); }
+        });
+      })(ths[ti], ti);
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -678,9 +790,18 @@
         ? endpoints.length + " megafilter calls \u2014 " + (endpoints.length / 5) + " pages \u00D7 5 cohorts (full list in Methodology)"
         : endpoints.length + " megafilter calls (full list in Methodology)")
       : (endpoints[0] || "unknown \u2014 see README"));
-    el("prov-table-body").innerHTML = model.cohorts.map(function (c) {
-      return "<tr><th scope=\"row\">" + esc(c.label) + "</th><td>" + c.n + "</td><td>" + esc(c.fetchStatus) + "</td></tr>";
+    var cap = (m.thresholds && m.thresholds.max_pools_stored_per_cohort) || 100;
+    el("prov-table-body").innerHTML = model.cohorts.map(function (c, ci) {
+      var statusPill = c.fetchStatus === "OK"
+        ? '<span class="pill pill--ok">OK</span>'
+        : '<span class="pill pill--warn">NOT YET MEASURED</span>';
+      var coverage = Math.min(100, (c.n / cap) * 100);
+      return '<tr><th scope="row" data-sort="' + ci + '">' + esc(c.label) + "</th>" +
+        '<td data-sort="' + c.n + '">' + c.n + "</td>" +
+        '<td data-sort="' + esc(c.fetchStatus) + '">' + statusPill + "</td>" +
+        barCell(coverage) + "</tr>";
     }).join("");
+    makeSortable(el("prov-table-body").closest("table"));
     if (data.snapshot_note) setText("snapshot-note", data.snapshot_note);
   }
 
@@ -719,19 +840,93 @@
     var measurableCount = model.measurable.length;
     var gate0Pass = cohorts[0].n >= 30 && cohorts[1].n >= 30;
     var drawLine = gate0Pass && measurableCount >= 3;
-    var W = 760, H = 440, ML = 64, MR = 28, MT = 30, MB = 84;
+    /* Phase 2 geometry: wider right margin (MR=150) holds the level-line
+       labels and the last-value tag at the figure's right edge. */
+    var W = 820, H = 460, ML = 64, MR = 150, MT = 34, MB = 88;
     var plotW = W - ML - MR, plotH = H - MT - MB;
+    var baseY = MT + plotH; /* y(0%) */
     /* Log axis starts at 0.01 h (36 s): the 0–1h median age is ~0.03 h, so
        the old 0.25 h floor would push the first point off the plot. */
     var logMin = Math.log10(0.01), logMax = Math.log10(720);
-    function x(i) {
-      return ML + ((Math.log10(cohorts[i].rep) - logMin) / (logMax - logMin)) * plotW;
+    function xAtAge(ageH) {
+      return ML + ((Math.log10(ageH) - logMin) / (logMax - logMin)) * plotW;
     }
+    function x(i) { return xAtAge(cohorts[i].rep); }
     function y(pct) { return MT + plotH - (pct / 100) * plotH; }
+
+    /* Peak = highest Alive share among measurable cohorts (live, never
+       hardcoded). Level lines sit at 50% / 10% / 1% of that peak. */
+    var peak = null, peakIdx = -1;
+    cohorts.forEach(function (c, i) {
+      if (c.n >= 30) {
+        var v = (c.aliveK / c.n) * 100;
+        if (peak === null || v > peak) { peak = v; peakIdx = i; }
+      }
+    });
+    /* First cohort below 50% of peak — the honest stand-in for the
+       "half-life" marker the research asked for. A half-life cannot be
+       labelled here: no pool has an observed time-to-event (Methodology,
+       "What this data cannot prove"), so the marker says only what was
+       measured: the first cohort found below half the peak. */
+    var crossIdx = -1;
+    if (peak !== null) {
+      for (var ci2 = 0; ci2 < cohorts.length; ci2++) {
+        if (cohorts[ci2].n >= 30 && (cohorts[ci2].aliveK / cohorts[ci2].n) * 100 < peak / 2) {
+          crossIdx = ci2;
+          break;
+        }
+      }
+    }
+    var firstIdx = -1;
+    for (var fi = 0; fi < cohorts.length; fi++) {
+      if (cohorts[fi].n >= 30) { firstIdx = fi; break; }
+    }
+
+    /* Chart header: FT/NYT action title + subtitle + source line, all
+       generated live from the same model as the hero finding, so the
+       numbers cannot disagree with it. */
+    var sc = selectScenario(model);
+    var titleText, interpText;
+    var c01h = cohorts[0], c16h = cohorts[1];
+    if (sc.code === "C") {
+      titleText = "No curve measurable in this snapshot";
+      interpText = "Fewer than two cohorts have n\u226530, so no curve and no cliff claim can be drawn from this snapshot.";
+    } else if (sc.code === "A") {
+      titleText = "First-hour cliff: " + (sc.p01 * 100).toFixed(1) + "% alive at 0\u20131h vs " +
+        (sc.p16 * 100).toFixed(1) + "% at 1\u20136h";
+      interpText = "The 0\u20131h to 1\u20136h drop of " + sc.d1.toFixed(1) + " pp clears the " +
+        sc.bar.toFixed(0) + " pp bar with non-overlapping Wilson 95% CIs \u2014 a cross-sectional " +
+        "difference between different pools, not proof that any individual pool loses liquidity in its first hour.";
+    } else if (sc.code === "B1") {
+      var p01b = (c01h.aliveK / c01h.n) * 100, p16b = (c16h.aliveK / c16h.n) * 100;
+      titleText = "No first-hour cliff \u2014 " + p01b.toFixed(1) + "% alive at 0\u20131h vs " +
+        p16b.toFixed(1) + "% at 1\u20136h";
+      var lg = sc.largest;
+      interpText = "No first-hour cliff: " + p01b.toFixed(1) + "% vs " + p16b.toFixed(1) +
+        "% with overlapping CIs; the largest step is " + lg.delta.toFixed(1) + " pp, " +
+        lg.from.label + " \u2192 " + lg.to.label + " (" +
+        ((lg.from.aliveK / lg.from.n) * 100).toFixed(1) + "% \u2192 " +
+        ((lg.to.aliveK / lg.to.n) * 100).toFixed(1) + "%) \u2014 that cohort is " + lg.to.n +
+        " pools from a single birth slice with no trades in the last 24h, so the step is inactivity, not survival.";
+    } else {
+      titleText = "No detectable cliff or decline in this snapshot";
+      interpText = "No detectable cliff or decline: the share alive at each age is statistically indistinguishable at these sample sizes.";
+    }
+    setText("chart-action-title", titleText);
+    setText("chart-subtitle", "Share alive (%), by pool age at snapshot \u00B7 " +
+      measurableCount + " of 5 cohorts measurable \u00B7 n=" + model.pools.length + " pools");
+    setText("chart-source", "Source: CoinGecko API snapshot " + fmtDateUTC(model.data.generated_at) +
+      " \u00B7 Data by CoinGecko API");
+    setText("reading-definition",
+      "Alive means a pool held at least $1,000 of liquidity and at least $10 of 24h volume across at least 2 trades at snapshot time.");
+    setText("reading-technical",
+      "Points sit at each cohort\u2019s measured median pool age on a log age axis; the green band is the Wilson 95% confidence interval (inner band: 50%); pale bands mark the first hour, the first day, and beyond day 1.");
+    setText("reading-interpretation", interpText);
 
     /* 7–30d qualification callout (drawn beside the point, never buried
        in a footnote). Live values only: the cohort's own n, k, birth-slice
-       span and 24h-trade count. */
+       span and 24h-trade count. Positioned between the 50%-of-peak and
+       10%-of-peak level lines so it covers neither. */
     var last7 = cohorts[cohorts.length - 1];
     var callout = null;
     if (last7 && last7.n >= 30) {
@@ -741,8 +936,8 @@
         var spanMin7 = (new Date(last7.createdMax).getTime() - new Date(last7.createdMin).getTime()) / 60000;
         lines7.push(last7.n + " pools, one " + spanMin7.toFixed(1) + "-min slice");
         lines7.push("just over 7 days old \u2014");
-        lines7.push("no trades in 24h. This step");
-        lines7.push("is inactivity, not survival.");
+        lines7.push("no trades in 24h: inactivity,");
+        lines7.push("not survival.");
       } else {
         lines7.push("Covers ages 7\u201330d \u2014 read with the");
         lines7.push("methodology note: one snapshot,");
@@ -780,7 +975,9 @@
     });
     var ariaLabel = "Cross-sectional profile across measurable cohorts: share alive, percent from 0 to 100. " +
       (ariaParts.length ? ariaParts.join("; ") + ". " : "") +
-      "Each point is a different birth slice at one instant, not a path." +
+      "Each point is a different birth slice at one instant, not a path. " +
+      "The green band is the Wilson 95% confidence interval (inner band: 50%). " +
+      "Dashed grey lines mark 50%, 10% and 1% of the peak share alive." +
       (drawLine ? "" : " No line is drawn in this snapshot: fewer than 3 cohorts have n of 30 or more, or Gate 0 failed.");
 
     var svg = [];
@@ -788,14 +985,45 @@
       'aria-label="' + esc(ariaLabel) + '">');
     svg.push('<defs><pattern id="hatch" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">' +
       '<rect width="8" height="8" fill="rgba(0,0,0,0.04)"/>' +
-      '<line x1="0" y1="0" x2="0" y2="8" stroke="#8a8378" stroke-width="1.5" stroke-opacity="0.45"/></pattern></defs>');
+      '<line x1="0" y1="0" x2="0" y2="8" stroke="#8a8378" stroke-width="1.5" stroke-opacity="0.45"/></pattern>' +
+      '<linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#006b43" stop-opacity="0.28"/>' +
+      '<stop offset="1" stop-color="#006b43" stop-opacity="0"/></linearGradient></defs>');
 
-    /* Gridlines + y labels (linear 0–100% always — the value axis starts at 0). */
+    /* Pale regime shading (Glassnode): first hour / first day / beyond
+       day 1. Labels at the top; the bands are explained in the Technical
+       line under the chart, so they carry no unexplained encoding. */
+    var bandEdges = [ML, xAtAge(1), xAtAge(24), W - MR];
+    var bandLabels = ["FIRST HOUR", "FIRST DAY", "BEYOND DAY 1"];
+    for (var bi = 0; bi < 3; bi++) {
+      if (bi !== 1) {
+        svg.push('<rect x="' + bandEdges[bi].toFixed(1) + '" y="' + MT + '" width="' +
+          (bandEdges[bi + 1] - bandEdges[bi]).toFixed(1) + '" height="' + plotH +
+          '" fill="#8a8378" fill-opacity="0.05"/>');
+      }
+      svg.push('<text x="' + ((bandEdges[bi] + bandEdges[bi + 1]) / 2).toFixed(1) + '" y="' + (MT + 12) +
+        '" fill="#5d564a" font-size="10" letter-spacing="1" text-anchor="middle">' + bandLabels[bi] + "</text>");
+    }
+
+    /* Gridlines + y labels (linear 0–100% always — the value axis starts at 0).
+       Horizontal only (TradingView recipe): no vertical gridlines. */
     [0, 25, 50, 75, 100].forEach(function (v) {
       svg.push('<line x1="' + ML + '" y1="' + y(v) + '" x2="' + (W - MR) + '" y2="' + y(v) +
         '" stroke="#d9d2c2" stroke-width="1" stroke-opacity="0.6"/>');
       svg.push('<text x="' + (ML - 8) + '" y="' + (y(v) + 4) + '" fill="#5d564a" font-size="12" text-anchor="end">' + v + "%</text>");
     });
+
+    /* Fixed-level lines at 50% / 10% / 1% of peak (Glassnode), dashed
+       grey, with direct labels at the right edge (in the margin). */
+    if (peak !== null) {
+      [50, 10, 1].forEach(function (f) {
+        var lv = peak * f / 100;
+        svg.push('<line x1="' + ML + '" y1="' + y(lv).toFixed(1) + '" x2="' + (W - MR - 2) + '" y2="' + y(lv).toFixed(1) +
+          '" stroke="#8a8378" stroke-width="1" stroke-dasharray="4 3"/>');
+        svg.push('<text x="' + (W - MR + 6) + '" y="' + (y(lv) + 4).toFixed(1) +
+          '" fill="#5d564a" font-size="11">' + f + "% of peak \u00B7 " + lv.toFixed(1) + "%</text>");
+      });
+    }
 
     /* Axis titles — the chart states its own variables. */
     svg.push('<text x="16" y="' + (MT + plotH / 2).toFixed(1) + '" transform="rotate(-90 16 ' +
@@ -816,10 +1044,8 @@
     }
 
     /* X labels. n is no longer repeated under the axis — it sits beside
-       every Alive point, and the exact-values table below carries n for
+       key Alive points, and the exact-values table below carries n for
        every cohort (one object drawn once). */
-    /* X labels, shifted down 6px (H − 46): the 7–30d point label now sits
-       below its point and would crowd the cohort label at H − 52. */
     cohorts.forEach(function (c, i) {
       svg.push('<text x="' + x(i) + '" y="' + (H - 46) + '" fill="#211d18" font-size="13" font-weight="600" text-anchor="middle">' +
         esc(c.label) + "</text>");
@@ -830,9 +1056,59 @@
       }
     });
 
+    /* Nested CI band (OWID): outer Wilson 95% (12% opacity), inner Wilson
+       50% (18% more, ~28% effective inside), same hue as the series.
+       Both computed live from the same k and n as the published CIs.
+       Bands (and the area fill below) draw only when the measurable
+       points form a single consecutive run — a broken run would fill
+       across the gap. */
+    var aliveIdx = [];
+    cohorts.forEach(function (c, i) { if (c.n >= 30) aliveIdx.push(i); });
+    var singleRun = aliveIdx.length >= 2 &&
+      aliveIdx.every(function (v, k) { return k === 0 || v === aliveIdx[k - 1] + 1; });
+    function bandPath(z, opacity) {
+      var pts = [];
+      cohorts.forEach(function (c, i) {
+        if (c.n >= 30) pts.push({ i: i, ci: wilsonZ(c.aliveK, c.n, z) });
+      });
+      if (pts.length < 2) return "";
+      var d = "";
+      for (var k = 0; k < pts.length; k++) {
+        if (k === 0 || pts[k].i !== pts[k - 1].i + 1) {
+          d += (k === 0 ? "M" : " M") + x(pts[k].i).toFixed(1) + " " + y(pts[k].ci[1] * 100).toFixed(1);
+        } else {
+          d += " L" + x(pts[k].i).toFixed(1) + " " + y(pts[k].ci[1] * 100).toFixed(1);
+        }
+      }
+      for (var m = pts.length - 1; m >= 0; m--) {
+        d += " L" + x(pts[m].i).toFixed(1) + " " + y(pts[m].ci[0] * 100).toFixed(1);
+      }
+      d += " Z";
+      return '<path d="' + d + '" fill="#006b43" fill-opacity="' + opacity + '"/>';
+    }
+    if (drawLine && singleRun) {
+      svg.push(bandPath(1.96, 0.12));
+      svg.push(bandPath(0.6745, 0.18));
+    }
+
     /* Series: in line mode, segments only between consecutive measurable
        cohorts; in strip mode, markers only. Tier lines are lines only —
-       no markers, no point labels (legend only). */
+       no markers, no point labels (legend only). The Alive series gets the
+       TradingView area fill under its line, down to the 0% baseline. */
+    if (drawLine && singleRun) {
+      var alivePts = [];
+      cohorts.forEach(function (c, i) {
+        if (c.n >= 30) alivePts.push({ i: i, v: (c.aliveK / c.n) * 100 });
+      });
+      var areaD = "";
+      for (var ai = 0; ai < alivePts.length; ai++) {
+        areaD += (ai === 0 ? "M" : " L") + x(alivePts[ai].i).toFixed(1) + " " + y(alivePts[ai].v).toFixed(1);
+      }
+      if (areaD) {
+        var firstX = x(alivePts[0].i).toFixed(1), lastX = x(alivePts[alivePts.length - 1].i).toFixed(1);
+        svg.push('<path d="' + areaD + " L" + lastX + " " + baseY + " L" + firstX + " " + baseY + ' Z" fill="url(#areaFill)"/>');
+      }
+    }
     SERIES.forEach(function (s) {
       var pts = [];
       cohorts.forEach(function (c, i) {
@@ -849,36 +1125,21 @@
           }
         }
         if (path) {
-          svg.push('<path d="' + path + '" fill="none" stroke="' + s.color + '" stroke-width="' + s.width +
+          /* TradingView recipe: 2 px headline line (was 3). Tiers stay 1 px. */
+          var wdt = s.key === "alive" ? 2 : s.width;
+          svg.push('<path d="' + path + '" fill="none" stroke="' + s.color + '" stroke-width="' + wdt +
             '"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : "") +
             ' stroke-linejoin="round" stroke-linecap="round"/>');
         }
       }
       if (s.key !== "alive") return; /* tiers: line only, nothing per point */
+      /* Alive points: faint observed dots distinct from the fitted line
+         (Glassnode) — white-filled markers with a 2 px series-colour
+         stroke, so the dot is never mistaken for the line itself. */
       pts.forEach(function (p) {
-        /* The 7–30d point is the qualified one: amber marker + amber label
-           tie it to the amber callout box (color = threshold, not quantity). */
         var qualified = callout && p.i === cohorts.length - 1;
         var ptColor = qualified ? "#b57e00" : s.color;
         var labelColor = qualified ? "#6d4c00" : s.color;
-        /* Point-label placement (viz F1): never a fixed y − 10 offset — the
-           line strikes through labels placed on a segment's path. The last
-           label sits BELOW its point (the falling segment approaches from
-           upper-left); the 1–6h label sits below-left of its point (clear
-           of the rising segment); the 0–1h label sits above-left (clear of
-           its whisker and the falling segment). Every label is offset
-           sideways off its whisker. Re-run the line-hide diff test after
-           any change: 0 differing pixels inside all five label ink bands. */
-        var PLACE = [
-          { anchor: "end", dx: -8, dy: -10 },  /* 0–1h: above-left */
-          { anchor: "end", dx: -8, dy: 18 },   /* 1–6h: below-left */
-          { anchor: "start", dx: 8, dy: -10 }, /* 6–24h: above-right */
-          { anchor: "start", dx: 8, dy: -10 }, /* 1–7d: above-right */
-          { anchor: "end", dx: -8, dy: 18 }    /* 7–30d: below the point */
-        ];
-        var pl = PLACE[p.i] || { anchor: "start", dx: 8, dy: -10 };
-        var pX = x(p.i) + pl.dx;
-        var pY = y(p.v) + pl.dy;
         /* Wilson CI whisker on every Alive point. */
         var ci = wilson(cohorts[p.i].aliveK, cohorts[p.i].n);
         svg.push('<line x1="' + x(p.i) + '" y1="' + y(ci[0] * 100).toFixed(1) + '" x2="' + x(p.i) +
@@ -890,23 +1151,82 @@
         if (qualified) {
           svg.push('<circle cx="' + x(p.i) + '" cy="' + y(p.v) + '" r="9" fill="none" stroke="#b57e00" stroke-width="1" stroke-opacity="0.5"/>');
         }
-        svg.push('<circle cx="' + x(p.i) + '" cy="' + y(p.v) + '" r="4.5" fill="' + ptColor + '" stroke="#ffffff" stroke-width="1.5"/>');
-        svg.push('<text x="' + pX + '" y="' + pY + '" fill="' + labelColor + '" font-size="12" font-weight="700" text-anchor="' + pl.anchor + '">' +
-          p.v.toFixed(1) + "% \u00B7 n=" + cohorts[p.i].n + "</text>");
+        svg.push('<circle cx="' + x(p.i) + '" cy="' + y(p.v) + '" r="4.5" fill="#ffffff" stroke="' + ptColor + '" stroke-width="2"/>');
+      });
+      /* Direct % + n labels on KEY POINTS ONLY (peak, first point,
+         50%-of-peak crossing) — every other point's value lives in the
+         exact-values table and the hover tooltip. Each label gets a
+         paper-coloured halo so no line can strike through its ink (F1).
+         Placements were verified against the live snapshot's tier
+         geometry: peak label sits centred above its point (the $100 tier
+         line passes above it, the $1k tier passes through the point
+         itself, below the label); the first label sits above-left; the
+         crossing label sits below its point, clear of the falling
+         segment, which approaches from upper-left. Re-run the line-hide
+         diff test after any change: 0 differing pixels inside all label
+         ink bands. */
+      function halo(cx, cyTop, w, h) {
+        svg.push('<rect x="' + (cx - w / 2).toFixed(1) + '" y="' + cyTop.toFixed(1) + '" width="' + w +
+          '" height="' + h + '" fill="#ffffff" fill-opacity="1"/>');
+      }
+      pts.forEach(function (p) {
+        var qualified = callout && p.i === cohorts.length - 1;
+        var labelColor = qualified ? "#6d4c00" : s.color;
+        var isPeak = p.i === peakIdx, isFirst = p.i === firstIdx, isCross = p.i === crossIdx;
+        if (isPeak) {
+          /* Two-line peak label, centred above the point. */
+          var px = x(p.i), py = y(p.v);
+          halo(px, py - 38, 118, 32);
+          svg.push('<text x="' + px + '" y="' + (py - 24) + '" fill="' + labelColor +
+            '" font-size="12" font-weight="700" text-anchor="middle">' +
+            p.v.toFixed(1) + "% \u00B7 n=" + cohorts[p.i].n + "</text>");
+          svg.push('<text x="' + px + '" y="' + (py - 10) + '" fill="' + labelColor +
+            '" font-size="10" letter-spacing="1.5" text-anchor="middle">PEAK</text>');
+        } else if (isFirst) {
+          /* First point: above-left, clear of its whisker and the segment. */
+          var fx = x(p.i) - 8, fy = y(p.v) - 10;
+          halo(fx - 52, fy - 14, 104, 18);
+          svg.push('<text x="' + fx + '" y="' + fy + '" fill="' + labelColor +
+            '" font-size="12" font-weight="700" text-anchor="end">' +
+            p.v.toFixed(1) + "% \u00B7 n=" + cohorts[p.i].n + "</text>");
+        }
+        if (isCross) {
+          /* Crossing / asymptote: below the point — the falling segment
+             approaches from upper-left, so below-point is clear of it. */
+          var cxp = x(p.i) - 8, cyp = y(p.v) + 18;
+          halo(cxp - 52, cyp - 14, 104, 18);
+          svg.push('<text x="' + cxp + '" y="' + cyp + '" fill="' + labelColor +
+            '" font-size="12" font-weight="700" text-anchor="end">' +
+            p.v.toFixed(1) + "% \u00B7 n=" + cohorts[p.i].n + "</text>");
+        }
       });
     });
 
-    /* Rise label on the largest rising segment. */
+    /* Rise label on the largest rising segment, with a paper halo. */
     if (rise) {
+      svg.push('<rect x="' + (rise.x - 35).toFixed(1) + '" y="' + (rise.y - 14).toFixed(1) +
+        '" width="70" height="19" fill="#ffffff" fill-opacity="1"/>');
       svg.push('<text x="' + rise.x.toFixed(1) + '" y="' + rise.y.toFixed(1) +
         '" fill="#006b43" font-size="12" font-weight="700" text-anchor="middle">' + esc(rise.text) + "</text>");
     }
 
+    /* Vertical dashed marker at the 50%-of-peak crossing (see note above
+       on why this is not labelled a half-life), with a direct label. */
+    if (crossIdx >= 0) {
+      var crossX = x(crossIdx);
+      /* Starts below the regime-label row (MT+22) so the dashed line never
+         strikes through the "BEYOND DAY 1" label. */
+      svg.push('<line x1="' + crossX + '" y1="' + (MT + 22) + '" x2="' + crossX + '" y2="' + baseY +
+        '" stroke="#b57e00" stroke-width="1.5" stroke-dasharray="5 3"/>');
+      svg.push('<rect x="' + (crossX + 8) + '" y="209" width="118" height="32" fill="#ffffff" fill-opacity="1"/>');
+      svg.push('<text x="' + (crossX + 8) + '" y="222" fill="#6d4c00" font-size="11" font-weight="700">first cohort below</text>');
+      svg.push('<text x="' + (crossX + 8) + '" y="237" fill="#6d4c00" font-size="11" font-weight="700">50% of peak</text>');
+    }
+
     /* 7–30d qualification callout beside the point, in the empty
-       lower-middle of the plot (checked against the tier lines and the
-       falling segment: nothing else lives in x 300–530, y 244–339). */
+       lower-left of the plot (between the 50% and 10% of-peak lines). */
     if (callout) {
-      var bx = 300, by = 244, bw = 230, bh = callout.lines.length * 15 + 20;
+      var bx = 88, by = 258, bw = 240, bh = callout.lines.length * 15 + 20;
       svg.push('<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh +
         '" rx="2" fill="#fdf3d0" stroke="#a67c00" stroke-width="1.5"/>');
       callout.lines.forEach(function (ln, li) {
@@ -916,11 +1236,82 @@
       });
     }
 
+    /* Last-value tag (TradingView): the latest cohort's value on the
+       value axis at the plot's right edge. */
+    var lastPt = null;
+    cohorts.forEach(function (c, i) {
+      if (c.n >= 30) lastPt = { i: i, v: (c.aliveK / c.n) * 100 };
+    });
+    if (lastPt) {
+      var pillY = y(lastPt.v);
+      svg.push('<rect x="612" y="' + (pillY - 10).toFixed(1) + '" width="56" height="20" rx="2" fill="#006b43"/>');
+      svg.push('<text x="640" y="' + (pillY + 4).toFixed(1) + '" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">' +
+        lastPt.v.toFixed(1) + "%</text>");
+    }
+
+    /* Hover crosshair (TradingView): vertical + horizontal lines, a ring
+       on the snapped point, and an HTML tooltip. The table below the chart
+       remains the keyboard/screen-reader equivalent. */
+    svg.push('<g id="xh" visibility="hidden">' +
+      '<line id="xh-v" y1="' + MT + '" y2="' + baseY + '" stroke="#5d564a" stroke-width="1" stroke-dasharray="3 3"/>' +
+      '<line id="xh-h" x1="' + ML + '" x2="' + (W - MR) + '" stroke="#5d564a" stroke-width="1" stroke-dasharray="3 3"/>' +
+      '<circle id="xh-ring" r="6" fill="none" stroke="#006b43" stroke-width="2"/></g>');
+    /* The zone extends 10px below the 0% baseline so the 7–30d point,
+       which sits exactly on the baseline, stays hoverable at its centre. */
+    svg.push('<rect id="xh-zone" x="' + ML + '" y="' + MT + '" width="' + plotW + '" height="' + (plotH + 10) +
+      '" fill="#ffffff" fill-opacity="0"/>');
     svg.push("</svg>");
     el("decay-chart").innerHTML = svg.join("\n");
 
+    /* Crosshair wiring: snap to the nearest plotted Alive point. */
+    (function () {
+      var chartSvg = el("decay-chart").querySelector("svg");
+      var zone = chartSvg ? chartSvg.querySelector("#xh-zone") : null;
+      var tip = el("chart-tip");
+      if (!chartSvg || !zone) return;
+      var pts = [];
+      cohorts.forEach(function (c, i) {
+        if (c.n >= 30) pts.push({ i: i, v: (c.aliveK / c.n) * 100, x: x(i), y: y((c.aliveK / c.n) * 100) });
+      });
+      if (!pts.length) return;
+      function hide() {
+        var g = chartSvg.querySelector("#xh");
+        if (g) g.setAttribute("visibility", "hidden");
+        tip.classList.add("hidden");
+      }
+      zone.addEventListener("pointermove", function (ev) {
+        var rect = chartSvg.getBoundingClientRect();
+        var scaleX = W / rect.width, scaleY = H / rect.height;
+        var px = (ev.clientX - rect.left) * scaleX;
+        var best = pts[0];
+        pts.forEach(function (p) { if (Math.abs(px - p.x) < Math.abs(px - best.x)) best = p; });
+        var g = chartSvg.querySelector("#xh");
+        var vline = chartSvg.querySelector("#xh-v");
+        var hline = chartSvg.querySelector("#xh-h");
+        var ring = chartSvg.querySelector("#xh-ring");
+        vline.setAttribute("x1", best.x); vline.setAttribute("x2", best.x);
+        hline.setAttribute("y1", best.y); hline.setAttribute("y2", best.y);
+        ring.setAttribute("cx", best.x); ring.setAttribute("cy", best.y);
+        g.setAttribute("visibility", "visible");
+        var c = cohorts[best.i];
+        var ci = wilson(c.aliveK, c.n);
+        tip.innerHTML = "<strong>" + esc(c.label) + " \u00B7 " + best.v.toFixed(1) + "% alive</strong><br>" +
+          "n=" + c.n + " \u00B7 95% CI " + fmtCI(ci);
+        tip.classList.remove("hidden");
+        var card = tip.parentElement.getBoundingClientRect();
+        var tipLeft = rect.left - card.left + (best.x / scaleX) + 12;
+        if (tipLeft + 260 > card.width) tipLeft = rect.left - card.left + (best.x / scaleX) - 272;
+        var tipTop = rect.top - card.top + (best.y / scaleY) - 12;
+        if (tipTop < 0) tipTop = 0;
+        tip.style.left = Math.max(0, tipLeft) + "px";
+        tip.style.top = tipTop + "px";
+      });
+      zone.addEventListener("pointerleave", hide);
+    })();
+
     /* Legend: the tier swatches reproduce their dash pattern (a solid or
-       dashed grey sample), so tiers are identifiable without color. */
+       dashed grey sample), so tiers are identifiable without color. The
+       CI band entries show the two nested fills. */
     var DASH_SWATCH = {
       "5 3": "repeating-linear-gradient(90deg, COLOR 0 6px, transparent 6px 10px)",
       "2 3": "repeating-linear-gradient(90deg, COLOR 0 3px, transparent 3px 7px)",
@@ -931,7 +1322,10 @@
         ? DASH_SWATCH[s.dash].split("COLOR").join(s.color)
         : s.color;
       return '<span><span class="swatch" style="background:' + bg + '"></span>' + esc(s.label) + "</span>";
-    }).join("") + (drawLine ? "" :
+    }).join("") +
+      '<span><span class="swatch" style="background:rgba(0,107,67,0.12)"></span>Alive \u2014 Wilson 95% CI band</span>' +
+      '<span><span class="swatch" style="background:rgba(0,107,67,0.28)"></span>Alive \u2014 Wilson 50% CI band (same k, n)</span>' +
+      (drawLine ? "" :
       '<span class="legend-note">' + (!gate0Pass
         ? "No curve: Gate 0 failed \u2014 the 0\u20131h/1\u20136h pair is not measurable (Scenario C, \u00A77)."
         : "No curve: only " + measurableCount + " of 5 cohorts have n\u226530.") + "</span>");
@@ -952,13 +1346,17 @@
         "cohorts are thin birth slices at the young edge of their bins (see Methodology).";
     }
 
-    /* Accessible data table with exact values (fallback #1). */
-    el("decay-table-body").innerHTML = cohorts.map(function (c) {
+    /* Accessible data table with exact values (fallback #1). The final
+       column is the Alive share as a bar (0–100%); the precise % + CI
+       stays in the Active-Alive column — chart is summary, table is truth. */
+    el("decay-table-body").innerHTML = cohorts.map(function (c, ci) {
       var cells = [cohortPctCell(c.aliveK, c.n)];
       TIERS.forEach(function (t) { cells.push(cohortPctCell(c.tierK[t], c.n)); });
       cells.push(cohortPctCell(c.volGt0K, c.n));
-      return "<tr><th scope=\"row\">" + esc(c.label) + "</th><td>" + c.n + "</td>" + cells.join("") + "</tr>";
+      cells.push(barCell(c.n >= 30 ? (c.aliveK / c.n) * 100 : null));
+      return '<tr><th scope="row" data-sort="' + ci + '">' + esc(c.label) + '</th><td data-sort="' + c.n + '">' + c.n + "</td>" + cells.join("") + "</tr>";
     }).join("");
+    makeSortable(el("decay-table-body").closest("table"));
 
     /* Per-token note (§5.5): counts, plus % with CI when n>=30; the
        multi-pool example is computed live — the sample's RUMORS example
@@ -1013,15 +1411,16 @@
       return LAUNCHPAD_MAP[dex] || "unknown";
     }
     function shareCell(n) {
-      if (n === 0) return '<td class="missing">not measured</td>';
-      if (n < 10) return '<td class="missing">n=' + n + " of " + total + "</td>";
-      return "<td>" + ((n / total) * 100).toFixed(1) + "%</td>";
+      if (n === 0) return '<td data-sort="-1"><span class="pill pill--muted">not measured</span></td>';
+      if (n < 10) return '<td data-sort="-1">n=' + n + " of " + total + "</td>";
+      var pct = (n / total) * 100;
+      return '<td data-sort="' + pct.toFixed(4) + '">' + pct.toFixed(1) + "%</td>";
     }
     function gapCell(sharePct, alivePct) {
-      if (sharePct === null || alivePct === null) return '<td class="missing">n too small</td>';
+      if (sharePct === null || alivePct === null) return '<td data-sort="-1000"><span class="pill pill--muted">n too small</span></td>';
       var gap = alivePct - sharePct;
       var sign = gap > 0 ? "+" : "";
-      return "<td>" + sign + gap.toFixed(1) + " pp</td>";
+      return '<td data-sort="' + gap.toFixed(4) + '">' + sign + gap.toFixed(1) + " pp</td>";
     }
 
     function boardRow(v, isBench) {
@@ -1030,13 +1429,15 @@
       var alivePct = c0.n >= 10 ? (c0.aliveK / c0.n) * 100 : null;
       var status = isBench ? "benchmark — pinned, not ranked"
         : (v.n >= 30 ? "ranked" : "n too small to rank");
-      return "<tr" + (isBench ? ' class="benchmark-row"' : "") + "><th scope=\"row\">" + esc(v.dex) +
-        "<small>" + status + "</small></th>" +
-        "<td>" + esc(launchpad(v.dex)) + "</td>" +
-        "<td>" + v.n + "</td>" + shareCell(v.n) +
+      var pillCls = isBench ? "pill--muted" : (v.n >= 30 ? "pill--ok" : "pill--warn");
+      return "<tr" + (isBench ? ' class="benchmark-row"' : "") + '><th scope="row" data-sort="' + esc(v.dex) + '">' + esc(v.dex) +
+        '<span class="pill ' + pillCls + ' venue-status">' + status + "</span></th>" +
+        '<td data-sort="' + esc(launchpad(v.dex)) + '">' + esc(launchpad(v.dex)) + "</td>" +
+        '<td data-sort="' + v.n + '">' + v.n + "</td>" + shareCell(v.n) +
         venuePctCell(c0.aliveK, c0.n) +
         gapCell(sharePct, alivePct) +
         medianCell(v.pools.map(function (p) { return p.reserve_in_usd; }), v.n) +
+        venueSparkline(v, model.cohorts) +
         "</tr>";
     }
 
@@ -1044,9 +1445,10 @@
     if (bench) boardHtml += boardRow(bench, true);
     boardHtml += challengers.map(function (v) { return boardRow(v, false); }).join("");
     if (!boardHtml) {
-      boardHtml = '<tr><td colspan="7" class="missing">No venue data in this snapshot.</td></tr>';
+      boardHtml = '<tr><td colspan="8" class="missing">No venue data in this snapshot.</td></tr>';
     }
     el("venue-board-body").innerHTML = boardHtml;
+    makeSortable(el("venue-board-body").closest("table"), { pinned: "tr.benchmark-row" });
 
     var maxShare = venues.length ? Math.max.apply(null, venues.map(function (v) { return v.n / total; })) : 0;
     var switchNote = "Switch rule: if any single venue is above 80% of cohort launches, " +
@@ -1063,7 +1465,7 @@
     /* Appendix: full venue table, % alive per cohort. */
     if (!venues.length) {
       el("venue-table-body").innerHTML =
-        '<tr><td colspan="9" class="missing">No venue data in this snapshot.</td></tr>';
+        '<tr><td colspan="10" class="missing">No venue data in this snapshot.</td></tr>';
       return;
     }
     var sorted = venues.slice().sort(function (a, b) { return b.n - a.n || (a.dex < b.dex ? -1 : 1); });
@@ -1072,9 +1474,12 @@
         var entry = v.byCohort[co.id];
         return venuePctCell(entry.aliveK, entry.n);
       }).join("");
-      return "<tr><th scope=\"row\">" + esc(v.dex) + "</th><td>" + esc(launchpad(v.dex)) + "</td><td>" + v.n + "</td>" +
-        cells + medianCell(v.pools.map(function (p) { return p.reserve_in_usd; }), v.n) + "</tr>";
+      return '<tr><th scope="row" data-sort="' + esc(v.dex) + '">' + esc(v.dex) + '</th><td data-sort="' +
+        esc(launchpad(v.dex)) + '">' + esc(launchpad(v.dex)) + '</td><td data-sort="' + v.n + '">' + v.n + "</td>" +
+        cells + medianCell(v.pools.map(function (p) { return p.reserve_in_usd; }), v.n) +
+        venueSparkline(v, model.cohorts) + "</tr>";
     }).join("");
+    makeSortable(el("venue-table-body").closest("table"));
   }
 
   /* ------------------------------------------------------------------ */
@@ -1123,14 +1528,24 @@
       var sortKey = sortSel.value;
       var rows = pools.filter(function (p) { return !venue || (p.dex || "unknown") === venue; });
       var num = function (p, k) { return (typeof p[k] === "number" && !isNaN(p[k])) ? p[k] : -Infinity; };
+      var txt = function (p, k, fb) { return String(p[k] || fb); };
       rows.sort(function (a, b) {
         switch (sortKey) {
           case "age-desc": return num(b, "age_hours") - num(a, "age_hours");
           case "reserve-desc": return num(b, "reserve_in_usd") - num(a, "reserve_in_usd");
+          case "reserve-asc": return num(a, "reserve_in_usd") - num(b, "reserve_in_usd");
           case "volume-desc": return num(b, "volume_h24_usd") - num(a, "volume_h24_usd");
+          case "volume-asc": return num(a, "volume_h24_usd") - num(b, "volume_h24_usd");
           case "fdv-desc": return num(b, "fdv_usd") - num(a, "fdv_usd");
+          case "fdv-asc": return num(a, "fdv_usd") - num(b, "fdv_usd");
           case "change-desc": return num(b, "price_change_h24") - num(a, "price_change_h24");
           case "change-asc": return num(a, "price_change_h24") - num(b, "price_change_h24");
+          case "name-asc": return txt(a, "name", "Unnamed pool").localeCompare(txt(b, "name", "Unnamed pool"));
+          case "name-desc": return txt(b, "name", "Unnamed pool").localeCompare(txt(a, "name", "Unnamed pool"));
+          case "venue-asc": return txt(a, "dex", "unknown").localeCompare(txt(b, "dex", "unknown"));
+          case "venue-desc": return txt(b, "dex", "unknown").localeCompare(txt(a, "dex", "unknown"));
+          case "alive-desc": return (isActiveAlive(b) ? 1 : 0) - (isActiveAlive(a) ? 1 : 0);
+          case "alive-asc": return (isActiveAlive(a) ? 1 : 0) - (isActiveAlive(b) ? 1 : 0);
           default: return num(a, "age_hours") - num(b, "age_hours"); // age-asc
         }
       });
@@ -1148,23 +1563,80 @@
         var chgCls = (typeof chg === "number" && chg !== 0)
           ? (chg > 0 ? "num-alive" : "num-dead") : "";
         var alive = isActiveAlive(p);
+        /* Reserve bar: reserve as a share of the $1,000 alive floor,
+           capped at 100% (the $ figure is exact; the cap is disclosed in
+           the table caption). A 0-reserve pool shows an empty track. */
+        var resBar = "";
+        if (typeof p.reserve_in_usd === "number" && !isNaN(p.reserve_in_usd)) {
+          var resPct = Math.max(0, Math.min(100, (p.reserve_in_usd / 1000) * 100));
+          resBar = '<span class="bar bar--stacked" role="img" aria-label="Reserve ' +
+            fmtUSD(p.reserve_in_usd) + ", " + resPct.toFixed(0) +
+            '% of the $1,000 alive floor"><span class="bar-fill" style="width:' +
+            resPct.toFixed(1) + '%"></span></span>';
+        }
         return "<tr>" +
-          '<th scope="row" class="pool-name">' + esc(p.name || "Unnamed pool") +
+          '<th scope="row" class="pool-name" data-sort="' + esc(p.name || "Unnamed pool") + '">' + esc(p.name || "Unnamed pool") +
             (p.pool_created_at ? "<small>created " + esc(p.pool_created_at) + "</small>" : "") + "</th>" +
-          "<td>" + esc(p.dex || "unknown") + "</td>" +
-          "<td>" + fmtAge(p.age_hours) + "</td>" +
-          "<td>" + fmtUSD2(p.reserve_in_usd) + "</td>" +
-          "<td>" + fmtUSD2(p.volume_h24_usd) + "</td>" +
-          "<td>" + fmtUSD(p.fdv_usd) + "</td>" +
-          '<td class="' + chgCls + '">' + fmtSignedPct(chg) + "</td>" +
-          '<td class="' + (alive ? "num-alive" : "") + '">' + (alive ? "✓ alive" : "—") + "</td>" +
+          '<td data-sort="' + esc(p.dex || "unknown") + '">' + esc(p.dex || "unknown") + "</td>" +
+          '<td data-sort="' + (isNaN(p.age_hours) ? -1 : p.age_hours) + '">' + fmtAge(p.age_hours) + "</td>" +
+          '<td data-sort="' + num(p, "reserve_in_usd") + '">' + fmtUSD2(p.reserve_in_usd) + resBar + "</td>" +
+          '<td data-sort="' + num(p, "volume_h24_usd") + '">' + fmtUSD2(p.volume_h24_usd) + "</td>" +
+          '<td data-sort="' + num(p, "fdv_usd") + '">' + fmtUSD(p.fdv_usd) + "</td>" +
+          '<td data-sort="' + num(p, "price_change_h24") + '" class="' + chgCls + '">' + fmtSignedPct(chg) + "</td>" +
+          '<td data-sort="' + (alive ? 1 : 0) + '">' +
+            (alive ? '<span class="pill pill--ok">\u2713 alive</span>' : '<span class="empty">\u2014</span>') + "</td>" +
           "<td>" + solscanLink(p) + "</td>" +
           "</tr>";
       }).join("");
+      /* aria-sort on the headers follows the active sort key, so the
+         header state and the sort control can never disagree. */
+      var sortAria = {
+        "name-asc": [0, "ascending"], "name-desc": [0, "descending"],
+        "venue-asc": [1, "ascending"], "venue-desc": [1, "descending"],
+        "age-asc": [2, "ascending"], "age-desc": [2, "descending"],
+        "reserve-asc": [3, "ascending"], "reserve-desc": [3, "descending"],
+        "volume-asc": [4, "ascending"], "volume-desc": [4, "descending"],
+        "fdv-asc": [5, "ascending"], "fdv-desc": [5, "descending"],
+        "change-asc": [6, "ascending"], "change-desc": [6, "descending"],
+        "alive-asc": [7, "ascending"], "alive-desc": [7, "descending"]
+      };
+      var ths = el("pool-table-body").closest("table").querySelectorAll("thead th");
+      for (var hi = 0; hi < ths.length; hi++) {
+        var m = sortAria[sortKey];
+        ths[hi].setAttribute("aria-sort", m && m[0] === hi ? m[1] : "none");
+      }
     }
 
     venueSel.addEventListener("change", draw);
     sortSel.addEventListener("change", draw);
+
+    /* Sortable headers: a header click toggles its asc/desc pair in the
+       sort control (one source of truth — the header never sorts
+       independently of the control). Solscan has no sort key. */
+    var headerToggle = {
+      0: ["name-asc", "name-desc"], 1: ["venue-asc", "venue-desc"],
+      2: ["age-asc", "age-desc"], 3: ["reserve-asc", "reserve-desc"],
+      4: ["volume-asc", "volume-desc"], 5: ["fdv-asc", "fdv-desc"],
+      6: ["change-asc", "change-desc"], 7: ["alive-asc", "alive-desc"]
+    };
+    var poolThs = el("pool-table-body").closest("table").querySelectorAll("thead th");
+    for (var pi = 0; pi < poolThs.length; pi++) {
+      (function (th, idx) {
+        if (!headerToggle[idx]) return;
+        th.classList.add("sortable");
+        th.setAttribute("tabindex", "0");
+        function toggle() {
+          var pair = headerToggle[idx];
+          sortSel.value = (sortSel.value === pair[0]) ? pair[1] : pair[0];
+          draw();
+        }
+        th.addEventListener("click", toggle);
+        th.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(); }
+        });
+      })(poolThs[pi], pi);
+    }
+
     draw();
   }
 
@@ -1216,11 +1688,12 @@
     var rows = first.rows;
     function sensRow(label, pred) {
       var k = rows.filter(pred).length, n = rows.length;
-      if (n === 0) return "<tr><th scope=\"row\">" + label + "</th><td>not measured</td></tr>";
-      if (n < 30) return "<tr><th scope=\"row\">" + label + "</th><td>" + k + " of " + n + " pools — % withheld (n&lt;30)</td></tr>";
+      var pct = n > 0 ? (k / n) * 100 : null;
+      if (n === 0) return '<tr><th scope="row" data-sort="' + esc(label) + '">' + label + '</th><td data-sort="-1"><span class="pill pill--muted">not measured</span></td>' + barCell(null) + "</tr>";
+      if (n < 30) return '<tr><th scope="row" data-sort="' + esc(label) + '">' + label + '</th><td data-sort="-1">' + k + " of " + n + " pools — % withheld (n&lt;30)</td>" + barCell(null) + "</tr>";
       var ci = wilson(k, n);
-      return "<tr><th scope=\"row\">" + label + "</th><td><strong>" + ((k / n) * 100).toFixed(1) + "%</strong> (" + k + "/" + n +
-        ", 95% CI " + fmtCI(ci) + ")</td></tr>";
+      return '<tr><th scope="row" data-sort="' + esc(label) + '">' + label + '</th><td data-sort="' + pct.toFixed(4) + '"><strong>' + pct.toFixed(1) + "%</strong> (" + k + "/" + n +
+        ", 95% CI " + fmtCI(ci) + ")</td>" + barCell(pct) + "</tr>";
     }
     el("sensitivity-body").innerHTML =
       sensRow("Headline — Active-Alive: reserve ≥ $1,000, 24h volume ≥ $10, ≥ 2 trades", isActiveAlive) +
@@ -1232,6 +1705,7 @@
       }) +
       sensRow("Legacy Alive — reserve ≥ $1,000, volume &gt; $0 (sensitivity comparator only, never the headline)", isLegacyAlive) +
       sensRow("Strict Alive — reserve ≥ $1,000, volume ≥ $100, ≥ 5 trades (robustness check)", isStrictAlive);
+    makeSortable(el("sensitivity-body").closest("table"));
 
     /* Sensitivity note, computed live (§5.2 B6): boundary volumes among
        all pools with reserve ≥ $1,000 in this snapshot. */
@@ -1331,11 +1805,12 @@
       box.classList.remove("hidden");
       /* Table fallback: still render the exact-values table. */
       try {
-        el("decay-table-body").innerHTML = model.cohorts.map(function (c) {
+        el("decay-table-body").innerHTML = model.cohorts.map(function (c, ci) {
           var cells = [cohortPctCell(c.aliveK, c.n)];
           TIERS.forEach(function (t) { cells.push(cohortPctCell(c.tierK[t], c.n)); });
           cells.push(cohortPctCell(c.volGt0K, c.n));
-          return "<tr><th scope=\"row\">" + esc(c.label) + "</th><td>" + c.n + "</td>" + cells.join("") + "</tr>";
+          cells.push(barCell(c.n >= 30 ? (c.aliveK / c.n) * 100 : null));
+          return '<tr><th scope="row" data-sort="' + ci + '">' + esc(c.label) + '</th><td data-sort="' + c.n + '">' + c.n + "</td>" + cells.join("") + "</tr>";
         }).join("");
       } catch (e2) { /* table also failed; the error text above stands. */ }
     }

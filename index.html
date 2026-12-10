@@ -99,7 +99,7 @@
           <caption>Fetch status per cohort. OK means pools were returned for that cohort;
           NOT YET MEASURED means the cohort has n=0 in this snapshot &mdash; a data limit, not a finding.</caption>
           <thead>
-            <tr><th scope="col">Cohort</th><th scope="col">Pools (n)</th><th scope="col">Fetch status</th></tr>
+            <tr><th scope="col">Cohort</th><th scope="col">Pools (n)</th><th scope="col">Fetch status</th><th scope="col">Coverage (%)</th></tr>
           </thead>
           <tbody id="prov-table-body"></tbody>
         </table>
@@ -124,8 +124,19 @@
         Below that, single points only &mdash; no line, no interpolation. Cohorts with no pools are
         &ldquo;not measured&rdquo;, never 0%. <span id="median-ages-note"></span></p>
       <div class="chart-card" tabindex="0" role="region" aria-label="Share alive by pool age chart — scrollable region">
+        <div class="chart-header">
+          <p class="chart-action-title" id="chart-action-title">Loading the snapshot&hellip;</p>
+          <p class="chart-subtitle" id="chart-subtitle"></p>
+        </div>
         <div id="decay-chart"></div>
+        <p class="chart-source" id="chart-source"></p>
         <div class="chart-legend" id="chart-legend"></div>
+        <dl class="chart-reading" id="chart-reading">
+          <div><dt>Definition</dt><dd id="reading-definition"></dd></div>
+          <div><dt>Technical</dt><dd id="reading-technical"></dd></div>
+          <div><dt>Interpretation</dt><dd id="reading-interpretation"></dd></div>
+        </dl>
+        <div class="chart-tip hidden" id="chart-tip" role="status"></div>
         <p class="chart-error hidden" id="chart-error" role="alert"></p>
       </div>
       <!-- Video lower-third: keep in frame when recording the demo video. -->
@@ -139,13 +150,13 @@
         Wilson 95% confidence interval; no percentage is shown for a cohort with n&lt;30.</p>
       <h3>Exact values</h3>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Share alive by cohort — scrollable table">
-        <table>
+        <table class="table--compact">
           <caption>Share alive by cohort. &ldquo;not measured&rdquo; means n=0 in this snapshot;
           &ldquo;suppressed&rdquo; means n&lt;10; &ldquo;% withheld&rdquo; means 10&le;n&lt;30 &mdash; the n is shown, the % is not.</caption>
           <thead>
-            <tr><th scope="col">Cohort age</th><th scope="col">Pools (n)</th><th scope="col">Active-Alive</th>
-            <th scope="col">Reserve &ge; $100</th><th scope="col">Reserve &ge; $1k</th><th scope="col">Reserve &ge; $10k</th>
-            <th scope="col">Reserve &ge; $100k</th><th scope="col">Any vol 24h</th></tr>
+            <tr><th scope="col">Cohort age</th><th scope="col">Pools (n)</th><th scope="col">Active-Alive (%)</th>
+            <th scope="col">Reserve &ge; $100 (%)</th><th scope="col">Reserve &ge; $1k (%)</th><th scope="col">Reserve &ge; $10k (%)</th>
+            <th scope="col">Reserve &ge; $100k (%)</th><th scope="col">Any vol 24h (%)</th><th scope="col">Alive &mdash; bar (0&ndash;100%)</th></tr>
           </thead>
           <tbody id="decay-table-body"></tbody>
         </table>
@@ -179,9 +190,9 @@
           Gap = share alive minus share of pools, in percentage points.</caption>
           <thead>
             <tr><th scope="col">Venue</th><th scope="col">Launchpad</th>
-            <th scope="col">Pools (n)</th><th scope="col">Share of pools</th>
-            <th scope="col">Alive 0&ndash;1h</th><th scope="col">Gap (pp)</th>
-            <th scope="col">Median reserve</th></tr>
+            <th scope="col">Pools (n)</th><th scope="col">Share of pools (%)</th>
+            <th scope="col">Alive 0&ndash;1h (%)</th><th scope="col">Gap (pp)</th>
+            <th scope="col">Median reserve (USD)</th><th scope="col">Alive by cohort (%)</th></tr>
           </thead>
           <tbody id="venue-board-body"></tbody>
         </table>
@@ -195,10 +206,10 @@
           venue has n&ge;10 in that cohort; otherwise the n is shown and the % is withheld.</caption>
           <thead>
             <tr><th scope="col">Venue</th><th scope="col">Launchpad</th>
-            <th scope="col">Pools (n)</th><th scope="col">Alive 0&ndash;1h</th>
-            <th scope="col">Alive 1&ndash;6h</th><th scope="col">Alive 6&ndash;24h</th>
-            <th scope="col">Alive 1&ndash;7d</th><th scope="col">Alive 7&ndash;30d</th>
-            <th scope="col">Median res.</th></tr>
+            <th scope="col">Pools (n)</th><th scope="col">Alive 0&ndash;1h (%)</th>
+            <th scope="col">Alive 1&ndash;6h (%)</th><th scope="col">Alive 6&ndash;24h (%)</th>
+            <th scope="col">Alive 1&ndash;7d (%)</th><th scope="col">Alive 7&ndash;30d (%)</th>
+            <th scope="col">Median res. (USD)</th><th scope="col">Alive by cohort (%)</th></tr>
           </thead>
           <tbody id="venue-table-body"></tbody>
         </table>
@@ -224,23 +235,33 @@
             <option value="age-asc">Age &mdash; youngest first</option>
             <option value="age-desc">Age &mdash; oldest first</option>
             <option value="reserve-desc">Reserve &mdash; highest first</option>
+            <option value="reserve-asc">Reserve &mdash; lowest first</option>
             <option value="volume-desc">24h volume &mdash; highest first</option>
+            <option value="volume-asc">24h volume &mdash; lowest first</option>
             <option value="fdv-desc">FDV &mdash; highest first</option>
+            <option value="fdv-asc">FDV &mdash; lowest first</option>
             <option value="change-desc">Price change 24h &mdash; highest first</option>
             <option value="change-asc">Price change 24h &mdash; lowest first</option>
+            <option value="name-asc">Pool name &mdash; A to Z</option>
+            <option value="name-desc">Pool name &mdash; Z to A</option>
+            <option value="venue-asc">Venue &mdash; A to Z</option>
+            <option value="venue-desc">Venue &mdash; Z to A</option>
+            <option value="alive-desc">Alive &mdash; alive first</option>
+            <option value="alive-asc">Alive &mdash; dead first</option>
           </select>
         </label>
       </div>
       <p class="pool-count" id="pool-count" role="status"></p>
       <a class="skip-link" href="#methodology-heading">Skip pool table — go to Methodology</a>
       <div class="table-scroll table-scroll--tall" tabindex="0" role="region" aria-label="Pool explorer — scrollable table">
-        <table>
+        <table class="table--compact">
           <caption>Pools in this snapshot. Reserve, volume and FDV in USD; price change is the last 24h.
-          &ldquo;Alive&rdquo; = Active-Alive (reserve &ge; $1,000 and 24h volume &ge; $10 across &ge; 2 trades).</caption>
+          &ldquo;Alive&rdquo; = Active-Alive (reserve &ge; $1,000 and 24h volume &ge; $10 across &ge; 2 trades).
+          Reserve bars show reserve as a share of the $1,000 alive floor (capped at 100%); the $ figure is exact.</caption>
           <thead>
             <tr><th scope="col">Pool</th><th scope="col">Venue (DEX)</th><th scope="col">Age</th>
-            <th scope="col">Reserve</th><th scope="col">Volume 24h</th><th scope="col">FDV</th>
-            <th scope="col">Price chg 24h</th><th scope="col">Alive</th><th scope="col">Solscan</th></tr>
+            <th scope="col">Reserve (USD)</th><th scope="col">Volume 24h (USD)</th><th scope="col">FDV (USD)</th>
+            <th scope="col">Price chg 24h (%)</th><th scope="col">Alive</th><th scope="col">Solscan</th></tr>
           </thead>
           <tbody id="pool-table-body"></tbody>
         </table>
@@ -345,7 +366,7 @@
           <div class="table-scroll" tabindex="0" role="region" aria-label="Sensitivity table — scrollable table">
             <table class="inner-table">
               <thead>
-                <tr><th scope="col">Definition</th><th scope="col">Share alive</th></tr>
+                <tr><th scope="col">Definition</th><th scope="col">Share alive (%)</th><th scope="col">Share &mdash; bar (0&ndash;100%)</th></tr>
               </thead>
               <tbody id="sensitivity-body"></tbody>
             </table>
