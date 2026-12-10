@@ -37,7 +37,7 @@ python3 -m http.server 8000 --directory site
 # open http://localhost:8000
 ```
 
-Cold clone to a rendered page takes about 5 seconds. We measured it on 10 Dec 2026. The bar we set was 5 minutes.
+Cold clone to a served page takes under a minute (measured 42 s from GitHub on 10 Dec 2026, clone 40 s + serve 2 s). The bar we set was 5 minutes.
 
 Serve it, do not double-click it. The page loads its snapshot (`site/data/latest.json`) over HTTP. Open `site/index.html` straight from the file manager and the browser blocks the data load, so the page shows an error instead of figures. Nothing is broken. It just needs to be served.
 
