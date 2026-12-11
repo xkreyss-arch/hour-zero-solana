@@ -1,0 +1,301 @@
+{
+ "beats": [
+  {
+   "id": "beat1",
+   "frames": 368,
+   "audioSecs": 12.24,
+   "images": [
+    "v3-hero.png"
+   ],
+   "audio": "beat1.mp3",
+   "captions": [
+    {
+     "text": "Sixty-five hours after we measured four hundred eighty-nine new Solana pools,",
+     "start": 0,
+     "end": 150
+    },
+    {
+     "text": "we went back and checked every single one.",
+     "start": 150,
+     "end": 259
+    },
+    {
+     "text": "Only four still traded.",
+     "start": 259,
+     "end": 314
+    },
+    {
+     "text": "This is Hour Zero.",
+     "start": 314,
+     "end": 368
+    }
+   ]
+  },
+  {
+   "id": "beat2",
+   "frames": 545,
+   "audioSecs": 18.16,
+   "images": [
+    "v3-hero.png",
+    "v3-chart.png"
+   ],
+   "audio": "beat2.mp3",
+   "captions": [
+    {
+     "text": "Hour Zero asks when new pools go quiet, and measures it from CoinGecko onchain data.",
+     "start": 0,
+     "end": 178
+    },
+    {
+     "text": "A pool is Active-Alive with at least a thousand dollars of reserve,",
+     "start": 178,
+     "end": 320
+    },
+    {
+     "text": "ten dollars of twenty-four-hour volume, and at least two trades.",
+     "start": 320,
+     "end": 438
+    },
+    {
+     "text": "Every share carries its sample size and confidence interval.",
+     "start": 438,
+     "end": 545
+    }
+   ],
+   "switchFrame": 272
+  },
+  {
+   "id": "beat3",
+   "frames": 812,
+   "audioSecs": 27.04,
+   "images": [
+    "v3-chart.png"
+   ],
+   "audio": "beat3.mp3",
+   "captions": [
+    {
+     "text": "Snapshot one, ninth of December: five birth slices, labelled by actual age —",
+     "start": 0,
+     "end": 188
+    },
+    {
+     "text": "about two minutes, one hour, six hours, twenty-four hours, seven days.",
+     "start": 188,
+     "end": 348
+    },
+    {
+     "text": "Fifty-eight percent alive at two minutes, forty-six at one hour:",
+     "start": 348,
+     "end": 493
+    },
+    {
+     "text": "twelve points apart, intervals overlapping — no first-hour cliff.",
+     "start": 493,
+     "end": 623
+    },
+    {
+     "text": "The rise to sixty-nine percent at six hours is birth-minute noise, not resurrection.",
+     "start": 623,
+     "end": 812
+    }
+   ]
+  },
+  {
+   "id": "beat4",
+   "frames": 826,
+   "audioSecs": 27.52,
+   "images": [
+    "v3-followup.png"
+   ],
+   "audio": "beat4.mp3",
+   "captions": [
+    {
+     "text": "Then the longitudinal test.",
+     "start": 0,
+     "end": 57
+    },
+    {
+     "text": "Sixty-five hours later, all four hundred eighty-nine pools were still indexed —",
+     "start": 57,
+     "end": 228
+    },
+    {
+     "text": "but only four, zero point eight two percent, still met the bar.",
+     "start": 228,
+     "end": 399
+    },
+    {
+     "text": "Liquidity mostly stayed: two hundred ninety-seven pools held a thousand dollars or more,",
+     "start": 399,
+     "end": 584
+    },
+    {
+     "text": "median reserve one thousand three hundred and two dollars.",
+     "start": 584,
+     "end": 712
+    },
+    {
+     "text": "Trading stopped: median volume zero, median trades zero.",
+     "start": 712,
+     "end": 826
+    }
+   ]
+  },
+  {
+   "id": "beat5",
+   "frames": 531,
+   "audioSecs": 17.68,
+   "images": [
+    "v3-replication.png"
+   ],
+   "audio": "beat5.mp3",
+   "captions": [
+    {
+     "text": "Two days later, the identical collector on four hundred sixty-seven fresh pools:",
+     "start": 0,
+     "end": 168
+    },
+    {
+     "text": "the first-hour gap replicated at exactly zero point zero percentage points — forty-nine percent versus forty-nine.",
+     "start": 168,
+     "end": 392
+    },
+    {
+     "text": "Pooled, six points, excluding the twenty-point cliff bar we pre-registered.",
+     "start": 392,
+     "end": 531
+    }
+   ]
+  },
+  {
+   "id": "beat6",
+   "frames": 569,
+   "audioSecs": 18.96,
+   "images": [
+    "v3-sensitivity.png"
+   ],
+   "audio": "beat6.mp3",
+   "captions": [
+    {
+     "text": "The answer does not depend on the threshold or the venue.",
+     "start": 0,
+     "end": 133
+    },
+    {
+     "text": "Raising the volume floor moves the gap from twelve to sixteen to thirteen points.",
+     "start": 133,
+     "end": 302
+    },
+    {
+     "text": "Pump.fun pools only: five point nine two points.",
+     "start": 302,
+     "end": 399
+    },
+    {
+     "text": "Under every bar we tried, the first hour is not where the curve collapses.",
+     "start": 399,
+     "end": 569
+    }
+   ]
+  },
+  {
+   "id": "beat7",
+   "frames": 382,
+   "audioSecs": 12.72,
+   "images": [
+    "v3-prov.png"
+   ],
+   "audio": "beat7.mp3",
+   "captions": [
+    {
+     "text": "Provenance is on the page: snapshot times, endpoints actually called,",
+     "start": 0,
+     "end": 153
+    },
+    {
+     "text": "fetch status per cohort, raw data in the repository to recount.",
+     "start": 153,
+     "end": 321
+    },
+    {
+     "text": "Data by CoinGecko API.",
+     "start": 321,
+     "end": 382
+    }
+   ]
+  },
+  {
+   "id": "beat8",
+   "frames": 612,
+   "audioSecs": 20.4,
+   "images": [
+    "v3-method.png"
+   ],
+   "audio": "beat8.mp3",
+   "captions": [
+    {
+     "text": "The limits, plainly.",
+     "start": 0,
+     "end": 37
+    },
+    {
+     "text": "Each cohort is a birth-minute slice at the young edge of its bin,",
+     "start": 37,
+     "end": 196
+    },
+    {
+     "text": "not the whole age range.",
+     "start": 196,
+     "end": 257
+    },
+    {
+     "text": "Twenty-two pools had graduated and migrated; their tokens may trade elsewhere.",
+     "start": 257,
+     "end": 392
+    },
+    {
+     "text": "A quiet pool is not a dead token.",
+     "start": 392,
+     "end": 490
+    },
+    {
+     "text": "Pool status at two time points — not token survival.",
+     "start": 490,
+     "end": 612
+    }
+   ]
+  },
+  {
+   "id": "beat9",
+   "frames": 353,
+   "audioSecs": 11.76,
+   "images": [
+    "v3-hero.png"
+   ],
+   "audio": "beat9.mp3",
+   "captions": [
+    {
+     "text": "Twice measured, the honest answer: no first-hour cliff —",
+     "start": 0,
+     "end": 127
+    },
+    {
+     "text": "and almost nothing still trading sixty-five hours later.",
+     "start": 127,
+     "end": 240
+    },
+    {
+     "text": "Hour Zero.",
+     "start": 240,
+     "end": 268
+    },
+    {
+     "text": "Built for the Long Tail Hackathon.",
+     "start": 268,
+     "end": 353
+    }
+   ]
+  }
+ ],
+ "endCardFrames": 105
+}

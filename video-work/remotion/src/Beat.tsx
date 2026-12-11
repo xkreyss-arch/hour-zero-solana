@@ -7,44 +7,27 @@ import {
   useCurrentFrame,
 } from 'remotion';
 
+export type CaptionCue = { text: string; start: number; end: number };
+
 export type BeatProps = {
-  /** Shot filenames under public/shots/. One image, or two with a dissolve. */
   images: string[];
-  /** Frame (local to this beat) at which the dissolve to images[1] completes. */
   switchFrame?: number;
-  title: string;
   audio: string;
   durationInFrames: number;
+  captions: CaptionCue[];
 };
 
-const FADE = 12; // frames of fade-to-black at each beat edge
-const CHIP_FADE = 15;
-
-const pill: React.CSSProperties = {
-  fontFamily:
-    '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-  fontSize: 22,
-  fontWeight: 600,
-  letterSpacing: 1.5,
-  padding: '10px 18px',
-  borderRadius: 4,
-  lineHeight: 1,
-  whiteSpace: 'nowrap',
-};
+const FADE = 10;
 
 export const Beat: React.FC<BeatProps> = ({
   images,
   switchFrame,
-  title,
   audio,
   durationInFrames,
+  captions,
 }) => {
   const frame = useCurrentFrame();
-
-  // Slow Ken Burns zoom over the whole beat: 1.00 -> 1.035.
-  const zoom = interpolate(frame, [0, durationInFrames], [1, 1.035]);
-
-  // Dissolve to the second shot, if any.
+  const zoom = interpolate(frame, [0, durationInFrames], [1, 1.03]);
   const secondOpacity =
     switchFrame === undefined
       ? 0
@@ -52,51 +35,25 @@ export const Beat: React.FC<BeatProps> = ({
           extrapolateLeft: 'clamp',
           extrapolateRight: 'clamp',
         });
-
-  // Fade to black at the beat edges.
   const edgeFade =
     frame < FADE
       ? interpolate(frame, [0, FADE], [1, 0])
       : frame > durationInFrames - FADE
-        ? interpolate(
-            frame,
-            [durationInFrames - FADE, durationInFrames],
-            [0, 1],
-          )
+        ? interpolate(frame, [durationInFrames - FADE, durationInFrames], [0, 1])
         : 0;
-
-  // Overlay chips fade in at the start, out at the end.
-  const chipOpacity =
-    frame < CHIP_FADE
-      ? interpolate(frame, [0, CHIP_FADE], [0, 1])
-      : frame > durationInFrames - CHIP_FADE
-        ? interpolate(
-            frame,
-            [durationInFrames - CHIP_FADE, durationInFrames],
-            [1, 0],
-          )
-        : 1;
+  const cue = captions.find((c) => frame >= c.start && frame < c.end);
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#f6f3ec' }}>
       <Audio src={staticFile(`audio/${audio}`)} />
-      <AbsoluteFill
-        style={{
-          transform: `scale(${zoom})`,
-        }}
-      >
+      <AbsoluteFill style={{ transform: `scale(${zoom})` }}>
         <Img
           src={staticFile(`shots/${images[0]}`)}
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />
       </AbsoluteFill>
       {images[1] ? (
-        <AbsoluteFill
-          style={{
-            transform: `scale(${zoom})`,
-            opacity: secondOpacity,
-          }}
-        >
+        <AbsoluteFill style={{ transform: `scale(${zoom})`, opacity: secondOpacity }}>
           <Img
             src={staticFile(`shots/${images[1]}`)}
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
@@ -104,77 +61,109 @@ export const Beat: React.FC<BeatProps> = ({
         </AbsoluteFill>
       ) : null}
 
-      {/* Beat title — top-left margin (empty paper, never over site content). */}
+      {/* AI-narration label — top-right margin, clear of captions and stats. */}
       <div
         style={{
           position: 'absolute',
-          top: 24,
-          left: 24,
-          opacity: chipOpacity,
+          top: 22,
+          right: 22,
+          fontFamily:
+            '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+          fontSize: 19,
+          fontWeight: 600,
+          letterSpacing: 0.6,
+          padding: '8px 14px',
+          borderRadius: 4,
+          backgroundColor: 'rgba(33, 29, 24, 0.88)',
+          color: '#f6f3ec',
+          whiteSpace: 'nowrap',
         }}
       >
-        <div
-          style={{
-            ...pill,
-            fontSize: 20,
-            letterSpacing: 1,
-            backgroundColor: '#211d18',
-            color: '#f6f3ec',
-          }}
-        >
-          {title}
-        </div>
+        Narration: ElevenLabs AI voice (Magellan)
       </div>
 
-      {/* LIVE badge — top-right margin. The site also carries its own LIVE
-          badges; this one guarantees the badge is in frame on every beat. */}
+      {/* Burned-in captions, bottom-centre. */}
+      {cue ? (
+        <div
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 34,
+            display: 'flex',
+            justifyContent: 'center',
+            padding: '0 160px',
+          }}
+        >
+          <div
+            style={{
+              fontFamily:
+                '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+              fontSize: 41,
+              fontWeight: 600,
+              lineHeight: 1.28,
+              textAlign: 'center',
+              color: '#ffffff',
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              borderRadius: 10,
+              padding: '14px 28px',
+              maxWidth: 1560,
+            }}
+          >
+            {cue.text}
+          </div>
+        </div>
+      ) : null}
+
+      <AbsoluteFill style={{ backgroundColor: '#000000', opacity: edgeFade }} />
+    </AbsoluteFill>
+  );
+};
+
+export const EndCard: React.FC = () => {
+  const frame = useCurrentFrame();
+  const opacity = interpolate(frame, [0, 15], [0, 1], {
+    extrapolateRight: 'clamp',
+  });
+  const font =
+    '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#211d18',
+        color: '#f6f3ec',
+        fontFamily: font,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity,
+      }}
+    >
+      <div style={{ fontSize: 84, fontWeight: 800, letterSpacing: 1 }}>
+        Hour Zero
+      </div>
+      <div style={{ fontSize: 36, marginTop: 18, color: '#d8d2c4' }}>
+        65 hours later, 4 of 489 pools still trade.
+      </div>
+      <div style={{ fontSize: 40, fontWeight: 700, marginTop: 56 }}>
+        xkreyss-arch.github.io/hour-zero-solana
+      </div>
+      <div style={{ fontSize: 34, marginTop: 16, color: '#d8d2c4' }}>
+        github.com/xkreyss-arch/hour-zero-solana
+      </div>
+      <div style={{ fontSize: 30, marginTop: 52, color: '#b8b1a0' }}>
+        Data by CoinGecko API
+      </div>
       <div
         style={{
           position: 'absolute',
-          top: 24,
-          right: 24,
-          opacity: chipOpacity,
+          bottom: 30,
+          right: 34,
+          fontSize: 21,
+          color: '#b8b1a0',
         }}
       >
-        <div
-          style={{
-            ...pill,
-            backgroundColor: '#006b43',
-            color: '#ffffff',
-          }}
-        >
-          ● LIVE · n=489 pools
-        </div>
+        Narration: ElevenLabs AI voice (Magellan)
       </div>
-
-      {/* AI-narration label — bottom-right margin, clear of the endpoints
-          text (right column of the provenance shot) and of every stat. */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: 24,
-          right: 24,
-          opacity: chipOpacity,
-        }}
-      >
-        <div
-          style={{
-            ...pill,
-            fontSize: 18,
-            letterSpacing: 1,
-            padding: '8px 14px',
-            backgroundColor: 'rgba(33, 29, 24, 0.88)',
-            color: '#f6f3ec',
-          }}
-        >
-          Narration: ElevenLabs AI voice (Magellan)
-        </div>
-      </div>
-
-      {/* Edge fade to black. */}
-      <AbsoluteFill
-        style={{ backgroundColor: '#000000', opacity: edgeFade }}
-      />
     </AbsoluteFill>
   );
 };
