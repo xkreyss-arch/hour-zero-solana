@@ -7,8 +7,14 @@ for user QA; no YouTube upload, no submit. No new data panels.
 
 The ElevenLabs regeneration of Beat 1 (voice CJlEMfhTiz6ruIfdcWB8,
 eleven_v4, via /opt/hatch/bin/elevenlabs-connector-cli) timed out waiting
-for user approval and was not performed; it was not retried. Old
-beat1/beat9 audio is intact (sha-verified). Everything needed for the
+for user approval and was not performed. Retry 12 Dec 02:38 WIB: the
+first approval was granted at 02:43:35 WIB (~290s after request) but
+gen-beats-v3.py's 180s subprocess timeout had already killed the CLI
+before the request was sent; timeout raised to 1200s and retried once —
+that approval (requested 02:43:52 WIB) timed out at 02:51:57 WIB during
+a service restart. Stopped per instructions, no further loop. Old
+beat1/beat9 audio is intact (sha-verified: beat1 ec8e5dc4…, beat9
+e056f179…, identical in audio-v3/ and remotion/public/audio/). Everything needed for the
 video is prepared (new narration text, end-card line, fresh hero/chart
 frames, gen script set to beats [1,9]); once approval is given:
 regenerate beats 1+9 only → copy to remotion/public/audio → run

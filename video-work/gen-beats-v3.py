@@ -23,7 +23,10 @@ def beats():
 
 def cli(args, outfile):
     cmd = [CLI] + args + ['--json-output-file', outfile]
-    r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=180)
+    # 1200s: connector approval cards can take >180s to be approved
+    # (12 Dec retry: approval granted at ~290s, after a 180s timeout
+    # had already killed the CLI before the request was sent).
+    r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=1200)
     if r.returncode != 0:
         raise RuntimeError(f"CLI failed: {r.stdout[-500:]} {r.stderr[-500:]}")
     return json.load(open(outfile))
