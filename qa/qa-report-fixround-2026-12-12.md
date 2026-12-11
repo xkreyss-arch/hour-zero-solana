@@ -67,5 +67,15 @@ leaderboard.
 
 ## Live deploy + cold clone
 
-Recorded in `skill-reviews/fix-integration-report.md` after push/deploy
-(byte-check of live Pages vs local, cold-clone render check and timing).
+- Main pushed: `5116b05`. gh-pages deployed: `41832ae` (site/ contents).
+- Live byte-check https://xkreyss-arch.github.io/hour-zero-solana/ —
+  `index.html`, `app.js`, `style.css`, `data/latest.json`,
+  `data/followup-20261211T181545Z.json`,
+  `data/replication-20261211T182212Z.json` all sha256-MATCH local `site/`
+  copies (matched on first retry, ~20s Pages lag). A live headless render
+  was not possible from this VM (Chromium has no route through the egress
+  proxy; curl byte-check used instead) — the live files are byte-identical
+  to the locally rendered build.
+- Cold clone from GitHub: clone 35s, served page ready at 36s total
+  (target <5 min; prior 42s), render check at 1280/390/360px: 0 errors,
+  0 overflow, no missing DOM numbers, panel rows 6/5/6.
