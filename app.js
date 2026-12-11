@@ -498,7 +498,7 @@
   function buildModel(data) {
     var rawPools = Array.isArray(data.pools) ? data.pools : [];
     /* "Raw rows" is the fetched row count: Σ cohorts[].n_raw (600 in the
-       live snapshot), not the deduped/capped pool count. Fall back to the
+       frozen snapshot), not the deduped/capped pool count. Fall back to the
        stored pool array only if a snapshot lacks n_raw. */
     var rawCount = 0;
     (Array.isArray(data.cohorts) ? data.cohorts : []).forEach(function (c) {
@@ -827,9 +827,9 @@
         "The liquidity mostly stayed — " + o.nReserve1k + " of " + o.n + " pools (" +
         ((o.nReserve1k / o.n) * 100).toFixed(2) + "%, 95% CI " +
         fmtCI2(wilson(o.nReserve1k, o.n)) + ") still held at least $1,000, median reserve " +
-        fmtUSDExact(o.medianReserve) + " — but the trading stopped: median 24h volume " +
+        fmtUSDExact(o.medianReserve) + " — but activity mostly stopped: median 24h volume " +
         fmtUSDExact(o.medianVol) + ", median trades " + o.medianTx + ", only " + o.nVol10 +
-        " pools traded $10 or more in the last day and only " + o.nTx2 +
+        " pools had $10 or more of 24h volume and only " + o.nTx2 +
         " had 2 or more trades. Of the " + fu.wasAliveN + " pools Active-Alive on 9 Dec, " +
         fu.wasAliveK + " were still Active-Alive at re-check.";
       el("followup-table-body").innerHTML = fu.byCohort.map(function (c, i) {
@@ -1008,11 +1008,10 @@
       var c01b = model.cohorts[0], c16b = model.cohorts[1];
       var p01b = (c01b.aliveK / c01b.n) * 100, p16b = (c16b.aliveK / c16b.n) * 100;
       var ci01b = wilson(c01b.aliveK, c01b.n), ci16b = wilson(c16b.aliveK, c16b.n);
-      var b1text = "No first-hour cliff in Snapshot 1: " + p01b.toFixed(1) + "% alive at " +
-        c01b.ageLabel + " vs " + p16b.toFixed(1) + "% at " + c16b.ageLabel + " \u2014 " +
+      var b1text = "No first-hour cliff: " + p01b.toFixed(1) + "% alive at " +
+        c01b.ageLabel + " vs " + p16b.toFixed(1) + "% at " + c16b.ageLabel + " (" +
         Math.abs(p01b - p16b).toFixed(1) +
-        "pp apart, with overlapping Wilson 95% CIs (" + fmtCI(ci01b) + " vs " + fmtCI(ci16b) +
-        "), so the gap is not significant.";
+        "pp, overlapping Wilson 95% CIs " + fmtCI(ci01b) + " vs " + fmtCI(ci16b) + ").";
       /* Largest adjacent rise, to state the non-monotone shape honestly. */
       var bestRise = null;
       for (var ri = 0; ri + 1 < model.cohorts.length; ri++) {
@@ -1023,9 +1022,9 @@
         }
       }
       if (bestRise && bestRise.delta > 0) {
-        b1text += " The profile is not monotone: it rises " + bestRise.delta.toFixed(1) + "pp from " +
-          bestRise.from.ageLabel + " (" + ((bestRise.from.aliveK / bestRise.from.n) * 100).toFixed(1) + "%) to " +
-          bestRise.to.ageLabel + " (" + ((bestRise.to.aliveK / bestRise.to.n) * 100).toFixed(1) + "%).";
+        b1text += " It rises " + bestRise.delta.toFixed(1) + "pp to " +
+          ((bestRise.to.aliveK / bestRise.to.n) * 100).toFixed(1) + "% at " + bestRise.to.ageLabel +
+          " \u2014 birth-slice noise, not a monotone decay.";
       }
       /* The oldest slice, qualified in the same breath \u2014 never as a
          headline step: 0 trades in the last 24h is inactivity of one
@@ -1033,10 +1032,8 @@
       var oldest = model.cohorts[model.cohorts.length - 1];
       if (oldest.n >= 30 && oldest.txGt0K === 0 && oldest.createdMin && oldest.createdMax) {
         var spanMinOld = (new Date(oldest.createdMax).getTime() - new Date(oldest.createdMin).getTime()) / 60000;
-        b1text += " The " + oldest.ageLabel + " slice reads " +
-          ((oldest.aliveK / oldest.n) * 100).toFixed(1) + "% (" + oldest.aliveK + "/" + oldest.n +
-          "): " + oldest.n + " pools from a single " + spanMinOld.toFixed(1) +
-          "-minute birth slice with no trades in the last 24h \u2014 recent inactivity, not survival.";
+        b1text += " The " + oldest.ageLabel + " slice (" + oldest.aliveK + "/" + oldest.n +
+          ", one " + spanMinOld.toFixed(1) + "-minute birth slice, no trades in the last 24h) is recent inactivity, not survival.";
       }
       finding.textContent = b1text;
       cited.textContent = "Rule fired: Scenario B1 (§7) — Gate 0 passed, Scenario A failed (Δ1h " +
@@ -1053,17 +1050,20 @@
        then the B1 null (Snapshot 1 + replication). */
     if (extra && extra.followup) {
       var fo = extra.followup.overall;
-      var lead = "65 hours later, " + fo.k + " of " + fo.n + " pools still trade: re-checking " +
-        "the same " + fo.n + " pools on 11 Dec 2026, " + fo.k + " (" +
-        ((fo.k / fo.n) * 100).toFixed(2) + "%, 95% CI " + fmtCI2(wilson(fo.k, fo.n)) +
-        ") still met the Active-Alive bar — though " + fo.nReserve1k + " of " + fo.n +
-        " still held ≥$1,000 of reserve (median " + fmtUSDExact(fo.medianReserve) +
-        "); the trading stopped, the liquidity mostly stayed. Pool status at re-check " +
-        "time, not token survival (" + fo.nGraduated + " pools had graduated/migrated). ";
+      var lead = "65 hours later, only " + fo.k + " of " + fo.n + " pools still clear the " +
+        "alive bar (" + ((fo.k / fo.n) * 100).toFixed(2) + "%, 95% CI " +
+        fmtCI2(wilson(fo.k, fo.n)) + "; reserve \u2265$1,000, 24h volume \u2265$10, \u22652 trades \u2014 " +
+        fo.nTx2 + " pools had \u22652 trades and " + fo.nVol10 + " had \u2265$10 volume, so " +
+        fo.k + " measures the full bar, not trading alone). Pools were 2.7\u20139.7 days old " +
+        "at re-check; of " + extra.followup.wasAliveN + " Active-Alive in Snapshot 1, " +
+        extra.followup.wasAliveK + " still were. Liquidity mostly stayed (" + fo.nReserve1k +
+        "/" + fo.n + " \u2265$1,000, median " + fmtUSDExact(fo.medianReserve) +
+        "); activity did not. Pool status at re-check, not token survival (" +
+        fo.nGraduated + " graduated/migrated). ";
       finding.textContent = lead + finding.textContent;
       if (extra.replication) {
-        finding.textContent += " A replication snapshot the same day also found no " +
-          "first-hour cliff (Δ1h " + extra.replication.delta.toFixed(1) + "pp).";
+        finding.textContent += " Replication \u03941h " +
+          extra.replication.delta.toFixed(1) + "pp \u2014 no cliff either time.";
       }
     }
 
@@ -1071,7 +1071,7 @@
     if (extra && extra.followup) {
       var so = extra.followup.overall;
       setText("stat-pools", so.k + " of " + so.n);
-      setText("stat-pools-label", "still Active-Alive ≈" + Math.round(extra.followup.hours) +
+      setText("stat-pools-label", "still clear the alive bar ≈" + Math.round(extra.followup.hours) +
         " h later · " + ((so.k / so.n) * 100).toFixed(2) + "% (95% CI " +
         fmtCI2(wilson(so.k, so.n)) + ") · not found: " + so.nNotFound);
     } else {
@@ -1182,7 +1182,11 @@
     }).join("");
     makeSortable(el("prov-table-body").closest("table"));
     if (data.snapshot_note) {
-      var note = "Snapshot 1: " + data.snapshot_note;
+      /* Render-time copy fix only: the frozen snapshot_note opens "Live
+         snapshot from ..." although this is a frozen 9 Dec snapshot, not
+         a live feed. data/latest.json itself is never edited. */
+      var note = "Snapshot 1 (frozen, not a live feed): " +
+        data.snapshot_note.replace(/^Live snapshot from the /, "Snapshot from the ");
       if (extra && extra.followup) {
         note += " Re-check (11 Dec 2026 18:15–18:22 UTC): 489 per-pool calls to " +
           "GET /onchain/networks/solana/pools/{address} — data/followup-20261211T181545Z.json.";
