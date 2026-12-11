@@ -139,11 +139,11 @@ data/                  snapshots written by collect.py (latest.json, snapshots/,
 site/                  static site (index.html, app.js, style.css, data/)
 SPEC.md                build spec and decisions
 VIDEO_SCRIPT.md        demo video script (3 min or less)
-demo video             [demo-video.mp4](https://github.com/xkreyss-arch/hour-zero-solana/releases/download/demo-video-v1/demo-video.mp4) (2:50, 1080p, hosted as a release asset to keep the repo small)
+demo video             [demo-video.mp4](https://github.com/xkreyss-arch/hour-zero-solana/releases/download/demo-video-v1/demo-video.mp4) (2:51, 1080p, hosted as a release asset to keep the repo small)
 ```
 
 ## Built during the hackathon
 
 This project was written from scratch during the CoinGecko x Superteam "Long Tail" hackathon period (1-15 Dec 2026). It is not based on a pre-existing project or Builder Kit recipe. The Kit was used only to learn which endpoints power which views.
 
-The demo video is hosted as a release asset: [demo-video.mp4](https://github.com/xkreyss-arch/hour-zero-solana/releases/download/demo-video-v1/demo-video.mp4) (2:50, 1080p). Screenshots of the current build are in `screenshots/`.
+The demo video is hosted as a release asset: [demo-video.mp4](https://github.com/xkreyss-arch/hour-zero-solana/releases/download/demo-video-v1/demo-video.mp4) (2:51, 1080p). Screenshots of the current build are in `screenshots/`.

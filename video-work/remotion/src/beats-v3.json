@@ -2,8 +2,8 @@
  "beats": [
   {
    "id": "beat1",
-   "frames": 368,
-   "audioSecs": 12.24,
+   "frames": 380,
+   "audioSecs": 12.64,
    "images": [
     "v3-hero.png"
    ],
@@ -12,22 +12,22 @@
     {
      "text": "Sixty-five hours after we measured four hundred eighty-nine new Solana pools,",
      "start": 0,
-     "end": 150
+     "end": 139
     },
     {
      "text": "we went back and checked every single one.",
-     "start": 150,
-     "end": 259
+     "start": 139,
+     "end": 240
     },
     {
-     "text": "Only four still traded.",
-     "start": 259,
-     "end": 314
+     "text": "Only four still cleared the alive bar.",
+     "start": 240,
+     "end": 329
     },
     {
      "text": "This is Hour Zero.",
-     "start": 314,
-     "end": 368
+     "start": 329,
+     "end": 380
     }
    ]
   },
@@ -267,8 +267,8 @@
   },
   {
    "id": "beat9",
-   "frames": 353,
-   "audioSecs": 11.76,
+   "frames": 380,
+   "audioSecs": 12.64,
    "images": [
     "v3-hero.png"
    ],
@@ -277,22 +277,22 @@
     {
      "text": "Twice measured, the honest answer: no first-hour cliff —",
      "start": 0,
-     "end": 127
+     "end": 122
     },
     {
-     "text": "and almost nothing still trading sixty-five hours later.",
-     "start": 127,
-     "end": 240
+     "text": "and almost nothing still cleared the alive bar sixty-five hours later.",
+     "start": 122,
+     "end": 271
     },
     {
      "text": "Hour Zero.",
-     "start": 240,
-     "end": 268
+     "start": 271,
+     "end": 298
     },
     {
      "text": "Built for the Long Tail Hackathon.",
-     "start": 268,
-     "end": 353
+     "start": 298,
+     "end": 380
     }
    ]
   }
