@@ -78,7 +78,7 @@ a:hover { text-decoration: underline; }
 .site-header {
   border-bottom: 1px solid var(--border);
   background: var(--bg);
-  padding: 28px 0 8px;
+  padding: 16px 0 2px;
 }
 
 .eyebrow {
@@ -91,7 +91,7 @@ a:hover { text-decoration: underline; }
 }
 
 h1 {
-  font-size: 2.4rem;
+  font-size: 2.15rem;
   line-height: 1.1;
   margin: 0 0 6px;
 }
@@ -99,8 +99,21 @@ h1 {
 .subtitle {
   color: var(--muted);
   font-size: 1.05rem;
-  margin: 0 0 16px;
+  margin: 0 0 10px;
   max-width: 68ch;
+}
+
+/* Honest-framing disclosure, up front in the hero: five birth-minute
+   slices, not five age ranges. Amber left rule = qualification. */
+.hero-disclosure {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--warn-border);
+  border-radius: var(--radius);
+  padding: 9px 14px;
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+  max-width: none;
 }
 
 /* SAMPLE badge — amber, unmissable (§9). Amber = qualified/caution state. */
@@ -120,12 +133,16 @@ h1 {
 
 .sample-badge--small { font-size: 0.85rem; padding: 8px 12px; }
 
-/* LIVE badge: dark ink pill, paper text (16.11:1). Green is reserved for
-   the "alive" series, so live state does not borrow it. */
-.sample-badge--live {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
+/* Snapshot stamp: one quiet line stating the frozen snapshot time, pool
+   count and attribution. (Replaces the former live badges.) */
+.sample-badge--snapshot {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-align: left;
+  padding: 8px 14px;
 }
 
 .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
@@ -141,36 +158,20 @@ h1 {
   background: var(--panel);
 }
 
-.badge.fetch-chip { border-color: var(--warn-border); color: var(--warn-text); }
-
-/* Compact LIVE badge (§9): in frame in the sticky nav, methodology and
-   provenance, so the live state is visible in every video beat. */
-.badge--live-compact {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
-}
-
-.sticky-nav .badge--live-compact {
-  margin-left: auto;
-  align-self: center;
-  flex: 0 0 auto;
-}
-
-h2 .badge--live-compact { vertical-align: middle; margin-left: 8px; }
+.badge.fetch-chip { border-color: var(--border); color: var(--muted); }
 
 .hero-finding {
   background: var(--panel);
   border: 1px solid var(--border);
   border-left: 4px solid var(--accent);
   border-radius: var(--radius);
-  padding: 20px 22px;
-  margin: 0 0 18px;
+  padding: 14px 18px;
+  margin: 0 0 12px;
 }
 
 .hero-finding p {
-  font-size: 1.5rem;
-  line-height: 1.45;
+  font-size: 1.16rem;
+  line-height: 1.42;
   margin: 0;
 }
 
@@ -193,19 +194,19 @@ h2 .badge--live-compact { vertical-align: middle; margin-left: 8px; }
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px;
-  margin: 0 0 22px;
+  margin: 0 0 16px;
 }
 
 .stat {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 12px 14px;
+  padding: 10px 14px;
 }
 
 .stat .stat-value {
   display: block;
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 800;
   line-height: 1.2;
 }
@@ -240,8 +241,10 @@ h2 .badge--live-compact { vertical-align: middle; margin-left: 8px; }
 .cohort-checklist li {
   padding: 2px 0;
   font-size: 0.88rem;
-  white-space: nowrap;
+  white-space: normal;
 }
+
+.cohort-checklist .bin-note { color: var(--muted); font-size: 0.82rem; }
 
 .cohort-checklist li.measured { color: var(--text); }
 .cohort-checklist li.measured .check-mark { color: var(--text); font-weight: 800; }
@@ -315,7 +318,7 @@ h2 .badge--live-compact { vertical-align: middle; margin-left: 8px; }
   font-weight: 600;
   padding: 8px 14px;
   border-radius: var(--radius);
-  min-height: 44px;
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
 }
@@ -324,7 +327,7 @@ h2 .badge--live-compact { vertical-align: middle; margin-left: 8px; }
 
 /* ---------- Sections ---------- */
 main section {
-  padding: 28px 0 8px;
+  padding: 16px 0 8px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -415,10 +418,10 @@ h3 { font-size: 1.1rem; margin: 22px 0 8px; }
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 16px;
-  overflow-x: auto; /* on narrow screens the chart keeps a readable width and scrolls, like the tables */
+  overflow: visible; /* the chart has a real mobile geometry; no hidden scroll */
 }
 
-.chart-card svg { display: block; width: 100%; height: auto; min-width: 620px; }
+.chart-card svg { display: block; width: 100%; height: auto; }
 
 .chart-legend {
   display: flex;
@@ -823,6 +826,12 @@ th.sortable:hover { color: var(--text); }
 th[aria-sort="ascending"]::after { content: " \25B2"; }
 th[aria-sort="descending"]::after { content: " \25BC"; }
 
+
+/* ---------- Additive panels: re-check / replication / sensitivity ---------- */
+#followup .section-intro, #replication .section-intro { max-width: 78ch; }
+#followup .section-intro strong, #replication .section-intro strong { color: var(--text); }
+#replication h3 { margin: 28px 0 8px; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 720px) {
   h1 { font-size: 1.8rem; }
@@ -835,6 +844,9 @@ th[aria-sort="descending"]::after { content: " \25BC"; }
   table { font-size: 0.85rem; }
   th, td { padding: 8px 10px; }
   .sample-badge { font-size: 0.82rem; }
+  .chart-card { padding: 10px; }
+  .hero-disclosure { font-size: 0.9rem; }
+  .chart-reading > div { grid-template-columns: 1fr; gap: 2px; }
 }
 
 /* Honor reduced motion (WCAG 2.3.3): no load reveal, no smooth scroll. */
