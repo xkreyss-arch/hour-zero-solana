@@ -4,7 +4,9 @@
 
 | File | What it is |
 |---|---|
-| `latest.json` | The current snapshot the site renders from. Schema: `generated_at`, `source`, `snapshot_note`, `cohorts[]`, `pools[]`, `methodology`. |
+| `latest.json` | Snapshot 1 (9 Dec 2026), frozen — sha256 `59aeac036e94132c3e6fd04d462d466aa358501469aa9d17371905cbca5dcf87`. Schema: `generated_at`, `source`, `snapshot_note`, `cohorts[]`, `pools[]`, `methodology`. Mirrored to `site/data/latest.json`. |
+| `followup-20261211T181545Z.json` | 65h longitudinal re-check of the same 489 pools (11 Dec 2026 18:15–18:22 UTC): per-pool rows (`original_cohort_id`, `found`, reserve/volume/tx at re-check, `launchpad_completed`, migrated destination) + summaries. Mirrored to `site/data/`. Raw responses: `raw/followup-20261211T181545Z.json`. |
+| `replication-20261211T182212Z.json` | Replication snapshot (11 Dec 2026 18:22 UTC), identical collector logic to Snapshot 1, 467 pools with `cohort_id` per pool + Wilson CIs. Mirrored to `site/data/`. Raw: `raw/replication-20261211T182212Z.json` (600 rows). |
 | `snapshots/<UTC-timestamp>.json` | Dated copy of every snapshot ever generated (same content as `latest.json` at that time). |
 | `raw/<UTC-timestamp>.json` | The raw API response objects the snapshot was computed from — every figure in `latest.json` traces back to these. `{"generated_at", "source", "count", "data": [...]}`. |
 
@@ -19,6 +21,13 @@
 - **Medians (0–1h / 1–6h / 6–24h / 1–7d / 7–30d):** median reserve $1,348.41 / $1,297.61 / $1,331.47 / $1,331.25 / $1,528.26; median FDV $2,148.92 / $1,690.99 / $2,551.85 / $1,669.60 / $2,026.61. The 7–30d cohort: 55/89 (61.8%) still hold ≥ $1,000 reserve, but median volume_h24 $0 and median tx_h24 0 — no trades in the last 24h among the kept 89. That cohort is 89 pools from a single 2.6-minute birth slice just over 7 days old (created 2026-12-02T01:17:21Z–01:19:56Z), not a spread across 7–30 days; it is below the n=100 live target (the page-7 headroom fetch was not run) but clears the n≥30 reporting gate.
 - **Venues:** pump-fun 414 (84.7%), pumpswap 26, meteora-damm-v2 23, meteora-dbc 14, letsbonk-fun 4, raydium-launchlab 3, meteora 2, stonkfun 2, raydium 1. Per-token Active-Alive (max-reserve pool per token): 222/473 = 46.9% (Wilson 95% CI 42.5–51.4%).
 - **Note on `n_deduped`:** the `cohorts[].n_deduped` field in the shipped `data/latest.json` holds the post-cap count (100/100/100/100/89), not the true deduped count. The true deduped counts (raw rows per cohort fetch, keep-last by pool address, before cap/age filter) are 117/119/114/120/120. The collector (`scripts/collect.py`, fixed 10 Dec 2026) now records the true deduped count in that field; the shipped snapshot file is frozen and was NOT rewritten — do not trust its `n_deduped` values.
+
+## 65h re-check + replication (11 Dec 2026, additive — Snapshot 1 untouched)
+
+- **Re-check:** `GET /onchain/networks/solana/pools/{address}` once per Snapshot 1 pool (489 calls, 18:15:45–18:22:12 UTC, ≈65h after Snapshot 1). All 489 found, 0 not found (not-found pools would stay in the original denominator as their own category). **4/489 (0.82%, Wilson 95% CI 0.32–2.08%) still Active-Alive**; by original cohort 2/100, 0/100, 1/100, 1/100, 0/89 (ages at re-check ≈2.7/2.8/3.0/3.7/9.7 days). Median reserve $1,302.08, 297/489 (60.74%) ≥$1,000, median volume $0, median tx 0, 5 pools with volume ≥$10, 18 with ≥2 trades, 22 graduated/migrated. Pool status at re-check time — not token survival, not a survival curve.
+- **Replication:** identical megafilter logic (30 calls), 467 pools (100/100/100/93/74), zero address overlap with Snapshot 1. Active-Alive 49.0% / 49.0% / 52.0% / 12.9% / 0.0%; Δ1h = 0.0pp vs 12.0pp in Snapshot 1; pooled Δ1h 6.0pp (107/200 vs 95/200, Newcombe 95% CI −3.77 to +15.61pp). Each cohort is again a thin birth slice at the young edge of its bin.
+- **Sensitivity (Snapshot 1, recomputed, 0 calls):** Δ1h 12/16/13pp at volume floors $10/$100/$500; pump.fun-only Δ1h 5.92pp (57.65% vs 51.72%, 414 pools).
+- **Collector:** `scripts/followup_replication_collect.py` (additive outputs only, never writes `latest.json`). **Independent recount:** `python3 scripts/verify_fix136.py` recomputes all of the above from the raw files → `RESULT: ALL OK`.
 
 ### Historical sample snapshot (no longer current)
 

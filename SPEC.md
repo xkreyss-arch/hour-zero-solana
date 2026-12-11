@@ -1,3 +1,20 @@
+> **SUPERSEDED IN PART — 12 Dec 2026 (pre-submit fix round).** This spec is the
+> original 9 Dec build plan, kept as the historical record. Three of its claims
+> did not survive the data and must not be quoted as findings:
+> 1. **"The first hour is the cliff" is falsified as stated.** The shipped
+>    snapshot (9 Dec 2026 01:19 UTC, 489 pools) found no detectable first-hour
+>    cliff: 58.0% alive at ≈2 min old vs 46.0% at ≈1 h old (Δ12pp, overlapping
+>    Wilson 95% CIs, below the pre-registered 20pp detection bar — Scenario B1).
+> 2. **Cohorts are birth-minute slices, not age ranges.** Newest-first fetching
+>    sampled only the youngest minutes of each query bin; measured median ages
+>    are ≈2 min / ≈1 h / ≈6 h / ≈24 h / ≈7 days. Site, README and video script
+>    now label cohorts by actual age, with bin labels as secondary detail.
+> 3. **The page is one frozen snapshot, not live.** All "LIVE" labels were
+>    replaced by a single snapshot stamp. The Active-Alive definition also
+>    superseded the one below: reserve ≥ $1,000 AND 24h volume ≥ $10 across
+>    ≥ 2 trades (not volume > $0).
+> Everything below this header is the original plan text, unedited.
+
 # Hour Zero — Solana Launchpad Survival, Decided in the First Hour
 
 **Track:** Long Tail Hackathon — Analytics, Data & Media (CoinGecko API × Superteam)
