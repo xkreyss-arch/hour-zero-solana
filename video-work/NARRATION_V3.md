@@ -1,12 +1,12 @@
 # Demo video narration v3 — Hour Zero (fix round, 12 Dec 2026)
-# Finding first: 4/489 still Active-Alive ~65h later. Relabelled cohort ages
+# Finding first: 4/489 still clear the alive bar ~65h later (delivery pass: Beat 1/9 reworded from "still traded" — 18 pools had ≥2 trades, 5 had ≥$10 volume; 4 met the full bar). Relabelled cohort ages
 # (≈2 min/≈1h/≈6h/≈24h/≈7 days). Replication Δ1h 0.0pp, pooled 6.0pp.
 # Caveats: birth-minute slices, 22 graduated/migrated, pool status ≠ token survival.
 # Voice: ElevenLabs AI text-to-speech (Magellan, voice_id CJlEMfhTiz6ruIfdcWB8,
 # model eleven_v4). Burned-in captions from this text. End card ≥3s silent.
 
 ## Beat 1 — hero, finding first
-Sixty-five hours after we measured four hundred eighty-nine new Solana pools, we went back and checked every single one. Only four still traded. This is Hour Zero.
+Sixty-five hours after we measured four hundred eighty-nine new Solana pools, we went back and checked every single one. Only four still cleared the alive bar. This is Hour Zero.
 
 ## Beat 2 — method lead
 Hour Zero asks when new pools go quiet, and measures it from CoinGecko onchain data. A pool is Active-Alive with at least a thousand dollars of reserve, ten dollars of twenty-four-hour volume, and at least two trades. Every share carries its sample size and confidence interval.
@@ -30,5 +30,5 @@ Provenance is on the page: snapshot times, endpoints actually called, fetch stat
 The limits, plainly. Each cohort is a birth-minute slice at the young edge of its bin, not the whole age range. Twenty-two pools had graduated and migrated; their tokens may trade elsewhere. A quiet pool is not a dead token. Pool status at two time points — not token survival.
 
 ## Beat 9 — close
-Twice measured, the honest answer: no first-hour cliff — and almost nothing still trading sixty-five hours later. Hour Zero. Built for the Long Tail Hackathon.
+Twice measured, the honest answer: no first-hour cliff — and almost nothing still cleared the alive bar sixty-five hours later. Hour Zero. Built for the Long Tail Hackathon.
 

@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hour Zero — 65 Hours Later, 4 of 489 Solana Pools Still Trade</title>
-<meta name="description" content="Hour Zero re-checked the same 489 Solana pools about 65 hours after Snapshot 1: 4 of 489 (0.82%, 95% CI 0.32-2.08%) still met the Active-Alive bar, though most kept their liquidity. Snapshot 1 (five birth-minute slices, not age ranges) and a replication snapshot both show no first-hour cliff. Pool status at re-check time, not token survival. Data by CoinGecko API.">
+<title>Hour Zero — 65 Hours Later, Only 4 of 489 Solana Pools Still Clear the Alive Bar</title>
+<meta name="description" content="Hour Zero re-checked the same 489 Solana pools about 65 hours after Snapshot 1: only 4 of 489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades; 18 pools had ≥2 trades, 5 had ≥$10 volume), though most kept their liquidity. Pools were 2.7-9.7 days old at re-check. No first-hour cliff in either snapshot. Pool status at re-check time, not token survival. Data by CoinGecko API.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hour Zero — 65 hours later, only 4 of 489 pools still clear the alive bar">
+<meta property="og:description" content="Re-checking the same 489 Solana pools ≈65 hours later: 4/489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades). No first-hour cliff in either snapshot. Data by CoinGecko API.">
+<meta property="og:url" content="https://xkreyss-arch.github.io/hour-zero-solana/">
+<meta property="og:image" content="https://xkreyss-arch.github.io/hour-zero-solana/screenshots/desktop-hero.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hour Zero — 65 hours later, only 4 of 489 pools still clear the alive bar">
+<meta name="twitter:description" content="Re-checking the same 489 Solana pools ≈65 hours later: 4/489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades). No first-hour cliff in either snapshot. Data by CoinGecko API.">
+<meta name="twitter:image" content="https://xkreyss-arch.github.io/hour-zero-solana/screenshots/desktop-hero.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%23f6f3ec'/%3E%3Ctext x='16' y='23' font-size='19' font-family='monospace' font-weight='bold' fill='%23006b43' text-anchor='middle'%3E0%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -34,14 +43,14 @@
   <div class="wrap">
     <p class="eyebrow">Long Tail Hackathon &middot; Analytics, Data &amp; Media &middot; CoinGecko API &times; Superteam</p>
     <h1>Hour Zero</h1>
-    <p class="subtitle">65 hours later, 4 of 489 pools still trade. And the first hour
-      is not where it happens: no first-hour cliff in either snapshot.</p>
-    <p class="hero-disclosure"><strong>Honest framing, up front:</strong> Snapshot 1 is five
-      <em>birth-minute slices</em> &mdash; pools born &asymp;2 min, &asymp;1 h, &asymp;6 h,
-      &asymp;24 h and &asymp;7 days before it &mdash; not five age ranges; bin labels
-      (0&ndash;1h &hellip; 7&ndash;30d) are the query windows only. We then re-checked those
-      same 489 pools &asymp;65 hours later and ran a second, replication snapshot with the
-      identical method. The re-check is pool status at re-check time, not token survival.</p>
+    <p class="subtitle">65 hours later, only 4 of 489 pools still clear the alive bar
+      (reserve &ge;$1,000, 24h volume &ge;$10, &ge;2 trades). And no first-hour cliff
+      in either snapshot.</p>
+    <p class="hero-disclosure"><strong>Honest framing:</strong> Snapshot 1 is five
+      <em>birth-minute slices</em> (&asymp;2 min&ndash;&asymp;7 days old), not age ranges;
+      bin labels are query windows only. We re-checked the same 489 pools &asymp;65 h later
+      (then 2.7&ndash;9.7 days old) and ran an identical replication snapshot.
+      Re-check = pool status then, not token survival.</p>
 
     <!-- One honest snapshot stamp (amber SAMPLE badge only for sample data). -->
     <p class="sample-badge" id="sample-badge-hero" role="status">Loading snapshot&hellip;</p>
@@ -56,10 +65,8 @@
     <!-- Stat row: snapshot size, cohort coverage, the first-hour pair, and
          the largest adjacent rise (all computed from the snapshot). -->
     <div class="stat-row" id="stat-row">
-      <div class="stat"><span class="stat-value" id="stat-pools">loading&hellip;</span><span class="stat-label" id="stat-pools-label">still Active-Alive &asymp;65 h later</span></div>
+      <div class="stat"><span class="stat-value" id="stat-pools">loading&hellip;</span><span class="stat-label" id="stat-pools-label">still clear the alive bar &asymp;65 h later</span></div>
       <div class="stat"><span class="stat-value" id="stat-cohorts">loading&hellip;</span><span class="stat-label" id="stat-cohorts-label">replication &Delta;1h (Snapshot 1: 12.0pp)</span></div>
-      <div class="stat"><span class="stat-value" id="stat-cliff">loading&hellip;</span><span class="stat-label" id="stat-cliff-label">share alive, &asymp;2 min &rarr; &asymp;1 h old</span></div>
-      <div class="stat"><span class="stat-value" id="stat-step">loading&hellip;</span><span class="stat-label" id="stat-step-label">largest rise between adjacent slices</span></div>
     </div>
 
   </div>
@@ -485,9 +492,10 @@
             time, not an event with a date. The curve above is a cross-sectional age profile
             &mdash; five different birth slices at one instant &mdash; and the re-check is a
             two-point status, neither a survival function S(t).</li>
-          <li><strong>Survivorship bias.</strong> The reported share alive is an upper bound on the
-            share alive among all pools ever created in that age window: only pools CoinGecko still
-            indexes appear in the denominator, and delisted pools are disproportionately dead.</li>
+          <li><strong>Survivorship bias.</strong> The reported share alive is a cross-sectional
+            share among pools CoinGecko still indexes at measurement time &mdash; not a survival
+            probability. Delisted pools (disproportionately dead) are missing from the denominator,
+            so it overstates the share alive among all pools ever created in that window.</li>
           <li><strong>Pool death is not token death.</strong> A token that migrates to another pool
             leaves a dead pool behind; a token that graduates leaves a dead birth pool behind.</li>
           <li><strong>Wash volume / fake activity.</strong> The $10/2-tx bar filters dust, not fraud.</li>

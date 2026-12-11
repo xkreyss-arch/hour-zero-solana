@@ -1,6 +1,6 @@
 # Hour Zero
 
-**65 hours later, 4 of 489 pools still trade. And no first-hour cliff in either snapshot.**
+**65 hours later, only 4 of 489 pools still clear the alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades). And no first-hour cliff in either snapshot.**
 
 **Honest framing, up front:** Snapshot 1's five cohorts are five *birth-minute slices* — pools born ≈2 min, ≈1 h, ≈6 h, ≈24 h and ≈7 days before it — not five age ranges. The bin labels (0-1h … 7-30d) are the query windows only; newest-first fetching means each cohort is just the youngest minutes of its bin (slice spans 0.7–3.3 minutes). Every label below leads with the actual age. We then re-checked those same 489 pools ≈65 hours later and ran a replication snapshot with the identical method. The re-check is pool status at re-check time, not token survival.
 
@@ -10,13 +10,13 @@ Repo: https://github.com/xkreyss-arch/hour-zero-solana
 [![Demo](https://img.shields.io/badge/Demo-hour--zero--solana-14f195?style=for-the-badge&labelColor=0A0B0D)](https://xkreyss-arch.github.io/hour-zero-solana/)
 [![Data by CoinGecko API](https://img.shields.io/badge/Data-CoinGecko_API-4aa8ff?style=for-the-badge&labelColor=0A0B0D)](https://www.coingecko.com/en/api)
 
-Hour Zero is a data study of Solana pool survival by age, built for the CoinGecko API x Superteam "Long Tail" Hackathon, Analytics, Data and Media track, 1-15 Dec 2026. It asks whether the share alive is already much lower ≈1 h after birth than ≈2 min after birth — and then goes back ≈65 hours later to check the same pools. Everyone quotes the same vibe, that most new pools are gone within a week; Hour Zero measures it pool by pool.
+Hour Zero is a data study of the share of Solana pools clearing an Active-Alive bar by birth-slice age (a cross-sectional share at measurement time, not a survival probability), built for the CoinGecko API x Superteam "Long Tail" Hackathon, Analytics, Data and Media track, 1-15 Dec 2026. It asks whether the share alive is already much lower ≈1 h after birth than ≈2 min after birth — and then goes back ≈65 hours later to check the same pools. Everyone quotes the same vibe, that most new pools are gone within a week; Hour Zero measures it pool by pool.
 
 ## What we found
 
-### 65 hours later: 4 of 489 pools still trade
+### 65 hours later: only 4 of 489 pools still clear the alive bar
 
-We went back and checked the same 489 pools. On 11 Dec 2026 (18:15–18:22 UTC), about 65 hours after Snapshot 1, we re-queried every one of the 489 pool addresses from the 9 Dec snapshot, one by one, through the CoinGecko onchain API. All 489 were still in the index (not found: 0). **Only 4 of 489 (0.82%, 95% CI 0.32–2.08%) still met the Active-Alive bar** — at least $1,000 of reserve, at least $10 of volume in the last 24 hours, at least 2 trades. By original cohort: 2/100 (pools born 9 Dec, now ≈2.7 days old), 0/100 (≈2.8 days), 1/100 (≈3.0 days), 1/100 (≈3.7 days), 0/89 (≈9.7 days). The liquidity mostly stayed — 297 of 489 pools (60.74%) still held at least $1,000, median reserve $1,302.08 — but the trading stopped: median 24h volume $0, median trades 0, only 5 pools traded $10 or more in the last day. This is the measured status of these named pools at re-check time, not a survival rate: we did not observe the days in between, 22 pools had graduated and migrated (their token may trade in a different pool), and a quiet pool is not a dead token.
+We went back and checked the same 489 pools. On 11 Dec 2026 (18:15–18:22 UTC), about 65 hours after Snapshot 1, we re-queried every one of the 489 pool addresses from the 9 Dec snapshot, one by one, through the CoinGecko onchain API. All 489 were still in the index (not found: 0). **Only 4 of 489 (0.82%, 95% CI 0.32–2.08%) still met the Active-Alive bar** — at least $1,000 of reserve, at least $10 of volume in the last 24 hours, at least 2 trades. By original cohort: 2/100 (pools born 9 Dec, now ≈2.7 days old), 0/100 (≈2.8 days), 1/100 (≈3.0 days), 1/100 (≈3.7 days), 0/89 (≈9.7 days). The liquidity mostly stayed — 297 of 489 pools (60.74%) still held at least $1,000, median reserve $1,302.08 — but activity mostly stopped: median 24h volume $0, median trades 0, only 5 pools had $10 or more of 24h volume and only 18 had 2 or more trades in the last day — so “4” measures the full bar, not trading alone. Pools were 2.7–9.7 days old at re-check (mixed ages), and of the 222 pools Active-Alive in Snapshot 1, 3 still were. This is the measured status of these named pools at re-check time, not a survival rate: we did not observe the days in between, 22 pools had graduated and migrated (their token may trade in a different pool), and a quiet pool is not a dead token.
 
 ### Replication: no first-hour cliff, again
 
@@ -102,7 +102,7 @@ A percentage is shown only when its sample is big enough to mean something. Coho
 Three limits matter most.
 
 - **Two time points, nothing in between.** Snapshot 1's curve compares different pools at different ages. The re-check follows the same 489 named pools to exactly one later instant ≈65 hours on — status at two time points, with the days in between unobserved. No survival curve, half-life or day-of-death can be read from it, and pool ages at re-check mix 2.7–9.7 days.
-- **Survivorship bias.** Only pools CoinGecko still indexes appear in the denominator. Every "% alive" is an upper bound on true survival.
+- **Survivorship bias.** Only pools CoinGecko still indexes appear in the denominator. Every "% alive" is a cross-sectional share among indexed pools at measurement time — not a survival probability S(t) (no event times, no censoring) — and it overstates the share alive among all pools ever created, since delisted pools are disproportionately dead.
 - **Pool death is not token death.** A token that migrates to another pool leaves a dead pool behind. A token that graduates leaves a dead birth pool behind. Volume can also be washed. The $10 and 2-trade bar filters dust, not fraud.
 
 The headline depends on its threshold, and the site says so. Across all pools with reserve of $1,000 or more in this snapshot, the largest 24h volume below $10 is $9.96 and the smallest at or above $10 is $10.35, so any volume threshold in ($9.96, $10.35] gives the identical headline. Only 1 pool with volume of $10 or more has fewer than 2 trades, so the 2-trade bar rarely binds.

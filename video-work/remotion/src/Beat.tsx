@@ -142,7 +142,7 @@ export const EndCard: React.FC = () => {
         Hour Zero
       </div>
       <div style={{ fontSize: 36, marginTop: 18, color: '#d8d2c4' }}>
-        65 hours later, 4 of 489 pools still trade.
+        65 hours later, only 4 of 489 pools still clear the alive bar.
       </div>
       <div style={{ fontSize: 40, fontWeight: 700, marginTop: 56 }}>
         xkreyss-arch.github.io/hour-zero-solana

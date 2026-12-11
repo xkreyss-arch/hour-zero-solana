@@ -66,7 +66,7 @@ if __name__ == '__main__':
     b = beats()
     print({k: len(v) for k, v in b.items()}, flush=True)
     results = {}
-    for n in [3,4,5,8]:
+    for n in [1,9]:
         results[n] = gen_beat(n, b[n])
     print('ALL DONE', results, flush=True)
     json.dump(results, open(os.path.join(WORK, 'beat-durations-elevenlabs.json'), 'w'))
