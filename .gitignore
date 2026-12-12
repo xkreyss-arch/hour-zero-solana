@@ -75,3 +75,16 @@ discussion/video-storyboard.md
 .fix4-tmp/
 
 video-work/remotion/verify-v2/
+
+# fix6 archive: skill-reviews bulk out of tracked tree (files stay on disk
+# and in git history). Kept tracked: rescore5, scheduled-runs playbook,
+# cited fix reports (fix5, fix-data, fix6, fix3/fix4 precommits, fix4-data).
+skill-reviews/*.md
+!skill-reviews/rescore5-*.md
+!skill-reviews/scheduled-runs-playbook.md
+!skill-reviews/fix5-report.md
+!skill-reviews/fix6-report.md
+!skill-reviews/fix-data-report.md
+!skill-reviews/fix3-precommit.md
+!skill-reviews/fix4-precommit.md
+!skill-reviews/fix4-data-report.md

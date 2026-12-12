@@ -140,8 +140,9 @@ Same derive/verify/mirror/QA/deploy chain, plus:
 ## 4. Freeze rules
 
 - **Video freeze:** ElevenLabs quota is ~4 credits — **no re-narration**
-  without top-up/reset. Video v7 (2:31, release asset `demo-video.mp4`)
-  ships as-is, or with a text/end-card-only patch. +24h/+72h/followup2
+  without top-up/reset. Video v8 (2:31, release asset `demo-video.mp4`;
+  v7 + silent pumpswap-qualifier overlay on venue frame/end card, audio
+  stream bit-identical) ships as-is. +24h/+72h/followup2
   results go on the page/README/OG, not into narration. Upload
   (YouTube/Loom/X) is the user's step; do it before the +72h squeeze,
   not after. If page numbers move after upload, the video's "scheduled"

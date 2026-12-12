@@ -1064,3 +1064,54 @@ caption { font-size: 0.86rem; line-height: 1.45; }
   .prio-replication th, .prio-replication td, .prio-agegrid th, .prio-agegrid td,
   .prio-decay th, .prio-decay td { white-space: normal; }
 }
+
+/* ---------- fix6: share thumbnails, decay points, mobile branding,
+   opened-table priority columns (replication/launchpad/sensitivity) ---------- */
+.share-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 8px 0 4px; }
+.share-thumbs figure { margin: 0; }
+.share-thumbs a { display: block; border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; background: var(--panel); }
+.share-thumbs img { display: block; width: 100%; height: 112px; object-fit: cover; object-position: top; }
+.share-thumbs figcaption { font-size: 0.78rem; color: var(--muted); margin-top: 4px; text-align: center; }
+.decay-point { cursor: pointer; }
+.decay-point:focus { outline: none; }
+.decay-point:focus .decay-pt, .decay-point.is-selected .decay-pt {
+  stroke: var(--text); stroke-width: 3.5; }
+.decay-readout { margin-top: 6px; }
+@media (max-width: 640px) {
+  .share-thumbs { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .share-thumbs img { height: 88px; }
+  /* Branding restored as one compact eyebrow line; the ~15px it costs is
+     paid back from header/lede/stat spacing so the forest card stays
+     fully above the 360x740 fold (measured in fix6 QA). */
+  .eyebrow-extra { display: none; }
+  .eyebrow { display: block; font-size: 0.62rem; letter-spacing: 0.07em;
+    line-height: 1.25; margin-bottom: 3px; }
+  .site-header { padding-top: 6px; }
+  h1 { margin-bottom: 4px; }
+  .lede { margin-bottom: 6px; }
+  .stat-row { margin-bottom: 7px; }
+  .stat .stat-label { font-size: 0.72rem; line-height: 1.28; }
+  .hero-visual { gap: 6px; }
+  /* Opened tables: priority columns only on phones (full table on
+     desktop / in the CSVs). Launchpad keeps pools/graduated/re-check;
+     replication 1 keeps cohort/n/both alive shares; sensitivity keeps
+     $10/$500 floors + pump.fun-only; pooled keeps definition/Δ/t. */
+  table.prio-launchpad, table.prio-replication1, table.prio-sensitivity,
+  table.prio-pooled-sens { min-width: 0; font-size: 0.82rem; }
+  .prio-launchpad th, .prio-launchpad td, .prio-replication1 th, .prio-replication1 td,
+  .prio-sensitivity th, .prio-sensitivity td, .prio-pooled-sens th, .prio-pooled-sens td {
+    padding: 6px; white-space: normal; }
+  .prio-launchpad td small, .prio-replication1 td small,
+  .prio-sensitivity td small, .prio-pooled-sens td small { font-size: 0.72rem; }
+  .prio-launchpad th:nth-child(2), .prio-launchpad td:nth-child(2),
+  .prio-launchpad th:nth-child(3), .prio-launchpad td:nth-child(3),
+  .prio-replication1 th:nth-child(5), .prio-replication1 td:nth-child(5),
+  .prio-replication1 th:nth-child(6), .prio-replication1 td:nth-child(6),
+  .prio-sensitivity th:nth-child(3), .prio-sensitivity td:nth-child(3),
+  .prio-pooled-sens th:nth-child(2), .prio-pooled-sens td:nth-child(2),
+  .prio-pooled-sens th:nth-child(3), .prio-pooled-sens td:nth-child(3),
+  .prio-pooled-sens th:nth-child(5), .prio-pooled-sens td:nth-child(5),
+  .prio-pooled-sens th:nth-child(6), .prio-pooled-sens td:nth-child(6),
+  .prio-decay th:nth-child(4), .prio-decay td:nth-child(4) { display: none; }
+}
