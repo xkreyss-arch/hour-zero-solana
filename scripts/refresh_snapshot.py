@@ -79,7 +79,12 @@ def pooled_block(panel, archive_rel):
     c01 = next(c for c in panel["cohorts"] if c["id"] == "0-1h")
     c16 = next(c for c in panel["cohorts"] if c["id"] == "1-6h")
     per_snapshot, prior_addr_sets = [], {}
-    for rel in PRIOR_FILES:
+    prior_refresh = sorted(
+        os.path.relpath(p, fc.REPO)
+        for p in glob.glob(os.path.join(fc.DATA, "refresh-*.json"))
+        if "refresh-latest" not in p
+        and os.path.relpath(p, fc.REPO) != archive_rel)
+    for rel in PRIOR_FILES + prior_refresh:
         path = os.path.join(fc.REPO, rel)
         k1, n1, addrs = cohort_kn_from_rows(path, "0-1h")
         k2, n2, _ = cohort_kn_from_rows(path, "1-6h")
@@ -138,11 +143,12 @@ def rederive_pooled(archive_path):
     panel["pooled_delta_1h"] = pooled_block(panel, rel)
     panel["pooled_correction"] = {
         "corrected_at_utc": fc.iso(fc.now()),
-        "reason": "first refresh run pooled Snapshot 1 as 0/0 (its rows "
-                  "carry no cohort_id); pooled block recomputed from "
-                  "stored rows using cohort-block order, same convention "
-                  "as pooled_sensitivity.py. Per-pool rows and raw "
-                  "pages unchanged; no new API calls.",
+        "reason": "pooled block recomputed from stored per-pool rows "
+                  "across Snapshot 1, both replications and every "
+                  "refresh archive up to this one (an earlier pooled "
+                  "block dropped the previous refresh archive). "
+                  "Per-pool rows and raw pages unchanged; no new "
+                  "API calls.",
     }
     with open(archive_path, "w") as f:
         json.dump(panel, f, indent=2)
@@ -313,7 +319,12 @@ def main(argv=None):
     # Pooled Δ1h across Snapshot 1 + replication 1 + replication 2 + this
     # refresh; prior counts recomputed from per-pool rows. Descriptive only.
     per_snapshot, prior_addr_sets = [], {}
-    for rel in PRIOR_FILES:
+    prior_refresh = sorted(
+        os.path.relpath(p, fc.REPO)
+        for p in glob.glob(os.path.join(fc.DATA, "refresh-*.json"))
+        if "refresh-latest" not in p
+        and os.path.relpath(p, fc.REPO) != archive_rel)
+    for rel in PRIOR_FILES + prior_refresh:
         path = os.path.join(fc.REPO, rel)
         k1, n1, addrs = cohort_kn_from_rows(path, "0-1h")
         k2, n2, _ = cohort_kn_from_rows(path, "1-6h")

@@ -3,8 +3,8 @@
 
 Recomputes every published refresh figure from per-pool rows (stored
 flags ignored) and cross-checks the raw pages: cohort n/k/pct/Wilson,
-median ages, by-dex counts, Δ1h + Newcombe CI, pooled Δ1h across the
-four snapshots (prior counts recounted from their per-pool rows),
+median ages, by-dex counts, Δ1h + Newcombe CI, pooled Δ1h across all
+same-method snapshots (prior three + every refresh archive) (prior counts recounted from their per-pool rows),
 snapshot-level t-interval, address overlap, pointer byte-identity,
 manifest entry, CSV row count, and data/latest.json frozen sha.
 
@@ -129,6 +129,17 @@ def main():
     check("delta_1h recount", delta == panel["delta_1h_pp"], delta)
 
     pooled = panel["pooled_delta_1h"]
+    expected_files = (["data/latest.json",
+                       "data/replication-20261211T182212Z.json",
+                       "data/replication2-20261212T054112Z.json"]
+                      + sorted(os.path.relpath(p, REPO) for p in
+                               glob.glob(os.path.join(REPO, "data",
+                                                      "refresh-*.json"))
+                               if "refresh-latest" not in p
+                               and os.path.relpath(p, REPO) <= rel))
+    check("pooled includes every snapshot up to this refresh",
+          [s["file"] for s in pooled["per_snapshot"]] == expected_files,
+          [s["file"] for s in pooled["per_snapshot"]])
     deltas = []
     for snap in pooled["per_snapshot"]:
         if snap["file"] == rel:

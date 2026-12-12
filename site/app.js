@@ -2937,7 +2937,7 @@
 
   /* Latest-snapshot refresh panel: every number recomputed here from
    * data/refresh-latest.json per-pool rows; the file is replaced about
-   * every 12h by scripts/refresh_snapshot.py. Frozen panels above/below
+   * every 3h by scripts/refresh_snapshot.py. Frozen panels above/below
    * never move. Failure degrades to an honest unavailable note. */
   function renderRefresh(bundle) {
     var strip = el("refresh-strip");
@@ -2969,7 +2969,7 @@
       strip.innerHTML = "<strong>Latest snapshot:</strong> data as of " + esc(stamp) +
         " (" + esc(ageTxt) + ") \u00b7 " + r.pools.length.toLocaleString("en-US") +
         " pools \u00b7 first-hour change " + (delta === null ? "not measured" : fmtPp(delta, 1)) +
-        " \u00b7 refreshed about every 12 hours; frozen panels unchanged. " +
+        " \u00b7 refreshed about every 3 hours; frozen panels unchanged. " +
         "Same-pool evidence: 489 rechecked at 65 h \u00b7 1,000 newborn paired \u00b7 " +
         "venue split \u00b7 <a href=\"#latest\">latest table</a> \u00b7 " +
         "<a href=\"#share\">CSV + embed</a>.";
@@ -2987,7 +2987,7 @@
     }
     el("latest-intro").innerHTML =
       "A fresh same-method snapshot (data as of " + esc(stamp) + ", " + esc(ageTxt) +
-      "), refreshed about every 12 hours through judging. It is a separate labelled " +
+      "), refreshed about every 3 hours through judging. It is a separate labelled " +
       "panel: Snapshot 1, the 65 h re-check, replications and newborn cohorts stay " +
       "frozen, so no quoted number moves under the video. First-hour change here: <strong>" +
       (delta === null ? "not measured" : fmtPp(delta, 1)) + "</strong> (" + a.k + "/" + a.n +
@@ -3015,15 +3015,27 @@
       return s.delta_1h_pp === null ? "n/a" : fmtPp(s.delta_1h_pp, 1);
     }).join(" / ");
     var tInt = pooled.snapshot_level_t_interval_pp;
+    var maxDelta = Math.max.apply(null, (pooled.per_snapshot || []).map(
+      function (s) { return s.delta_1h_pp; }));
     setText("latest-note",
-      "Pooled first-hour change across Snapshot 1 + replication 1 + replication 2 + " +
-      "this snapshot: " + fmtPp(pooled.delta_1h_pp, 2) + " (" +
+      "Pooled first-hour change across " +
+      (pooled.per_snapshot || []).length +
+      " same-method snapshots (Snapshot 1, both replications and every " +
+      "refresh so far): " + fmtPp(pooled.delta_1h_pp, 2) + " (" +
       pooled.cohort_0_1h_kn[0] + "/" + pooled.cohort_0_1h_kn[1] + " vs " +
       pooled.cohort_1_6h_kn[0] + "/" + pooled.cohort_1_6h_kn[1] +
       "; descriptive pooling of different birth slices). Per-snapshot \u03941h: " +
       deltas + "; snapshot-level t-interval (df=" + pooled.snapshot_level_df + "): " +
       (tInt ? fmtPp(tInt[0], 1) + " to " + fmtPp(tInt[1], 1) : "n/a") +
-      " \u2014 the honest calendar-variance interval. Address overlap with prior " +
+      " \u2014 the honest calendar-variance interval" +
+      (tInt ? (tInt[1] < 20 ? ", which excludes the 20pp cliff bar"
+                            : ", which does not exclude the 20pp cliff bar")
+            : "") +
+      (maxDelta >= 20
+        ? "; one snapshot itself hit " + fmtPp(maxDelta, 1) +
+          ", so birth-slice noise is real and the pooled interval is fragile"
+        : "") +
+      ". Address overlap with prior " +
       "snapshots: " + Object.keys(pooled.address_overlap_with_prior_snapshots || {})
         .map(function (k) { return pooled.address_overlap_with_prior_snapshots[k]; })
         .join(" / ") + ". Source: data/refresh-latest.json, recomputed from per-pool " +

@@ -56,6 +56,18 @@
         "delta_1h_pp": 0.0
       },
       {
+        "file": "data/refresh-20261212T122903Z.json",
+        "cohort_0_1h_kn": [
+          101,
+          220
+        ],
+        "cohort_1_6h_kn": [
+          101,
+          220
+        ],
+        "delta_1h_pp": 0.0
+      },
+      {
         "file": "data/refresh-20261212T154443Z.json",
         "cohort_0_1h_kn": [
           137,
@@ -69,30 +81,31 @@
       }
     ],
     "cohort_0_1h_kn": [
-      352,
-      640
+      453,
+      860
     ],
     "cohort_1_6h_kn": [
-      295,
-      640
+      396,
+      860
     ],
-    "pct_0_1h": 55.0,
-    "pct_1_6h": 46.09,
-    "delta_1h_pp": 8.91,
+    "pct_0_1h": 52.67,
+    "pct_1_6h": 46.05,
+    "delta_1h_pp": 6.63,
     "newcombe95_ci_pp": [
-      3.43,
-      14.31
+      1.9,
+      11.31
     ],
-    "snapshot_level_mean_delta_pp": 8.11,
+    "snapshot_level_mean_delta_pp": 6.49,
     "snapshot_level_t_interval_pp": [
-      -7.77,
-      23.99
+      -5.15,
+      18.13
     ],
-    "snapshot_level_df": 3,
+    "snapshot_level_df": 4,
     "address_overlap_with_prior_snapshots": {
       "data/latest.json": 0,
       "data/replication-20261211T182212Z.json": 0,
-      "data/replication2-20261212T054112Z.json": 0
+      "data/replication2-20261212T054112Z.json": 0,
+      "data/refresh-20261212T122903Z.json": 130
     },
     "note": "Descriptive pooling of same-method snapshots on different calendar moments / birth slices; not one larger random sample. Per-snapshot \u03941h and the snapshot-level t-interval are primary; pooled-binomial CI understates calendar variance."
   },
@@ -30994,5 +31007,9 @@
       "age_hours": 345.7325,
       "found": true
     }
-  ]
+  ],
+  "pooled_correction": {
+    "corrected_at_utc": "2026-12-12T19:55:30Z",
+    "reason": "pooled block recomputed from stored per-pool rows across Snapshot 1, both replications and every refresh archive up to this one (an earlier pooled block dropped the previous refresh archive). Per-pool rows and raw pages unchanged; no new API calls."
+  }
 }

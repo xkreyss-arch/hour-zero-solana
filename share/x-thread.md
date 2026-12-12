@@ -14,10 +14,10 @@ Data by CoinGecko API.
 297/489 held ≥$1k — activity didn't. Pool status at re-check, not token
 survival. [attach: chart-funnel.png]
 
-**2/** Is there a first-hour cliff? Three snapshots say no on pump.fun:
-Δ1h +12.0 / 0.0 / 0.0pp, pooled +2.86pp. Honest caveat: the pooled CI is
-within-slice; the snapshot-level interval (−13.2 to +21.2pp) does not
-exclude a 20pp cliff. [attach: chart-forest.png]
+**2/** Is there a first-hour cliff? Five snapshots: Δ1h +12.0 / 0.0 / 0.0 /
+0.0 / +20.45pp, pooled +6.63pp. Honest caveat: one refresh itself hit
+the 20pp bar — birth-slice noise is real; the snapshot-level interval
+(−5.2 to +18.1pp) excludes 20pp but is fragile. [attach: chart-forest.png]
 
 **3/** So we followed the same pools: 1,000 newborn pools, two windows on
 12 Dec, enrolment → +1h: 47.6%→45.0% and 50.2%→46.0% (paired −2.6/−4.2pp,
@@ -38,7 +38,7 @@ pools per slice, not a survival curve. +24h/+72h re-queries are scheduled.
 [attach: chart-agegrid.png]
 
 **7/** Everything recomputes from frozen per-pool rows: site, CSVs, verify
-scripts, limitations included. Frozen snapshots, not live data.
+scripts, limitations included. Frozen panels plus a ~3-hourly latest-snapshot refresh.
 https://xkreyss-arch.github.io/hour-zero-solana/
 Repo: https://github.com/xkreyss-arch/hour-zero-solana
 Data by CoinGecko API. [attach: og-card.png]
