@@ -91,7 +91,7 @@ export const EndCard: React.FC = () => {
         65 hours later, only 4 of 489 pools still clear the alive bar.
       </div>
       <div style={{fontSize: 32, marginTop: 12, color: '#d8d2c4'}}>
-        Same 500 newborn pools, first hour: 47.6% → 45.0% — no cliff.
+        Newborn pools, first hour: 48.9% → 45.5% — flat on pump.fun, −21pp off it.
       </div>
       <div style={{fontSize: 40, fontWeight: 700, marginTop: 52}}>
         xkreyss-arch.github.io/hour-zero-solana

@@ -130,8 +130,8 @@ data/            frozen snapshots (latest, followup, replication, replication2, 
 scripts/         collectors + verify_fix136.py / verify_fix2.py / verify_fix3.py / verify_fix4.py recounts (stdlib only)
 screenshots/     current-build screenshots (desktop/mobile)
 SPEC.md, VIDEO_SCRIPT.md   build spec/decisions; demo script
-demo video       release asset demo-video.mp4 (v6, 2:43, 1080p; newborn beat, zoom/highlight pass, explorer search clip) — kept out of the repo tree
-video-work/      final video source only: NARRATION_V6.md, capture-v6/gen-*-v6/qa-v6, remotion/ src+config
+demo video       release asset demo-video.mp4 (v7, 2:31, 1080p; two newborn windows + venue qualification, reframed captures, explorer search clip) — kept out of the repo tree
+video-work/      final video source only: NARRATION_V7.md (+v6), capture-v7/gen-*-v7, remotion/ src+config
 skill-reviews/   rescore + fix-round evidence reports the fixes were measured against (evidence, not product)
 qa/              final + fix-round QA reports
 discussion/      framework spec (§5–§9 rules)

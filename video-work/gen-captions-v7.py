@@ -20,7 +20,7 @@ VISUALS = {
  4: dict(images=['v7-followup.png'], focus=[50,50], zoomTo=1.02,
          highlight=dict(x=8.5,y=2,w=82.5,h=95)),
  5: dict(images=['v7-replication.png','v7-heroforest.png'], switchFrac=0.52, focus=[50,50], zoomTo=1.03),
- 6: dict(images=['v7-newborn.png','v7-venue.png'], switchFrac=0.58, focus=[50,50], zoomTo=1.02),
+ 6: dict(images=['v7-newborn.png','v7-venue.png'], switchFrac=0.66, focus=[50,50], zoomTo=1.02),
  7: dict(images=['v7-agegrid.png','v7-sensitivity.png'], switchFrac=0.42, focus=[50,50], zoomTo=1.02),
  8: dict(images=['v7-limits.png'], focus=[50,50], zoomTo=1.02,
          sequence=[f'v7-interact-{i:02d}.png' for i in range(10)], sequenceFrac=0.48),
