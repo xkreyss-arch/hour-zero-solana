@@ -1,7 +1,7 @@
 {
   "kind": "panels_manifest",
-  "manifest_generated_at_utc": "2026-12-12T09:42:52Z",
-  "manifest_generated_at_wib": "2026-12-12T16:42:52+07:00",
+  "manifest_generated_at_utc": "2026-12-12T10:32:46Z",
+  "manifest_generated_at_wib": "2026-12-12T17:32:46+07:00",
   "liveness": "static_snapshots_not_live",
   "liveness_note": "Every panel is a point-in-time snapshot or re-check with the generated_at stamp shown. Nothing here is live/streaming data; do not label any panel LIVE.",
   "definition": "Active-Alive = reserve >= $1,000 AND volume_h24 >= $10 AND tx_count_h24 >= 2. Wilson 95% CIs; % suppressed when n<30. Cohorts are thin birth slices at the young edge of each age bin.",
@@ -252,15 +252,15 @@
       "label": "Newborn venue split + pooled two-window",
       "kind": "newborn_venue_split_analysis",
       "status": "collected",
-      "generated_at_utc": "2026-12-12T09:42:52Z",
-      "generated_at_wib": "2026-12-12T16:42:52+07:00",
-      "data_as_of_display": "12 Dec 2026 09:42 UTC / 12 Dec 2026 16:42 WIB",
+      "generated_at_utc": "2026-12-12T10:32:45Z",
+      "generated_at_wib": "2026-12-12T17:32:45+07:00",
+      "data_as_of_display": "12 Dec 2026 10:32 UTC / 12 Dec 2026 17:32 WIB",
       "n": 1000,
       "source": "Derived analysis (0 API calls) of newborn enrolment/+1h per-pool rows, split by enrolment dex",
       "file": "data/newborn-venue-split.json",
       "raw_file": null,
       "note": "Copy-ready disclosure text inside the file; pooled CI is within-window over n=2 windows ~2h apart on 12 Dec.",
-      "file_sha256": "343ce1d52b037e78a8be171405d8d6fcb009d0e54071e56a8438b885066aab6c"
+      "file_sha256": "54e7eb61a6ce73eb7b2b97a25eaf8e8eead47f88fa11927a22764f1a7be5cb8a"
     },
     {
       "id": "followup2-pending",

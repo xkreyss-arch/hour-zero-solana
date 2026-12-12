@@ -1029,7 +1029,7 @@
           { label: mob ? "Volume ≥$10" : "24h volume ≥ $10", v: fo.nVol10, fill: "#a67c00" },
           { label: mob ? "All three" : "All three — alive", v: fo.k, fill: "#006b43" }
         ];
-        var W = mob ? 340 : 520, rowH = mob ? 40 : 42, top = 8,
+        var W = mob ? 340 : 520, rowH = mob ? 30 : 42, top = mob ? 4 : 8,
             labelW = mob ? 112 : 152, barMax = mob ? 132 : 272,
             fsLab = mob ? 12.5 : 13.5, fsVal = mob ? 13.5 : 15;
         var svg = '<svg viewBox="0 0 ' + W + ' ' + (top + rows.length * rowH + 6) +
@@ -1037,11 +1037,11 @@
         rows.forEach(function (r, i) {
           var y = top + i * rowH;
           var bw = Math.max(3, (r.v / fo.n) * barMax);
-          svg += '<text x="' + (labelW - 8) + '" y="' + (y + 19) +
+          svg += '<text x="' + (labelW - 8) + '" y="' + (y + (mob ? 17 : 19)) +
             '" text-anchor="end" font-size="' + fsLab + '" fill="#211d18">' + esc(r.label) + "</text>" +
-            '<rect x="' + labelW + '" y="' + (y + 4) + '" width="' + bw.toFixed(1) +
-            '" height="22" fill="' + r.fill + '"></rect>' +
-            '<text x="' + (labelW + bw + 8) + '" y="' + (y + 20) +
+            '<rect x="' + labelW + '" y="' + (y + (mob ? 3 : 4)) + '" width="' + bw.toFixed(1) +
+            '" height="' + (mob ? 20 : 22) + '" fill="' + r.fill + '"></rect>' +
+            '<text x="' + (labelW + bw + 8) + '" y="' + (y + (mob ? 18 : 20)) +
             '" font-size="' + fsVal + '" font-weight="800" fill="#211d18">' + r.v +
             ' <tspan font-weight="400" fill="#5d564a">(' +
             ((r.v / fo.n) * 100).toFixed(r.v < 10 ? 2 : 1) + '%)</tspan></text>';
@@ -1071,9 +1071,9 @@
         if (mob) {
           /* Stacked phone rows: label + value on one line, whisker full
              width below it — no squeezed desktop axis. */
-          var mLo = -16, mHi = 26, mX0 = 36, mX1 = 304, mW = 340, mRow = 42, mTop = 30;
+          var mLo = -16, mHi = 26, mX0 = 36, mX1 = 304, mW = 340, mRow = 33, mTop = 26;
           var mX = function (v) { return mX0 + ((v - mLo) / (mHi - mLo)) * (mX1 - mX0); };
-          var mH = mTop + pts.length * mRow + 26;
+          var mH = mTop + pts.length * mRow + 20;
           var mSvg = '<svg viewBox="0 0 ' + mW + ' ' + mH + '" role="presentation" aria-hidden="true">';
           [-10, 0, 10, 20].forEach(function (t) {
             mSvg += '<line x1="' + mX(t) + '" y1="' + (mTop - 6) + '" x2="' + mX(t) + '" y2="' +
@@ -1086,7 +1086,7 @@
             (mTop + pts.length * mRow - 8) + '" stroke="#a67c00" stroke-width="1.8" stroke-dasharray="5 4"></line>' +
             '<text x="' + mX(20) + '" y="' + (mTop - 16) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#6d4c00">20pp cliff bar</text>';
           pts.forEach(function (pt, i) {
-            var yLab = mTop + i * mRow + 12, y = yLab + 16;
+            var yLab = mTop + i * mRow + 11, y = yLab + 14;
             var col = pt.pooled ? "#5d564a" : "#211d18";
             var short = pt.label.replace("Snapshot 1", "Snapshot 1")
               .replace("Replication 1", "Replication 1").replace("Replication 2", "Replication 2")
@@ -1262,6 +1262,8 @@
           '<td data-sort="' + c.medianReserve + '">' + fmtUSDExact(c.medianReserve) + "</td></tr>";
       }).join("");
       makeSortable(el("replication2-table-body").closest("table"));
+      setText("replication2-table-hint", "Δ1h " + fmtPp(r2.delta) + " · " +
+        r2.cohorts.map(function (c) { return ((c.k / c.n) * 100).toFixed(1) + "%"; }).join(" / "));
       var c24r2 = r2.cohorts[3], cOld = r2.cohorts[4];
       setText("replication2-note",
         "Counterweight: levels jump between snapshots — the " + c24r2.ageLabel +
@@ -1536,6 +1538,10 @@
         '<td data-sort="6">15 Dec 06:29:41 / 08:36:00</td>' +
         '<td colspan="4"><span class="pill pill--muted">scheduled — not yet collected</span></td></tr>';
       el("newborn-table-body").innerHTML = rows;
+      setText("newborn-table-hint", ((nb.enrolK / nb.n) * 100).toFixed(1) + "% → " +
+        ((q.k / q.n) * 100).toFixed(1) + "% · " + ((nb2.enrolK / nb2.n) * 100).toFixed(1) +
+        "% → " + ((q2.k / q2.n) * 100).toFixed(1) + "% · pooled " + fmtPp(poolDiff) +
+        " · +24 h/+72 h scheduled");
       makeSortable(el("newborn-table-body").closest("table"));
       /* Venue split (fix4 integration): rendered from the shipped
          data/newborn-venue-split.json (recomputed from per-pool rows by
@@ -1574,7 +1580,24 @@
           "stay in their enrolment stratum, destination activity separate). " +
           "Non-pump n is small (74/88, pooled 162) — counts first, not a precise " +
           "rate or a venue ranking; venue mix and graduation are confounders. " +
-          "Minority venues are disclosed, not averaged away.";
+          (P.non_pump_ex_pumpswap && P.pumpswap_mechanism
+            ? "<strong>The non-pump drop is pumpswap-driven, not a minority-venue " +
+              "cliff:</strong> non-pump excluding pumpswap " +
+              P.non_pump_ex_pumpswap.n_active_enrolment + "→" +
+              P.non_pump_ex_pumpswap.n_active_requery + "/" + P.non_pump_ex_pumpswap.n +
+              " (" + fmtPp(P.non_pump_ex_pumpswap.delta_pp, 2) + "). Pumpswap median " +
+              "reserve was $" + Math.round(P.pumpswap_mechanism.median_reserve_enrolment_usd).toLocaleString("en-US") +
+              " at enrolment ($" + Math.round(vs.windows[0].paired_1h.pumpswap_mechanism.median_reserve_enrolment_usd).toLocaleString("en-US") +
+              "–$" + Math.round(vs.windows[1].paired_1h.pumpswap_mechanism.median_reserve_enrolment_usd).toLocaleString("en-US") +
+              " by window) and $" + P.pumpswap_mechanism.median_reserve_requery_usd.toFixed(2) +
+              " at +1 h; all " + P.pumpswap_mechanism.down_transitions +
+              " pumpswap down-transitions (of " + P.non_pump_down_transitions +
+              " non-pump) lost the reserve bar while still passing volume/trades, " +
+              "and none was graduation-flagged — so no migrated destination was " +
+              "ascertained for them and active-anywhere is unknown exactly where " +
+              "the drop is. This is a birth-address reserve collapse, not " +
+              "demonstrated liquidity death."
+            : "Venue detail is in data/newborn-venue-split.json.");
       })();
       setText("newborn-note",
         "Active-anywhere (separate from the primary endpoint): window 1 " +
@@ -1619,21 +1642,35 @@
           '<text x="' + (x0 - 6) + '" y="' + (Y(g) + 4) + '" text-anchor="end" font-size="' + (mob ? 12 : 12) + '" fill="#5d564a">' +
           g + '%</text>';
       });
+      var pcts = sl.map(function (s) { return (s.k / s.n) * 100; });
+      var bandLo = Math.min.apply(null, pcts), bandHi = Math.max.apply(null, pcts);
+      svg += '<rect x="' + x0 + '" y="' + Y(bandHi).toFixed(1) + '" width="' + (x1 - x0) +
+        '" height="' + (Y(bandLo) - Y(bandHi)).toFixed(1) +
+        '" fill="#006b43" fill-opacity="0.07"></rect>' +
+        '<text x="' + (x0 + 4) + '" y="' + (Y(6)) + '" font-size="12" fill="#5d564a">' +
+        "shaded = observed slice range " + bandLo.toFixed(1) + "–" + bandHi.toFixed(1) +
+        "% · axis 0–60%</text>";
       var pts = sl.map(function (s) {
         return X(s.medianAge).toFixed(1) + "," + Y((s.k / s.n) * 100).toFixed(1);
       }).join(" ");
       svg += '<polyline points="' + pts + '" fill="none" stroke="#006b43" stroke-width="2.4"></polyline>';
-      sl.forEach(function (s) {
+      sl.forEach(function (s, si) {
         var pct = (s.k / s.n) * 100, ci = wilson(s.k, s.n), cx = X(s.medianAge);
         var ageLab = s.medianAge < 1 ? Math.round(s.medianAge * 60) + "m"
           : (s.medianAge < 10 ? s.medianAge.toFixed(1) + "h" : Math.round(s.medianAge) + "h");
-        svg += '<line x1="' + cx + '" y1="' + Y(ci[0] * 100) + '" x2="' + cx + '" y2="' +
+        var ptLabel = "Median age " + s.medianAge.toFixed(2) + " hours: " + s.k + "/" + s.n +
+          " (" + pct.toFixed(1) + "%, Wilson 95% CI " + fmtCI(ci) + "), query window " +
+          s.window[0] + "–" + s.window[1] + " hours";
+        svg += '<g class="agegrid-point" tabindex="0" role="button" data-idx="' + si +
+          '" aria-label="' + esc(ptLabel) + '">' +
+          '<circle cx="' + cx + '" cy="' + Y(pct) + '" r="17" fill="#ffffff" fill-opacity="0"></circle>' +
+          '<line x1="' + cx + '" y1="' + Y(ci[0] * 100) + '" x2="' + cx + '" y2="' +
           Y(ci[1] * 100) + '" stroke="#211d18" stroke-width="1.8"></line>' +
-          '<circle cx="' + cx + '" cy="' + Y(pct) + '" r="5" fill="#006b43"></circle>' +
+          '<circle class="agegrid-pt" cx="' + cx + '" cy="' + Y(pct) + '" r="5" fill="#006b43"></circle>' +
           '<text x="' + cx + '" y="' + (Y(ci[1] * 100) - 8) + '" text-anchor="middle" font-size="' + (mob ? 12 : 12.5) + '" font-weight="700" fill="#211d18">' +
           pct.toFixed(1) + '%</text>' +
           '<text x="' + cx + '" y="' + (y1 + 20) + '" text-anchor="middle" font-size="' + (mob ? 12 : 12) + '" fill="#5d564a">' +
-          ageLab + '</text>';
+          ageLab + '</text></g>';
       });
       svg += '<text x="' + ((x0 + x1) / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="12" fill="#5d564a">' +
         (mob ? "median age (log) · Wilson 95% CIs · n=120/slice"
@@ -1645,6 +1682,23 @@
           ((s.k / s.n) * 100).toFixed(1) + "%, 95% CI " + fmtCI(wilson(s.k, s.n)) + ")";
       }).join("; ") + ". Flat through about 16 hours, lower at 24 hours; intervals overlap neighbours.");
       setText("agegrid-source", "53 megafilter calls, one moment · Data by CoinGecko API");
+      (function () {
+        var readout = el("agegrid-readout");
+        var nodes = chartEl.querySelectorAll(".agegrid-point");
+        function show(node) {
+          nodes.forEach(function (n) { n.classList.remove("is-selected"); });
+          node.classList.add("is-selected");
+          if (readout) readout.textContent = node.getAttribute("aria-label") +
+            ". Cross-sectional slice — different pools from its neighbours.";
+        }
+        nodes.forEach(function (node) {
+          node.addEventListener("click", function () { show(node); });
+          node.addEventListener("focus", function () { show(node); });
+          node.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); show(node); }
+          });
+        });
+      })();
       el("agegrid-table-body").innerHTML = sl.map(function (s, i) {
         return '<tr><th scope="row" data-sort="' + i + '">' +
           (s.medianAge < 1 ? Math.round(s.medianAge * 60) + " min" : s.medianAge.toFixed(2) + " h") +
@@ -1853,8 +1907,8 @@
     }
     if (extra && extra.replication2) {
       setText("stat-cohorts", "Δ1h " + fmtPp(extra.replication2.poolDelta, 2));
-      setText("stat-cohorts-label", "pooled Δ1h, " + extra.replication2.parts.length +
-        " snapshots · snapshot-level CI does not exclude 20pp");
+      setText("stat-cohorts-label", "pooled, " + extra.replication2.parts.length +
+        " snapshots · snapshot CI includes 20pp");
     } else if (extra && extra.replication) {
       setText("stat-cohorts", "Δ1h " + extra.replication.delta.toFixed(1) + "pp");
       setText("stat-cohorts-label", "replication 11 Dec · Snapshot 1 Δ1h " +
@@ -1871,7 +1925,7 @@
       setText("stat-newborn", ((pE / pN) * 100).toFixed(1) + "% → " +
         ((pQ / pN) * 100).toFixed(1) + "%");
       setText("stat-newborn-label", pN.toLocaleString("en-US") +
-        " newborn, 2 windows +1 h · " +
+        " pools, 2 windows +1 h · " +
         fmtPp((pQ - pE) / pN * 100) + " · pump.fun flat, non-pump −21pp");
     } else {
       setText("stat-newborn", "not loaded");
@@ -2053,7 +2107,7 @@
       return ML + ((Math.log10(ageH) - logMin) / (logMax - logMin)) * plotW;
     }
     function x(i) { return xAtAge(cohorts[i].rep); }
-    function y(pct) { return MT + plotH - (pct / 100) * plotH; }
+    function y(pct) { return MT + plotH - (pct / 80) * plotH; } /* 0-80% cap: max point 69%, no empty top band */
     function pctOf(c) { return (c.aliveK / c.n) * 100; }
 
     /* Chart header: action title + subtitle + source, generated from the
@@ -2083,7 +2137,7 @@
       interpText = "No detectable cliff or decline: the share alive at each age is statistically indistinguishable at these sample sizes.";
     }
     setText("chart-action-title", titleText);
-    setText("chart-subtitle", "Snapshot 1 \u00B7 share alive (%) by actual pool age at snapshot \u00B7 five birth slices, not five age ranges \u00B7 n=" +
+    setText("chart-subtitle", "Snapshot 1 \u00B7 share alive (%) by actual pool age at snapshot \u00B7 five birth slices, not five age ranges \u00B7 y-axis 0\u201380% \u00B7 n=" +
       model.pools.length + " pools");
     setText("chart-source", "Snapshot 1 \u00B7 " + fmtSnapshotStamp(model.data.generated_at).replace("Snapshot ","") + " \u00B7 Data by CoinGecko API");
     setText("reading-definition",
@@ -2138,7 +2192,7 @@
     var ariaParts = cohorts.filter(function (c) { return c.n >= 30; }).map(function (c) {
       return pctOf(c).toFixed(1) + "% alive at " + c.ageLabel + " (n=" + c.n + ", query bin " + c.label + ")";
     });
-    var ariaLabel = "Cross-sectional profile across five birth slices: share alive, percent from 0 to 100. " +
+    var ariaLabel = "Cross-sectional profile across five birth slices: share alive, percent on a 0 to 80 percent axis. " +
       (ariaParts.length ? ariaParts.join("; ") + ". " : "") +
       "Each point is a different birth slice at one instant, not a path and not a survival curve. " +
       "The green band is the Wilson 95% confidence interval." +
@@ -2150,8 +2204,8 @@
       '<rect width="8" height="8" fill="rgba(0,0,0,0.04)"/>' +
       '<line x1="0" y1="0" x2="0" y2="8" stroke="#8a8378" stroke-width="1.5" stroke-opacity="0.45"/></pattern></defs>');
 
-    /* Gridlines + y labels (linear 0-100% always). */
-    [0, 25, 50, 75, 100].forEach(function (v) {
+    /* Gridlines + y labels (linear, axis capped at 80% and labelled). */
+    [0, 20, 40, 60, 80].forEach(function (v) {
       svg.push('<line x1="' + ML + '" y1="' + y(v) + '" x2="' + (W - MR) + '" y2="' + y(v) +
         '" stroke="#d9d2c2" stroke-width="1" stroke-opacity="0.7"/>');
       svg.push('<text x="' + (ML - 7) + '" y="' + (y(v) + 4) + '" fill="#5d564a" font-size="' + fs +
@@ -2838,6 +2892,28 @@
     var deep = document.querySelector(location.hash);
     if (deep && deep.tagName === "DETAILS") deep.open = true;
   }
+
+  (function initShare() {
+    var btn = el("copy-embed"), ta = el("embed-snippet"), status = el("copy-embed-status");
+    if (!btn || !ta) return;
+    btn.addEventListener("click", function () {
+      function done(ok) {
+        if (status) status.textContent = ok ? "Copied." :
+          "Copy failed — select the snippet text and copy it manually.";
+        btn.textContent = ok ? "Copied" : "Copy embed snippet";
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(function () { done(true); },
+          function () { legacy(); });
+      } else { legacy(); }
+      function legacy() {
+        ta.focus(); ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        done(ok);
+      }
+    });
+  })();
 
   loadData().then(function (bundle) {
     if (!bundle) return; // Error already shown; render nothing.

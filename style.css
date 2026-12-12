@@ -996,7 +996,71 @@ caption { font-size: 0.86rem; line-height: 1.45; }
   .lede { font-size: 0.98rem; margin-bottom: 10px; }
   .hide-mobile { display: none; }
   #funnel-card .chart-source { display: none; } /* source repeated in followup note */
+  #forest-card figcaption span { display: none; } /* Δ1h defined in replication section */
   .hero-chart-card figcaption { font-size: 0.95rem; }
   .sample-badge--snapshot { font-size: 0.74rem; }
   .sticky-nav a { font-size: 0.72rem; padding: 8px 4px; }
+}
+
+/* ---------- fix5: mobile header/table priority, share, age-grid points ---------- */
+.agegrid-readout { font-size: 0.88rem; color: var(--text); background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 6px 10px; margin: 8px 2px 0; }
+.agegrid-point { cursor: pointer; }
+.agegrid-point:focus { outline: none; }
+.agegrid-point:focus .agegrid-pt, .agegrid-point.is-selected .agegrid-pt {
+  stroke: var(--text); stroke-width: 3.5; }
+#share { padding: 10px 0 6px; }
+#share h2 { font-size: 1.2rem; }
+#share .section-intro { margin-bottom: 4px; }
+.share-embed { margin: 8px 0 4px; }
+.embed-label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+#embed-snippet { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem; line-height: 1.45; padding: 9px 10px; border: 1px solid var(--border);
+  border-radius: var(--radius); background: var(--bg); color: var(--text); resize: vertical; }
+.share-actions { margin: 8px 0 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#copy-embed { min-height: 40px; padding: 8px 16px; font: inherit; font-weight: 700;
+  background: var(--text); color: var(--bg); border: 1px solid var(--text);
+  border-radius: var(--radius); cursor: pointer; }
+#copy-embed-status { font-size: 0.88rem; color: var(--muted); }
+@media (max-width: 640px) {
+  /* Header trim: forest card above the 740px fold at 360px wide.
+     Eyebrow attribution repeats in footer/sections; hidden only here. */
+  .eyebrow { display: none; }
+  .site-header { padding-top: 10px; }
+  h1 { font-size: 1.45rem; line-height: 1.12; margin-bottom: 5px; }
+  .lede { font-size: 0.94rem; line-height: 1.4; margin-bottom: 8px; }
+  .stat-row { gap: 7px; margin-bottom: 9px; }
+  .stat { padding: 6px 9px; }
+  .stat .stat-value { font-size: 1.12rem; }
+  .stat .stat-label { font-size: 0.74rem; line-height: 1.3; }
+  .hero-visual { gap: 8px; }
+  .hero-chart-card { padding: 8px 10px 5px; }
+  .hero-chart-card figcaption { font-size: 0.92rem; margin-bottom: 3px; }
+  /* Priority columns: secondary columns hide on phones (full table on
+     desktop / in the CSVs); priority tables fit ~1.0-1.3x viewport. */
+  table.prio-followup, table.prio-newborn, table.prio-replication,
+  table.prio-agegrid, table.prio-decay { min-width: 0; font-size: 0.82rem; }
+  .prio-followup th, .prio-followup td, .prio-newborn th, .prio-newborn td,
+  .prio-replication th, .prio-replication td, .prio-agegrid th, .prio-agegrid td,
+  .prio-decay th, .prio-decay td { padding: 6px; }
+  .prio-followup td small, .prio-newborn td small, .prio-replication td small,
+  .prio-agegrid td small, .prio-decay td small { font-size: 0.72rem; }
+  .prio-followup th:nth-child(2), .prio-followup td:nth-child(2),
+  .prio-followup th:nth-child(3), .prio-followup td:nth-child(3),
+  .prio-followup th:nth-child(7), .prio-followup td:nth-child(7),
+  .prio-newborn th:nth-child(2), .prio-newborn td:nth-child(2),
+  .prio-newborn th:nth-child(3), .prio-newborn td:nth-child(3),
+  .prio-replication th:nth-child(5), .prio-replication td:nth-child(5),
+  .prio-replication th:nth-child(6), .prio-replication td:nth-child(6),
+  .prio-agegrid th:nth-child(2), .prio-agegrid td:nth-child(2),
+  .prio-decay th:nth-child(6), .prio-decay td:nth-child(6),
+  .prio-decay th:nth-child(7), .prio-decay td:nth-child(7),
+  .prio-decay th:nth-child(9), .prio-decay td:nth-child(9) { display: none; }
+}
+
+@media (max-width: 640px) {
+  .prio-followup th, .prio-followup td, .prio-newborn th, .prio-newborn td,
+  .prio-replication th, .prio-replication td, .prio-agegrid th, .prio-agegrid td,
+  .prio-decay th, .prio-decay td { white-space: normal; }
 }
