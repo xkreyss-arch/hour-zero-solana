@@ -11,6 +11,18 @@ Hour Zero measures the share of Solana pools clearing an Active-Alive bar by bir
 
 **Honest framing, up front:** Snapshot 1's five cohorts are five *birth-minute slices* — pools born ≈2 min, ≈1 h, ≈6 h, ≈24 h and ≈7 days before it — not five age ranges. Bin labels (0-1h … 7-30d) are query windows only; newest-first fetching makes each cohort the youngest minutes of its bin (spans 0.7–3.3 min); labels lead with actual age. Across Snapshot 1 + both replications: 2,036 distinct pools (489 + 467 + 1,080, zero overlap), plus latest-snapshot refreshes (1,479 + 1,410 + 1,380 pools so far), plus the 489 re-checked, two 500-pool newborn cohorts (enrolment → +1 h) and an eight-slice age grid. A second re-check (~14 Dec) and newborn +24 h/+72 h are scheduled, not collected. **Latest snapshot** refreshes ~3-hourly. The re-check is pool status at re-check time, not token survival.
 
+## Screenshots
+
+Captured 12 Dec 2026, before the latest-snapshot refreshes — the hero's pooled Δ1h (+2.86pp, 3 snapshots) has since moved to +4.91pp across six snapshots (one refresh +20.45pp, kept and flagged); the live demo and the numbers below are current. Data by CoinGecko API.
+
+![Hour Zero hero: only 4 of 489 pools still alive after about 65 hours](screenshots/desktop-hero.png)
+
+![Newborn cohorts panel](screenshots/desktop-newborn.png)
+
+![Replication panel](screenshots/desktop-replication.png)
+
+![Hour Zero on mobile](screenshots/mobile-hero.png)
+
 ## What we found
 
 ### 65 hours later: only 4 of 489 still clear the alive bar
@@ -117,7 +129,7 @@ python3 scripts/verify_fix2.py     # recount replication 2 + pooled Δ1h -> RESU
 python3 scripts/verify_fix3.py     # recount newborn/age-grid/destinations -> RESULT: ALL OK
 python3 scripts/verify_fix4.py     # recount window 2 + venue split -> RESULT: ALL OK
 python3 scripts/verify_fix5.py     # recount pumpswap mechanism + share pack -> RESULT: ALL OK
-python3 scripts/verify_fix6.py     # qualifier surfaces + share/decay/table hooks -> RESULT: ALL OK
+python3 scripts/verify_fix6.py     # fix6-era qualifier surfaces; 4 checks superseded by later redesign/README growth (hero label, eyebrow span, <2,200 words) — reports those 4, rest OK
 python3 scripts/refresh_snapshot.py --confirm-full && python3 scripts/verify_refresh.py
 ```
 
