@@ -316,8 +316,10 @@ def main(argv=None):
              or c16["pct_active_alive"] is None
              else round(c01["pct_active_alive"] - c16["pct_active_alive"], 2))
 
-    # Pooled Δ1h across Snapshot 1 + replication 1 + replication 2 + this
-    # refresh; prior counts recomputed from per-pool rows. Descriptive only.
+    # Pooled Δ1h across Snapshot 1 + replication 1 + replication 2 + every
+    # refresh archive up to this one; prior counts recomputed from per-pool
+    # rows. Descriptive only.
+    archive_rel = "data/refresh-%s.json" % st
     per_snapshot, prior_addr_sets = [], {}
     prior_refresh = sorted(
         os.path.relpath(p, fc.REPO)
