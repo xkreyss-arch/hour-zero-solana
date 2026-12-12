@@ -888,3 +888,83 @@ th[aria-sort="descending"]::after { content: " \25BC"; }
   .appendix-hint { display: block; margin-left: 0; }
   .appendix-details { padding: 0 12px; }
 }
+
+/* ---------- fix3: hero discipline, type scale, measure, mobile affordance ---------- */
+.site-header { padding: 18px 0 14px; }
+h1 { font-size: clamp(2rem, 4.6vw, 2.9rem); line-height: 1.06; letter-spacing: -0.015em; max-width: 24ch; margin: 0 0 10px; }
+.lede { font-size: 1.13rem; line-height: 1.45; color: var(--text); max-width: 62ch; margin: 0 0 14px; }
+h2 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.01em; }
+h3 { font-size: 1.15rem; }
+.section-intro, .chart-note, .site-footer p, .method-card p, .method-card li,
+.venue-disclaimer, .file-error p { max-width: 68ch; }
+#followup .section-intro, #replication .section-intro { max-width: 68ch; }
+.method-text { max-width: 68ch; }
+.stat-row { margin: 0 0 12px; }
+.stat { padding: 8px 14px; }
+.stat .stat-value { font-size: 1.5rem; }
+.hero-visual { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 10px; }
+.hero-chart-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px 8px; margin: 0; min-width: 0; }
+.hero-chart-card figcaption { font-size: 1rem; line-height: 1.35; margin: 0 0 8px; max-width: 52ch; }
+.hero-chart-card figcaption span { color: var(--muted); font-size: 0.88rem; }
+.hero-chart-card svg { display: block; width: 100%; height: auto; }
+.sample-badge--snapshot { margin: 0; font-size: 0.82rem; padding: 5px 10px; }
+/* Nav fits 360px: smaller type/padding, no clipped Appendix */
+.sticky-nav a { font-size: 0.86rem; padding: 8px 10px; }
+.sticky-nav .wrap { scrollbar-width: none; }
+.sticky-nav .wrap::-webkit-scrollbar { display: none; }
+/* Tables: sticky first column + scroll cue pill where overflowing */
+.table-scroll { position: relative; }
+.table-scroll.is-scrollable::after {
+  content: "scroll →"; position: absolute; top: 6px; right: 6px; z-index: 4;
+  background: var(--ink); color: var(--bg); font-size: 0.72rem; font-weight: 700;
+  padding: 3px 8px; border-radius: var(--radius); pointer-events: none;
+}
+thead th:first-child, tbody th:first-child, tbody td:first-child {
+  position: sticky; left: 0; z-index: 2; background: var(--panel);
+  box-shadow: 1px 0 0 var(--border);
+}
+thead th:first-child { background: var(--panel-2); z-index: 3; }
+tr.benchmark-row th:first-child, tr.benchmark-row td:first-child { background: #fbf0cd; }
+tbody tr:hover th:first-child, tbody tr:hover td:first-child { background: #f3efe4; }
+caption { max-width: 68ch; }
+.controls input[type="search"] {
+  background: var(--panel); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 7px 10px; font-size: 0.95rem;
+  min-width: 220px; min-height: 44px;
+}
+.csv-downloads { font-size: 0.92rem; max-width: 68ch; }
+@media (max-width: 720px) {
+  h1 { font-size: 1.85rem; max-width: none; }
+  .lede { font-size: 1.02rem; }
+  .hero-visual { grid-template-columns: 1fr; }
+  .stat .stat-value { font-size: 1.25rem; }
+  .sticky-nav a { font-size: 0.8rem; padding: 8px 7px; }
+  .sticky-nav .wrap { padding-left: 8px; padding-right: 8px; gap: 2px; }
+  caption { position: sticky; left: 0; max-width: calc(100vw - 56px); }
+  .controls input[type="search"] { min-width: 0; width: 100%; }
+  .controls label { flex: 1 1 100%; }
+}
+@media (max-width: 720px) {
+  .site-header { padding: 12px 0 10px; }
+  h1 { font-size: 1.72rem; margin-bottom: 6px; }
+  .lede { margin-bottom: 10px; }
+  .hero-chart-card { padding: 10px 12px 6px; }
+  .hero-chart-card figcaption { margin-bottom: 4px; font-size: 0.95rem; }
+  #funnel-card figcaption span { display: none; }
+  .hero-chart-card .chart-source { font-size: 0.72rem; margin-top: 4px; }
+  .stat { padding: 6px 10px; }
+}
+caption { max-width: none; padding-right: max(12px, calc(100% - 68ch)); }
+@media (max-width: 720px) { caption { max-width: calc(100vw - 56px); padding-right: 12px; } }
+
+/* Fix3 integration: third hero stat (newborn), age-grid card, 6-link nav */
+.stat-row { grid-template-columns: repeat(3, 1fr); }
+.agegrid-card { margin: 10px 0 4px; }
+.agegrid-card svg { width: 100%; height: auto; display: block; }
+@media (max-width: 640px) {
+  .stat-row { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .stat { padding: 7px 8px; }
+  .stat .stat-value { font-size: 1.02rem; }
+  .stat .stat-label { font-size: 0.68rem; }
+  .sticky-nav a { padding: 8px 4px; font-size: 0.7rem; } .sticky-nav .wrap { gap: 2px; }
+}

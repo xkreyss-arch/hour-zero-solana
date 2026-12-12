@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hour Zero — 65 Hours Later, Only 4 of 489 Solana Pools Still Clear the Alive Bar</title>
-<meta name="description" content="Hour Zero re-checked the same 489 Solana pools about 65 hours after Snapshot 1: only 4 of 489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades; 18 pools had ≥2 trades, 5 had ≥$10 volume), though most kept their liquidity. Pools were 2.7-9.7 days old at re-check. No first-hour cliff in any of three snapshots (pooled Δ1h +2.86pp, 95% CI −3.89 to +9.57pp, excluding the pre-registered 20pp bar). Pool status at re-check time, not token survival. Data by CoinGecko API.">
+<meta name="description" content="Hour Zero re-checked the same 489 Solana pools about 65 hours after Snapshot 1: only 4 of 489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades; 18 pools had ≥2 trades, 5 had ≥$10 volume), though most kept their liquidity. Pools were 2.7-9.7 days old at re-check. No first-hour cliff: pooled Δ1h +2.86pp (pooled-binomial 95% CI −3.89 to +9.57pp; snapshot-level t-interval −13.2 to +21.2pp does not exclude 20pp), and a newborn cohort of the same 500 pools moved 47.6% → 45.0% in its first hour (paired −2.6pp, 95% CI −4.47 to −0.73). Pool status at re-check time, not token survival. Data by CoinGecko API.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hour Zero — 65 hours later, only 4 of 489 pools still clear the alive bar">
-<meta property="og:description" content="Re-checking the same 489 Solana pools ≈65 hours later: 4/489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades). No first-hour cliff in any of three snapshots (pooled Δ1h +2.86pp, CI excludes the 20pp bar). Data by CoinGecko API.">
+<meta property="og:description" content="Re-checking the same 489 Solana pools ≈65 hours later: 4/489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades). No first-hour cliff: pooled Δ1h +2.86pp (pooled-binomial CI −3.89 to +9.57pp; snapshot-level interval does not exclude 20pp); same 500 newborn pools 47.6% → 45.0% after 1h (paired −2.6pp). Data by CoinGecko API.">
 <meta property="og:url" content="https://xkreyss-arch.github.io/hour-zero-solana/">
 <meta property="og:image" content="https://xkreyss-arch.github.io/hour-zero-solana/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Hour Zero chart: 65 hours later only 4 of 489 Solana pools still clear the alive bar; Snapshot 1 share alive 58.0% at about 2 minutes old vs 46.0% at about 1 hour old — no first-hour cliff.">
+<meta property="og:image:alt" content="Hour Zero: 65 hours later only 4 of 489 Solana pools still clear the alive bar (297 held at least $1,000 reserve, 5 had at least $10 of 24h volume); pooled first-hour delta +2.86pp across three snapshots (pooled-binomial CI excludes 20pp; snapshot-level interval does not); newborn cohort 47.6% to 45.0% in one hour.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Hour Zero — 65 hours later, only 4 of 489 pools still clear the alive bar">
-<meta name="twitter:description" content="Re-checking the same 489 Solana pools ≈65 hours later: 4/489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades). No first-hour cliff in any of three snapshots (pooled Δ1h +2.86pp, CI excludes the 20pp bar). Data by CoinGecko API.">
+<meta name="twitter:description" content="Re-checking the same 489 Solana pools ≈65 hours later: 4/489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades). No first-hour cliff: pooled Δ1h +2.86pp (pooled-binomial CI −3.89 to +9.57pp; snapshot-level interval does not exclude 20pp); same 500 newborn pools 47.6% → 45.0% after 1h. Data by CoinGecko API.">
 <meta name="twitter:image" content="https://xkreyss-arch.github.io/hour-zero-solana/og-card.png">
-<meta name="twitter:image:alt" content="Hour Zero chart: 65 hours later only 4 of 489 Solana pools still clear the alive bar; no first-hour cliff in Snapshot 1.">
+<meta name="twitter:image:alt" content="Hour Zero: 65 hours later only 4 of 489 Solana pools still clear the alive bar; pooled Δ1h +2.86pp and newborn cohort −2.6pp paired in 1h, no first-hour cliff.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%23f6f3ec'/%3E%3Ctext x='16' y='23' font-size='19' font-family='monospace' font-weight='bold' fill='%23006b43' text-anchor='middle'%3E0%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -45,109 +45,46 @@
 
 <header class="site-header">
   <div class="wrap">
-    <p class="eyebrow">Long Tail Hackathon &middot; Analytics, Data &amp; Media &middot; CoinGecko API &times; Superteam</p>
-    <h1>Hour Zero</h1>
-    <p class="subtitle">65 hours later, only 4 of 489 pools still clear the alive bar
-      (reserve &ge;$1,000, 24h volume &ge;$10, &ge;2 trades). And no first-hour cliff
-      in any of three snapshots.</p>
-    <p class="hero-disclosure"><strong>Honest framing:</strong> Snapshot 1 is five
-      <em>birth-minute slices</em> (&asymp;2 min&ndash;&asymp;7 days old), not age ranges;
-      bin labels are query windows only. We re-checked the same 489 pools &asymp;65 h later
-      (then 2.7&ndash;9.7 days old), ran an identical replication snapshot, then a bigger
-      one (1,080 pools, 12 Dec).
-      Re-check = pool status then, not token survival.</p>
-
-    <!-- One honest snapshot stamp (amber SAMPLE badge only for sample data). -->
-    <p class="sample-badge" id="sample-badge-hero" role="status">Loading snapshot&hellip;</p>
-
-    <div id="load-notice" class="notice hidden" role="status"></div>
-
-    <div class="hero-finding" id="hero-finding">
-      <p id="hero-finding-text">Loading the snapshot&hellip;</p>
-      <p class="rule-cited" id="hero-rule-cited"></p>
-    </div>
-
-    <!-- Stat row: snapshot size, cohort coverage, the first-hour pair, and
-         the largest adjacent rise (all computed from the snapshot). -->
+    <p class="eyebrow">Hour Zero &middot; Long Tail Hackathon &middot; CoinGecko API &times; Superteam</p>
+    <h1 id="hero-headline">65 hours later, only 4 of 489 Solana pools still clear the alive bar.</h1>
+    <p class="lede">Alive = reserve &ge;$1,000, 24h volume &ge;$10, &ge;2 trades.
+      Cohorts are birth-minute slices, not age ranges; re-check is pool status, not token survival.</p>
     <div class="stat-row" id="stat-row">
       <div class="stat"><span class="stat-value" id="stat-pools">loading&hellip;</span><span class="stat-label" id="stat-pools-label">still clear the alive bar &asymp;65 h later</span></div>
       <div class="stat"><span class="stat-value" id="stat-cohorts">loading&hellip;</span><span class="stat-label" id="stat-cohorts-label">pooled &Delta;1h, three snapshots</span></div>
+      <div class="stat"><span class="stat-value" id="stat-newborn">loading&hellip;</span><span class="stat-label" id="stat-newborn-label">same 500 newborn pools, enrolment &rarr; +1 h</span></div>
     </div>
-
+    <div id="load-notice" class="notice hidden" role="status"></div>
+    <div class="hero-visual" id="hero-visual">
+      <figure class="hero-chart-card" id="funnel-card">
+        <figcaption><strong>Liquidity stayed. Activity didn&rsquo;t.</strong>
+          <span id="funnel-subtitle">Same pools, re-checked &asymp;65 h later.</span></figcaption>
+        <div id="funnel-chart" role="img" aria-label="Loading re-check funnel"></div>
+        <p class="chart-source" id="funnel-source"></p>
+      </figure>
+      <figure class="hero-chart-card" id="forest-card">
+        <figcaption><strong>No first-hour cliff, three times.</strong>
+          <span>&Delta;1h = share alive &asymp;2 min minus &asymp;1 h old. Whiskers are within-slice CIs; the snapshot-level interval (below) is wider.</span></figcaption>
+        <div id="forest-chart" role="img" aria-label="Loading pooled delta forest plot"></div>
+        <p class="chart-source" id="forest-source"></p>
+      </figure>
+    </div>
+    <p class="sample-badge" id="sample-badge-hero" role="status">Loading snapshot&hellip;</p>
   </div>
 </header>
 
 <nav class="sticky-nav" aria-label="Page sections">
   <div class="wrap">
-    <a href="#decay">Curve</a>
-    <a href="#followup">65 h later</a>
+    <a href="#followup">65h later</a>
+    <a href="#newborn">Newborn</a>
     <a href="#replication">Replication</a>
+    <a href="#decay">Curve</a>
     <a href="#methodology">Method</a>
     <a href="#appendix">Appendix</a>
   </div>
 </nav>
 
 <main id="main" tabindex="-1">
-  <!-- (b) Share alive by pool age --> 
-  <section id="decay" aria-labelledby="decay-heading">
-    <div class="wrap">
-      <h2 id="decay-heading" tabindex="-1">Snapshot 1: share alive by actual pool age &mdash; five birth slices, not a survival curve</h2>
-      <div class="chart-card" tabindex="0" role="region" aria-label="Share alive by actual pool age chart">
-        <div class="chart-header">
-          <p class="chart-action-title" id="chart-action-title">Loading the snapshot&hellip;</p>
-          <p class="chart-subtitle" id="chart-subtitle"></p>
-        </div>
-        <div id="decay-chart"></div>
-        <p class="chart-source" id="chart-source"></p>
-        <div class="chart-legend" id="chart-legend"></div>
-        <dl class="chart-reading" id="chart-reading">
-          <div><dt>Definition</dt><dd id="reading-definition"></dd></div>
-          <div><dt>Technical</dt><dd id="reading-technical"></dd></div>
-          <div><dt>Interpretation</dt><dd id="reading-interpretation"></dd></div>
-        </dl>
-        <div class="chart-tip hidden" id="chart-tip" role="status"></div>
-        <p class="chart-error hidden" id="chart-error" role="alert"></p>
-      </div>
-      <!-- Video lower-third: keep in frame when recording the demo video. -->
-      <div class="video-lower-third" id="video-lower-third" role="group" aria-label="Video lower-third">
-        <span class="lower-third-badge">SAMPLE &mdash; loading snapshot&hellip;</span>
-        <span class="lower-third-title">Hour Zero &middot; <span id="lower-third-date">snapshot loading&hellip;</span></span>
-      </div>
-      <p class="section-intro">Each point is a <em>different</em> set of pools (one birth slice)
-        at one instant; the line joins points in age order &mdash; it is not a path any pool
-        follows, and the profile is not monotone (+23pp, &asymp;1 h &rarr; &asymp;6 h). A line is drawn
-        only if &ge;3 of 5 cohorts have n&ge;30 and both youngest slices are measurable
-        (Gate 0, &sect;7); cohorts with no pools are &ldquo;not measured&rdquo;, never 0%.
-        <span id="median-ages-note"></span></p>
-      <details class="appendix-details">
-        <summary><span class="appendix-title">Exact values &amp; cohort checklist</span><span class="appendix-hint">reserve tiers, CIs, suppression rules</span></summary>
-      <div class="cohort-checklist">
-        <h2>What Snapshot 1 measures</h2>
-        <ul id="checklist-rows">
-          <li>Loading&hellip;</li>
-        </ul>
-        <p class="checklist-meta" id="checklist-meta"></p>
-      </div>
-      <p class="chart-note">Every percentage shows its n and a Wilson 95% CI; no percentage
-        is shown for a cohort with n&lt;30. Reserve tiers are reserve-only shares (no volume condition).</p>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Share alive by cohort — scrollable table">
-        <table class="table--compact">
-          <caption>Share alive by birth slice (actual median age; query bin secondary). &ldquo;not measured&rdquo; means n=0 in this snapshot;
-          &ldquo;suppressed&rdquo; means n&lt;10; &ldquo;% withheld&rdquo; means 10&le;n&lt;30 &mdash; the n is shown, the % is not.</caption>
-          <thead>
-            <tr><th scope="col">Cohort (actual age)</th><th scope="col">Pools (n)</th><th scope="col">Active-Alive (%)</th>
-            <th scope="col">Reserve &ge; $100 (%)</th><th scope="col">Reserve &ge; $1k (%)</th><th scope="col">Reserve &ge; $10k (%)</th>
-            <th scope="col">Reserve &ge; $100k (%)</th><th scope="col">Any vol 24h (%)</th><th scope="col">Alive &mdash; bar (0&ndash;100%)</th></tr>
-          </thead>
-          <tbody id="decay-table-body"></tbody>
-        </table>
-      </div>
-      <p class="chart-note" id="per-token-note"></p>
-      </details>
-    </div>
-  </section>
-
-
   <!-- Additive fix-round panels: longitudinal re-check, replication,
        sensitivity / pump.fun-only. All figures computed in app.js from
        data/followup-20261211T181545Z.json, data/replication-20261211T182212Z.json,
@@ -194,6 +131,52 @@
         </table>
       </div>
       <p class="chart-note" id="solana-note"></p>
+    </div>
+  </section>
+
+  <section id="newborn" aria-labelledby="newborn-heading">
+    <div class="wrap">
+      <h2 id="newborn-heading" tabindex="-1">Newborn cohort &mdash; the same 500 pools, enrolment &rarr; +1 hour</h2>
+      <p class="attribution">Market data powered by CoinGecko API</p>
+      <p class="section-intro" id="newborn-intro">Loading the newborn cohort&hellip;</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Newborn cohort enrolment and re-queries — scrollable table">
+        <table class="table--compact">
+          <caption>Youngest 500 deduped Solana pools enrolled 12 Dec 2026 06:29:41 UTC
+          (median age 9.2 min; 500 pools span ~20 min of births at ~25 indexed births/min, so no
+          &le;15-min claim). Each horizon re-queries the same enrolled addresses one by one;
+          not-found pools would stay in the denominator. +24 h / +72 h are scheduled, not collected
+          &mdash; no figures are shown for them. Percentages carry Wilson 95% CIs.</caption>
+          <thead>
+            <tr><th scope="col">Horizon</th><th scope="col">When (UTC)</th><th scope="col">Found / enrolled</th>
+            <th scope="col">Active-Alive</th><th scope="col">Paired change vs enrolment</th>
+            <th scope="col">Graduated / migrated</th></tr>
+          </thead>
+          <tbody id="newborn-table-body"></tbody>
+        </table>
+      </div>
+      <p class="chart-note" id="newborn-note"></p>
+
+      <h3 id="agegrid-heading">Age grid &mdash; eight age slices at one moment (12 Dec)</h3>
+      <p class="section-intro" id="agegrid-intro">Loading the age grid&hellip;</p>
+      <figure class="hero-chart-card agegrid-card">
+        <figcaption><strong>Flat from ~19 min to ~16 h, lower at ~24 h.</strong>
+          <span>Each point is a different set of pools (n=120/slice), labelled by measured median age.</span></figcaption>
+        <div id="agegrid-chart" role="img" aria-label="Loading age-grid chart"></div>
+        <p class="chart-source" id="agegrid-source"></p>
+      </figure>
+      <details class="appendix-details">
+        <summary><span class="appendix-title">Age-grid exact values</span><span class="appendix-hint">median age, n, %, Wilson CI per slice</span></summary>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Age-grid exact values — scrollable table">
+          <table class="table--compact">
+            <caption>Single calendar moment (12 Dec 2026, 06:30 UTC), cross-sectional: adjacent
+            slices are different birth cohorts, not one cohort ageing. Slices cluster at the young
+            edge of each query window, so labels are measured median ages. Young slices&rsquo;
+            24h volume covers minutes of lifetime; &ge;24 h slices have a full trailing day.</caption>
+            <thead><tr><th scope="col">Median age</th><th scope="col">Query window</th><th scope="col">Pools (n)</th><th scope="col">Active-Alive</th></tr></thead>
+            <tbody id="agegrid-table-body"></tbody>
+          </table>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -260,23 +243,121 @@
         </table>
       </div>
       <p class="chart-note" id="sensitivity-panel-note"></p>
+      <h3>Pooled sensitivity &mdash; the pooled &Delta;1h depends on its definition</h3>
+      <p class="section-intro" id="pooled-sensitivity-intro">Loading pooled sensitivity&hellip;</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Pooled sensitivity by definition — scrollable table">
+        <table class="table--compact">
+          <caption>Pooled &Delta;1h (0&ndash;1h slice minus 1&ndash;6h slice) across Snapshot 1 +
+          replication 1 + replication 2, recomputed from per-pool rows. Newcombe CIs are
+          pooled-binomial (within-slice) and understate calendar variance; the snapshot-level
+          t-interval (df=2, snapshots as observations) is the honest calendar-variance interval.</caption>
+          <thead><tr><th scope="col">Definition</th><th scope="col">Pooled 0&ndash;1h</th><th scope="col">Pooled 1&ndash;6h</th>
+          <th scope="col">&Delta;1h (pp)</th><th scope="col">Newcombe 95% (pooled-binomial)</th>
+          <th scope="col">Per-snapshot &Delta;</th><th scope="col">Snapshot-level t 95%</th></tr></thead>
+          <tbody id="pooled-sensitivity-body"></tbody>
+        </table>
+      </div>
+      <p class="chart-note" id="pooled-sensitivity-note"></p>
       </details>
     </div>
   </section>
+
+  <!-- (b) Share alive by pool age --> 
+  <section id="decay" aria-labelledby="decay-heading">
+    <div class="wrap">
+      <h2 id="decay-heading" tabindex="-1">Snapshot 1 curve &mdash; share alive by actual pool age (five birth slices, not a survival curve)</h2>
+      <div class="chart-card" tabindex="0" role="region" aria-label="Share alive by actual pool age chart">
+        <div class="chart-header">
+          <p class="chart-action-title" id="chart-action-title">Loading the snapshot&hellip;</p>
+          <p class="chart-subtitle" id="chart-subtitle"></p>
+        </div>
+        <div id="decay-chart"></div>
+        <p class="chart-source" id="chart-source"></p>
+        <div class="chart-legend" id="chart-legend"></div>
+        <dl class="chart-reading" id="chart-reading">
+          <div><dt>Definition</dt><dd id="reading-definition"></dd></div>
+          <div><dt>Technical</dt><dd id="reading-technical"></dd></div>
+          <div><dt>Interpretation</dt><dd id="reading-interpretation"></dd></div>
+        </dl>
+        <div class="chart-tip hidden" id="chart-tip" role="status"></div>
+        <p class="chart-error hidden" id="chart-error" role="alert"></p>
+      </div>
+      <!-- Video lower-third: keep in frame when recording the demo video. -->
+      <div class="video-lower-third" id="video-lower-third" role="group" aria-label="Video lower-third">
+        <span class="lower-third-badge">SAMPLE &mdash; loading snapshot&hellip;</span>
+        <span class="lower-third-title">Hour Zero &middot; <span id="lower-third-date">snapshot loading&hellip;</span></span>
+      </div>
+      <p class="section-intro">Each point is a <em>different</em> set of pools (one birth slice)
+        at one instant; the line joins points in age order &mdash; it is not a path any pool
+        follows, and the profile is not monotone (+23pp, &asymp;1 h &rarr; &asymp;6 h). A line is drawn
+        only if &ge;3 of 5 cohorts have n&ge;30 and both youngest slices are measurable
+        (Gate 0, &sect;7); cohorts with no pools are &ldquo;not measured&rdquo;, never 0%.
+        <span id="median-ages-note"></span></p>
+      <details class="appendix-details">
+        <summary><span class="appendix-title">Exact values &amp; cohort checklist</span><span class="appendix-hint">reserve tiers, CIs, suppression rules</span></summary>
+      <div class="cohort-checklist">
+        <h2>What Snapshot 1 measures</h2>
+        <ul id="checklist-rows">
+          <li>Loading&hellip;</li>
+        </ul>
+        <p class="checklist-meta" id="checklist-meta"></p>
+      </div>
+      <p class="chart-note">Every percentage shows its n and a Wilson 95% CI; no percentage
+        is shown for a cohort with n&lt;30. Reserve tiers are reserve-only shares (no volume condition).</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Share alive by cohort — scrollable table">
+        <table class="table--compact">
+          <caption>Share alive by birth slice (actual median age; query bin secondary). &ldquo;not measured&rdquo; means n=0 in this snapshot;
+          &ldquo;suppressed&rdquo; means n&lt;10; &ldquo;% withheld&rdquo; means 10&le;n&lt;30 &mdash; the n is shown, the % is not.</caption>
+          <thead>
+            <tr><th scope="col">Cohort (actual age)</th><th scope="col">Pools (n)</th><th scope="col">Active-Alive (%)</th>
+            <th scope="col">Reserve &ge; $100 (%)</th><th scope="col">Reserve &ge; $1k (%)</th><th scope="col">Reserve &ge; $10k (%)</th>
+            <th scope="col">Reserve &ge; $100k (%)</th><th scope="col">Any vol 24h (%)</th><th scope="col">Alive &mdash; bar (0&ndash;100%)</th></tr>
+          </thead>
+          <tbody id="decay-table-body"></tbody>
+        </table>
+      </div>
+      <p class="chart-note" id="per-token-note"></p>
+      </details>
+    </div>
+  </section>
+
 
   <!-- (e) Methodology + limitations -->
   <section id="methodology" aria-labelledby="methodology-heading">
     <div class="wrap">
       <h2 id="methodology-heading" tabindex="-1">Methodology &amp; limitations</h2>
       <p class="attribution">Market data powered by CoinGecko API</p>
+      <p class="section-intro"><strong>Read this first:</strong> cohorts are birth-minute
+        slices (0.7&ndash;3.3 min wide), not age ranges. The re-check is one later status per
+        named pool &mdash; no survival curve or half-life. Pool death is not token death
+        (22 pools graduated/migrated). Delisted pools are missing, so shares overstate
+        aliveness among all pools ever created. Full disclosures below, collapsed.</p>
 
+      <details class="appendix-details">
+        <summary><span class="appendix-title">Full finding statement &amp; pre-registered rule</span><span class="appendix-hint">moved out of the hero, verbatim figures</span></summary>
+        <div class="hero-finding" id="hero-finding">
+          <p id="hero-finding-text">Loading the snapshot&hellip;</p>
+          <p class="rule-cited" id="hero-rule-cited"></p>
+        </div>
+        <p class="chart-note"><strong>Honest framing:</strong> Snapshot 1 is five
+          <em>birth-minute slices</em> (&asymp;2 min&ndash;&asymp;7 days old), not age ranges;
+          bin labels are query windows only. We re-checked the same 489 pools &asymp;65 h later
+          (then 2.7&ndash;9.7 days old), ran an identical replication snapshot, then a bigger
+          one (1,080 pools, 12 Dec). Re-check = pool status then, not token survival.</p>
+      </details>
+
+      <details class="appendix-details">
+        <summary><span class="appendix-title">How we measured this (full text)</span><span class="appendix-hint">windows, definition, denominators</span></summary>
       <blockquote class="method-text">
         <p><strong>How we measured this.</strong> Snapshot 1 (9 Dec 2026) from the CoinGecko onchain API
         (<code>generated_at</code> shown above), plus additive measurements: a
         one-by-one re-check of the same 489 pools &asymp;65 hours later (11 Dec), a replication
         snapshot from the identical collector (11 Dec, 467 pools), and a bigger replication
         (12 Dec, 1,080 pools; same method, more pages per cohort, target 220/cohort &mdash;
-        the 6&ndash;24h cohort ceilinged at 200 unique pools). A second re-check of the
+        the 6&ndash;24h cohort ceilinged at 200 unique pools), a newborn cohort (youngest 500
+        pools enrolled 12 Dec 06:29 UTC, median age 9.2 min, re-queried at +1 h; +24 h and
+        +72 h scheduled, not yet collected), an eight-slice age grid at one moment, and a
+        one-by-one query of the 22 graduated pools&rsquo; migrated destinations. A second re-check of the
         original 489 pools is planned for ~14 Dec 2026 and is not yet collected. Pools were queried in five age windows
         (0&ndash;1h, 1&ndash;6h, 6&ndash;24h, 1&ndash;7d, 7&ndash;30d), newest first, up to 100 per
         cohort (89 in the oldest cohort of the 9 Dec snapshot &mdash; below the n = 100 collector
@@ -302,8 +383,14 @@
         pool behind. Volume can be washed, and &ldquo;venue&rdquo; means the DEX where the pool trades,
         not necessarily the launchpad that created the token. Full data: <code>data/latest.json</code>, <code>data/followup-20261211T181545Z.json</code>,
         <code>data/replication-20261211T182212Z.json</code>, <code>data/replication2-20261212T054112Z.json</code>,
+        <code>data/newborn-enrol-20261212T062941Z.json</code>,
+        <code>data/newborn-requery-1h-20261212T072943Z.json</code>,
+        <code>data/agegrid-20261212T063044Z.json</code>,
+        <code>data/migrated-destinations-20261212T063151Z.json</code>,
+        <code>data/pooled-sensitivity.json</code>,
         <code>data/panels-manifest.json</code> and <code>data/raw/</code> in the repo. Data by CoinGecko API.</p>
       </blockquote>
+      </details>
 
       <details class="appendix-details">
         <summary><span class="appendix-title">Definitions, sample sizes, endpoints &amp; comparisons</span><span class="appendix-hint">AfterLaunch / MemeFees, threshold sensitivity</span></summary>
@@ -317,7 +404,9 @@
           after birth, across all pools including never-graduated tokens, with $1k/$10k/$100k
           tiers and % alive by venue? In this snapshot the answer is no detectable first-hour
           cliff (&Delta;12.0pp in Snapshot 1, &Delta;0.0pp in both replications; pooled
-          +2.86pp, 95% CI &minus;3.89 to +9.57pp, excluding the 20pp detection bar)
+          +2.86pp, pooled-binomial 95% CI &minus;3.89 to +9.57pp &mdash; but the
+          snapshot-level t-interval, &minus;13.2 to +21.2pp, does <em>not</em> exclude the
+          20pp bar; the newborn cohort&rsquo;s paired first-hour change was &minus;2.6pp)
           &mdash; a null result, reported as one.</p>
           <p>The $1,000 reserve floor follows AfterLaunch (4 Dec 2026) and the wider pump.fun
           yardstick; it is retained for comparability and is <strong>not claimed as novel</strong>.</p>
@@ -395,10 +484,10 @@
 
       </details>
 
-      <div class="method-card method-card--wide">
-        <h3>What we could not measure</h3>
+      <details class="appendix-details">
+        <summary><span class="appendix-title">What we could not measure</span><span class="appendix-hint">unmeasured quantities, named</span></summary>
         <ul id="not-measured-list"></ul>
-      </div>
+      </details>
 
       <div class="method-card method-card--wide">
         <h3>Cite this</h3>
@@ -407,11 +496,16 @@
         Files: <code>data/latest.json</code>, <code>data/followup-20261211T181545Z.json</code>,
         <code>data/replication-20261211T182212Z.json</code>,
         <code>data/replication2-20261212T054112Z.json</code>,
+        <code>data/newborn-enrol-20261212T062941Z.json</code>,
+        <code>data/newborn-requery-1h-20261212T072943Z.json</code>,
+        <code>data/agegrid-20261212T063044Z.json</code>,
+        <code>data/pooled-sensitivity.json</code>,
         <code>data/panels-manifest.json</code>.</p>
       </div>
 
-      <div class="method-card method-card--wide">
-        <h3>What this data cannot prove</h3>
+      <details class="appendix-details">
+        <summary><span class="appendix-title">What this data cannot prove</span><span class="appendix-hint">survivorship, causality, slice noise</span></summary>
+        <div class="method-card method-card--wide">
         <ul>
           <li><strong>Cross-sectional curve; two-point re-check.</strong> Each Snapshot 1 cohort is a
             different set of pools at a different age, so the curve compares different pools. The
@@ -443,8 +537,14 @@
           <li><strong>Three snapshots, three regimes.</strong> Cohort levels swing between snapshots
             (e.g. the &asymp;24 h slice: 49.0%, then 12.9%, then 16.8%) &mdash; birth-slice and
             calendar noise are large, age and cohort effects stay confounded, and reserve is a
-            point-in-time mark. The pooled &Delta;1h is three snapshots combined, descriptive
-            only; per-snapshot &Delta; values (12.0 / 0.0 / 0.0pp) are the primary evidence.</li>
+            point-in-time mark. The pooled &Delta;1h (+2.86pp) is three snapshots combined,
+            descriptive only: its pooled-binomial CI (&minus;3.89 to +9.57pp) understates
+            calendar variance, and the snapshot-level t-interval (&minus;13.2 to +21.2pp,
+            df=2) does not exclude a 20pp cliff. Per-snapshot &Delta; values
+            (12.0 / 0.0 / 0.0pp) are the primary cross-sectional evidence; the newborn
+            cohort&rsquo;s paired &minus;2.6pp is the longitudinal first-hour evidence.
+            Definition matters too: reserve &ge;$2,000 gives pooled &Delta;1h +9.76pp,
+            volume &ge;$100 gives 0.00pp, pump.fun-only gives &minus;3.12pp (sign flip).</li>
           <li><strong>Small, newest-first samples &mdash; and thin birth slices, not whole bins.</strong>
             At most 100 pools per cohort are stored in Snapshot 1 (220/cohort target in
             replication 2, 200 in its 6&ndash;24h cohort; Snapshot 1: 100 pools in each of the
@@ -456,7 +556,8 @@
             from that birth slice, not from the whole labelled age range, and age effects are
             confounded with which birth minute the slice fell on.</li>
         </ul>
-      </div>
+        </div>
+      </details>
     </div>
   </section>
   <!-- Appendix: data behind the story, collapsed so the story reads first. -->
@@ -545,7 +646,18 @@
         deduplicated by pool address, keeping the last row per address. The Solscan link opens
         the token page when the base token address is in the data; when it is not, it opens the
         pool account page instead and is labelled &ldquo;pool&rdquo; &mdash; the link text always says which one it is.</p>
+      <p class="csv-downloads">Download pool-level CSV (generated from the shipped JSON, no key):
+        <a href="data/pools-snapshot1.csv" download>Snapshot 1 (489)</a> &middot;
+        <a href="data/pools-followup-65h.csv" download>65h re-check (489)</a> &middot;
+        <a href="data/pools-replication1.csv" download>Replication 1 (467)</a> &middot;
+        <a href="data/pools-replication2.csv" download>Replication 2 (1,080)</a> &middot;
+        <a href="data/pools-newborn-enrol.csv" download>Newborn enrolment (500)</a> &middot;
+        <a href="data/pools-newborn-1h.csv" download>Newborn +1 h (500)</a> &middot;
+        <a href="data/pools-agegrid.csv" download>Age grid (960)</a></p>
       <div class="controls">
+        <label>Search pool / token / address
+          <input type="search" id="pool-search" placeholder="e.g. CLAV or 9UywzG&hellip;" autocomplete="off">
+        </label>
         <label>Venue
           <select id="filter-venue"><option value="">All venues</option></select>
         </label>
@@ -597,14 +709,20 @@
     <p>Market data powered by CoinGecko API &mdash; every figure on this page is computed from
       <code>data/latest.json</code>, <code>data/followup-20261211T181545Z.json</code>,
       <code>data/replication-20261211T182212Z.json</code>,
-      <code>data/replication2-20261212T054112Z.json</code> and
+      <code>data/replication2-20261212T054112Z.json</code>,
+      <code>data/newborn-enrol-20261212T062941Z.json</code>,
+      <code>data/newborn-requery-1h-20261212T072943Z.json</code>,
+      <code>data/agegrid-20261212T063044Z.json</code>,
+      <code>data/migrated-destinations-20261212T063151Z.json</code>,
+      <code>data/pooled-sensitivity.json</code> and
       <code>data/panels-manifest.json</code> (mirrored from the collector outputs).
       All panels are point-in-time snapshots, not live data.
       No numbers are invented;
       cohorts with no pools show &ldquo;not measured&rdquo;. Scores, labels, and any trading decisions
       are Hour Zero&rsquo;s, not CoinGecko fields.</p>
     <p>Hour Zero &mdash; 4 of 489 Solana pools still Active-Alive &asymp;65 hours after
-      Snapshot 1, and no first-hour cliff in any of three snapshots. Built for the
+      Snapshot 1; no first-hour cliff in three snapshots or in the same 500 newborn pools
+      over their first hour (47.6% &rarr; 45.0%). Built for the
       CoinGecko API &times; Superteam &ldquo;Long Tail&rdquo; Hackathon (Analytics, Data &amp; Media track).
       Source, setup and collector docs:
       <a href="https://github.com/xkreyss-arch/hour-zero-solana">github.com/xkreyss-arch/hour-zero-solana</a>
