@@ -81,6 +81,7 @@
     <a href="#newborn">Newborn</a>
     <a href="#replication">Replication</a>
     <a href="#latest">Latest</a>
+    <a href="#collected">Collected</a>
     <a href="#decay">Curve</a>
     <a href="#methodology">Method</a>
     <a href="#appendix">Appendix</a>
@@ -290,6 +291,67 @@
         </table>
       </div>
       <p class="chart-note" id="latest-note"></p>
+    </div>
+  </section>
+
+  <section id="collected" aria-labelledby="collected-heading">
+    <div class="wrap">
+      <h2 id="collected-heading" tabindex="-1">Everything collected so far</h2>
+      <p class="attribution">Market data powered by CoinGecko API</p>
+      <p class="section-intro" id="collected-intro">Loading the collected-pool summary&hellip;</p>
+      <div class="stat-row" id="collected-stats" role="status"></div>
+
+      <h3>Refresh history &mdash; cadence you can check</h3>
+      <p class="section-intro">Every same-method snapshot, oldest first. The refresh panel
+        re-collects about every 3 hours through judging; the stamps below are the proof,
+        including the gaps. Point-in-time snapshots, never labelled live.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Snapshot and refresh history — scrollable table">
+        <table class="table--compact prio-history">
+          <caption>Same collector and Active-Alive bar throughout. &Delta;1h = share alive in the
+          minutes-old slice minus the &asymp;1 h slice, recomputed from per-pool rows.</caption>
+          <thead>
+            <tr><th scope="col">Snapshot</th><th scope="col">Data as of (UTC)</th>
+            <th scope="col">Pools (n)</th><th scope="col">Minutes old</th>
+            <th scope="col">&asymp;1 h old</th><th scope="col">&Delta;1h</th></tr>
+          </thead>
+          <tbody id="history-table-body"></tbody>
+        </table>
+      </div>
+      <p class="chart-note" id="history-note"></p>
+
+      <h3>Where graduated pools went</h3>
+      <p class="section-intro" id="migration-intro">Loading migration routes&hellip;</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Graduation migration routes — scrollable table">
+        <table class="table--compact prio-routes">
+          <caption>Birth venue &rarr; destination venue for every graduated pool whose
+          destination address CoinGecko exposed and we then queried. Venue is the
+          CoinGecko DEX id where a pool trades &mdash; not a launchpad, and not a Solana
+          program id (program ids are not in the collected data).</caption>
+          <thead>
+            <tr><th scope="col">Birth venue (DEX id)</th><th scope="col">Destination venue (DEX id)</th>
+            <th scope="col">Birth pools</th></tr>
+          </thead>
+          <tbody id="routes-table-body"></tbody>
+        </table>
+      </div>
+      <p class="chart-note" id="venues-note"></p>
+
+      <h3>Check a collected pool</h3>
+      <p class="section-intro" id="checker-intro">Search the pools Hour Zero already collected
+        by pool address, token mint, symbol or name. This is a precomputed index of our
+        collected slices at each pool&rsquo;s <em>last observation</em> &mdash; not a live checker,
+        and not coverage of every Solana pool. A pool that is not here was not in our
+        slices; that absence proves nothing about the pool. No API key is used or exposed:
+        the index is a static file derived from the panels above (about 2.1 MB, loaded
+        only when you search).</p>
+      <div class="controls checker-controls">
+        <label>Pool address, mint, symbol or name
+          <input type="search" id="checker-input" placeholder="e.g. paste a pool address or a symbol" autocomplete="off">
+        </label>
+        <button type="button" id="checker-button">Search collected pools</button>
+      </div>
+      <p class="pool-count" id="checker-status" role="status"></p>
+      <div id="checker-results"></div>
     </div>
   </section>
 
@@ -566,6 +628,8 @@
         <code>data/newborn-venue-split.json</code>,
         <code>data/agegrid-20261212T063044Z.json</code>,
         <code>data/pooled-sensitivity.json</code>,
+        <code>data/collected-summary.json</code>,
+        <code>data/collected-index.json</code>,
         <code>data/panels-manifest.json</code>.</p>
       </div>
       </details>

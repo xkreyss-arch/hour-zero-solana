@@ -313,6 +313,24 @@ def main(argv=None):
                "/".join(str(c["n"]) for c in rp["cohorts"]),
                rp.get("delta_1h_pp"))))
 
+
+    if os.path.exists(os.path.join(DATA, "collected-summary.json")):
+        cs = load("data/collected-summary.json")
+        panels.append(panel(
+            "collected-summary", "Collected pools: scale, history, routes",
+            "collected_summary_analysis", "collected",
+            "data/collected-summary.json", None, cs["derived_at_utc"],
+            cs["totals"]["distinct_pools"],
+            "Derived analysis (0 API calls) of every collected panel; "
+            "searchable index data/collected-index.json (collected pools "
+            "only, last observation, not live)",
+            "Distinct pools %d, observations %d, cross-sectional distinct "
+            "%d; rebuild with scripts/build_collected_index.py after any "
+            "new panel, recount scripts/verify_collected.py."
+            % (cs["totals"]["distinct_pools"],
+               cs["totals"]["observation_rows"],
+               cs["totals"]["cross_sectional_distinct_pools"])))
+
     manifest_now = datetime.now(timezone.utc)
     manifest = {
         "kind": "panels_manifest",

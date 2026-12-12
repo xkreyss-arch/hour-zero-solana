@@ -55,6 +55,14 @@ Refreshes so far: 12 Dec 12:29 UTC, 1,479 pools, Δ1h **0.0pp** (101/220 vs 101/
 
 Data as of: Snapshot 1 09 Dec 01:19 UTC (n=489) · re-check + replication 1 11 Dec 18:22 (467) · replication 2 12 Dec 05:41 (1,080) · newborn W1/W2 12 Dec 06:29/08:36 enrolment, +1 h re-queries (500 each) · age grid 12 Dec 06:30 (960) · migrated destinations 12 Dec 06:31 (22) · venue split derived (1,000) · latest-snapshot refreshes 12 Dec 12:29 (1,479) + 15:44 (1,410) + 19:55 UTC (1,380), then ~3-hourly. Pending: +24 h/+72 h, re-check ~14 Dec.
 
+### Everything collected so far: scale, refresh history, migration routes, pool checker
+
+Across all panels (Snapshot 1, replications, 65 h re-check, both newborn cohorts, age grid, migrated destinations, refreshes) Hour Zero has collected **7,795 distinct Solana pools** (9,811 pool observations; 7,404 distinct base tokens; 6,143 distinct pools in cross-sectional snapshots alone) across **16 venues** (CoinGecko DEX ids; pump-fun 6,291 distinct pools, pumpswap 651, meteora-damm-v2 397, meteora-dbc 225). The demo's "Everything collected so far" section shows the full same-method snapshot/refresh history with stamps, n and Δ1h (refresh gaps so far 3.26 h and 4.18 h — about every 3 hours, not exactly), so cadence is checkable rather than claimed.
+
+**Migration routes:** 57 followed pools were flagged graduated/migrated, every one exposed a destination address, and every destination was queried: meteora-dbc → meteora-damm-v2 (32 birth pools), pump-fun → pumpswap (22), bags-fm → meteora-damm-v2 (3). Destinations found 57/57, **9/57 Active-Alive at destination-query time** (mixed horizons: newborn +1 h destinations and the 22 followup destinations queried 12 Dec; counts only; median destination reserve $0.59). Venue is the DEX id where a pool trades — not a launchpad and not a Solana program id (program ids are not in the collected data).
+
+**Check a collected pool:** the demo searches a precomputed index of those 7,795 pools by pool address, token mint, symbol or name, showing each pool's last observation (status, reserve/volume/trades, venue, first/last seen, graduation destination where traced) with Solscan pool/token/destination links. It is **not a live checker and not coverage of every Solana pool** — a pool absent from the index was not in our collected slices, which proves nothing about it. No API key is used or exposed; the index (`data/collected-index.json`, ~2.1 MB) is a static derived file loaded only on first search, rebuilt after every refresh/newborn run (`scripts/build_collected_index.py`, recount `scripts/verify_collected.py`). A live any-pool checker was not built: it would need a keyless data path whose reserve/volume definitions match CoinGecko's, and mixing definitions under one "alive" label would break comparability with every panel above.
+
 ### Sensitivity and Solana depth
 
 Raising the volume floor $10 → $100 → $500 moves Snapshot 1 Δ1h 12pp → 16pp → 13pp, never near 20pp; pump.fun-only (414/489) shrinks it to 5.92pp. **Pooled** sensitivity is less comfortable: reserve ≥$2,000 gives Δ1h +9.76pp, volume ≥$100 gives 0.00pp, pump.fun-only −3.12pp (sign flip) — the pooled estimate is definition- and venue-dependent (`data/pooled-sensitivity.json`). What survives every definition: no ≥20pp pooled point estimate, and replication 2 alone excludes 20pp within its slices.
@@ -133,7 +141,7 @@ python3 scripts/verify_fix3.py     # recount newborn/age-grid/destinations -> RE
 python3 scripts/verify_fix4.py     # recount window 2 + venue split -> RESULT: ALL OK
 python3 scripts/verify_fix5.py     # recount pumpswap mechanism + share pack -> RESULT: ALL OK
 python3 scripts/verify_fix6.py     # fix6-era qualifier surfaces; 4 checks superseded by later redesign/README growth (hero label, eyebrow span, <2,200 words) — reports those 4, rest OK
-python3 scripts/refresh_snapshot.py --confirm-full && python3 scripts/verify_refresh.py
+python3 scripts/refresh_snapshot.py --confirm-full && python3 scripts/build_collected_index.py && python3 scripts/verify_refresh.py && python3 scripts/verify_collected.py
 ```
 
 Collectors read `COINGECKO_API_KEY` from env (`x-cg-pro-api-key`), else the author's Secure Vault surrogate (lazy import — `--help`/dry-runs work in a fresh clone with neither). Re-collections are guarded (`--confirm-full`), additive-only, never overwriting `latest.json`. Never commit a real `.env`.

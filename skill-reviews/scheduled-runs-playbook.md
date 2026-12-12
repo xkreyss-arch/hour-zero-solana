@@ -57,6 +57,7 @@ Dry-runs (0 calls, safe any time before the run):
 1. **Derive (0 calls):**
    ```bash
    python3 scripts/newborn_venue_split.py   # NOTE: +1h only today — see below
+   python3 scripts/build_collected_index.py # scale/history/routes/checker index
    python3 scripts/build_panels_manifest.py # auto-detects 24h/72h panels
    python3 scripts/export_csvs.py           # auto-detects new horizon CSVs
    ```
@@ -78,6 +79,9 @@ Dry-runs (0 calls, safe any time before the run):
 3. **Mirror to site:** copy the new panel JSON(s),
    `data/newborn-venue-split.json`, `data/panels-manifest.json` to
    `site/data/` (byte-identical; `verify_fix5.py` checks mirrors).
+   `build_collected_index.py` already writes both collected mirrors;
+   run `python3 scripts/verify_collected.py` (must print ALL OK — it
+   fails if the index is stale vs panels on disk).
    New CSVs land in `site/data/` via `export_csvs.py`; link them in the
    explorer CSV line in `site/index.html`.
 4. **Page/README/OG/share wording — follow the result, both branches
@@ -125,7 +129,9 @@ Dry-runs (0 calls, safe any time before the run):
 ## 3. After followup2 (~14 Dec)
 
 Same derive/verify/mirror/QA/deploy chain, plus:
-- `build_panels_manifest.py` auto-detects `followup2-*.json`;
+- Run `build_collected_index.py` + `verify_collected.py` in the derive
+  chain (scale/history/routes/checker index), then
+  `build_panels_manifest.py` auto-detects `followup2-*.json`;
   `export_csvs.py` writes `pools-followup2.csv` — link it in the explorer.
 - Wording follows the count: expect a floor effect (0–4 of 489). If
   still ≈0–4: "still ≈0 at ~6–13 days; liquidity/activity split as
@@ -179,14 +185,17 @@ leave previous pointer live and report, never back-fill:
 ```bash
 cd ~/workspace/long-tail-hackathon && git pull --ff-only
 python3 scripts/refresh_snapshot.py --confirm-full   # ~80 calls, ~2 min
+python3 scripts/build_collected_index.py  # history/scale/checker stay current
 python3 scripts/build_panels_manifest.py
 cp data/panels-manifest.json site/data/panels-manifest.json
 python3 scripts/export_csvs.py
 python3 scripts/verify_refresh.py   # must print RESULT: ALL OK
+python3 scripts/verify_collected.py # must print RESULT: ALL OK
 # then commit/push main + gh-pages + live byte-check exactly as §2.6-2.7
 # (files: data/refresh-*.json, data/raw/refresh-*.json,
 #  data/panels-manifest.json, site/data/refresh-latest.json,
-#  site/data/panels-manifest.json, site/data/pools-refresh-latest.csv)
+#  site/data/panels-manifest.json, site/data/pools-refresh-latest.csv,
+#  data/collected-{summary,index}.json + site/data mirrors)
 ```
 
 Guards (skip the occurrence, do not queue a catch-up):

@@ -63,6 +63,8 @@
   var NEWBORN2_1H_URL = "data/newborn2-requery-1h-20261212T093608Z.json";
   var VENUE_SPLIT_URL = "data/newborn-venue-split.json";
   var REFRESH_URL = "data/refresh-latest.json";
+  var COLLECTED_SUMMARY_URL = "data/collected-summary.json";
+  var COLLECTED_INDEX_URL = "data/collected-index.json";
 
   /* ------------------------------------------------------------------ */
   /* Canonical constants                                                 */
@@ -472,7 +474,8 @@
                         optional(NEWBORN_ENROL_URL), optional(NEWBORN_1H_URL),
                         optional(AGEGRID_URL), optional(MIGRATED_URL),
                         optional(NEWBORN2_ENROL_URL), optional(NEWBORN2_1H_URL),
-                        optional(VENUE_SPLIT_URL), optional(REFRESH_URL)])
+                        optional(VENUE_SPLIT_URL), optional(REFRESH_URL),
+                        optional(COLLECTED_SUMMARY_URL)])
       .then(function (parts) {
         return { latest: parts[0], followup: parts[1].data, followupError: parts[1].error,
                  replication: parts[2].data, replicationError: parts[2].error,
@@ -485,7 +488,8 @@
                  newborn2Enrol: parts[9].data, newborn2EnrolError: parts[9].error,
                  newborn2_1h: parts[10].data, newborn2_1hError: parts[10].error,
                  venueSplit: parts[11].data, venueSplitError: parts[11].error,
-                 refresh: parts[12].data, refreshError: parts[12].error };
+                 refresh: parts[12].data, refreshError: parts[12].error,
+                 collected: parts[13].data, collectedError: parts[13].error };
       })
       .catch(function (err) {
         if (window.location.protocol === "file:") {
@@ -3045,6 +3049,184 @@
       r.pools.length.toLocaleString("en-US") + ", " + stamp + ")";
   }
 
+
+  /* Collected-so-far panel: scale totals, refresh history, migration
+   * routes and venue ids from data/collected-summary.json (derived by
+   * scripts/build_collected_index.py from every collected panel,
+   * recount-verified by scripts/verify_collected.py), plus a search
+   * over the precomputed collected-pool index. The index is loaded
+   * only on first search. It covers only pools already collected, at
+   * their last observation -- not a live checker, no API key. */
+  function renderCollected(bundle) {
+    var c = bundle.collected;
+    var intro = el("collected-intro");
+    if (!c || !c.totals) {
+      if (intro) intro.textContent = "The collected-pool summary " +
+        "(data/collected-summary.json) could not be loaded" +
+        (bundle.collectedError ? " (" + bundle.collectedError + ")" : "") +
+        ". No figures are shown for it; the frozen panels are unaffected.";
+      setText("checker-status", "Checker unavailable: summary did not load.");
+      return;
+    }
+    var t = c.totals;
+    function num(n) { return Number(n).toLocaleString("en-US"); }
+    if (intro) intro.innerHTML = "Across every panel on this page &mdash; Snapshot 1, " +
+      "replications, the 65 h re-check, both newborn cohorts, the age grid, migrated " +
+      "destinations and every refresh &mdash; Hour Zero has collected <strong>" +
+      num(t.distinct_pools) + " distinct Solana pools</strong> (" +
+      num(t.observation_rows) + " pool observations; re-queried pools counted once in " +
+      "the distinct total). Cross-sectional snapshots alone cover " +
+      num(t.cross_sectional_distinct_pools) + " distinct pools. Summary derived " +
+      esc(fmtSnapshotStamp(c.derived_at_utc).replace(/^Snapshot /, "")) +
+      " from the per-pool rows; recount: <code>scripts/verify_collected.py</code>.";
+    var stats = el("collected-stats");
+    if (stats) stats.innerHTML =
+      '<div class="stat"><span class="stat-value">' + num(t.distinct_pools) +
+      '</span><span class="stat-label">distinct pools collected</span></div>' +
+      '<div class="stat"><span class="stat-value">' + num(t.distinct_base_tokens) +
+      '</span><span class="stat-label">distinct base tokens (mints)</span></div>' +
+      '<div class="stat"><span class="stat-value">' + num(t.n_venues) +
+      '</span><span class="stat-label">venues (DEX ids) seen</span></div>';
+    var hist = c.snapshot_history || [];
+    var refreshNo = 0;
+    el("history-table-body").innerHTML = hist.map(function (h) {
+      var label = h.label === "Refresh" ? "Refresh #" + (++refreshNo) : h.label;
+      var stamp = fmtSnapshotStamp(h.generated_at).replace(/^Snapshot /, "");
+      return '<tr><th scope="row">' + esc(label) + "</th><td>" + esc(stamp) +
+        "</td><td>" + num(h.n) + "</td><td>" + h.k_0_1h + "/" + h.n_0_1h +
+        "</td><td>" + h.k_1_6h + "/" + h.n_1_6h + "</td><td><strong>" +
+        (h.delta_1h_pp === null ? "not measured" : fmtPp(h.delta_1h_pp, 2)) +
+        "</strong></td></tr>";
+    }).join("");
+    var intervals = c.refresh_intervals_hours || [];
+    setText("history-note", intervals.length
+      ? "Refresh-to-refresh gaps so far: " + intervals.map(function (h) {
+          return h.toFixed(2) + " h"; }).join(", ") +
+        " -- about every 3 hours, not exactly; the next refresh replaces only the " +
+        "Latest panel and this history. Frozen panels never move. Data by CoinGecko API."
+      : "No second refresh yet, so no refresh-to-refresh gap can be shown.");
+    var mig = c.migration || {};
+    el("migration-intro").innerHTML = "Of the pools we followed, <strong>" +
+      num(t.n_graduated_distinct) + "</strong> were flagged graduated/migrated and every " +
+      "one exposed a destination pool address, which we then queried: <strong>" +
+      mig.n_destinations_found_at_query + "/" + mig.n_birth_pools_with_destination +
+      " destinations found, " + mig.n_destinations_active_alive_at_query +
+      " Active-Alive at destination-query time</strong> (median destination reserve " +
+      fmtUSD2(mig.median_destination_reserve_usd) + "). " + esc(mig.horizon_note || "") +
+      " Graduation moved the pool; it rarely left an active one behind at the horizon we checked.";
+    el("routes-table-body").innerHTML = (mig.routes || []).map(function (r) {
+      return '<tr><th scope="row"><code>' + esc(r.birth_dex) + "</code></th><td><code>" +
+        esc(r.destination_dex) + "</code></td><td>" + r.n_birth_pools + "</td></tr>";
+    }).join("");
+    var venues = (c.venues || []).slice(0, 8).map(function (v) {
+      return v.dex + " " + num(v.distinct_pools);
+    }).join(" · ");
+    setText("venues-note", "Distinct pools by venue (DEX id), top venues: " + venues +
+      ". A pool seen on two venues counts under both. Venue is where a pool trades, " +
+      "not launchpad proof. Each pool below links to Solscan (pool account and token mint).");
+    wireChecker(t);
+  }
+
+  function wireChecker(totals) {
+    var input = el("checker-input"), button = el("checker-button");
+    var status = el("checker-status"), results = el("checker-results");
+    if (!input || !button || !status || !results) return;
+    var indexPromise = null;
+    function loadIndex() {
+      if (!indexPromise) {
+        status.textContent = "Loading the collected-pool index (" +
+          Number(totals.distinct_pools).toLocaleString("en-US") + " pools)…";
+        indexPromise = fetchJson(COLLECTED_INDEX_URL).catch(function (err) {
+          indexPromise = null;
+          throw err;
+        });
+      }
+      return indexPromise;
+    }
+    function search() {
+      var q = input.value.trim();
+      if (q.length < 2) {
+        status.textContent = "Type at least 2 characters: a pool address, mint, symbol or name.";
+        results.innerHTML = "";
+        return;
+      }
+      loadIndex().then(function (index) {
+        var cols = {};
+        index.columns.forEach(function (name, i) { cols[name] = i; });
+        var ql = q.toLowerCase();
+        var exact = [], prefix = [], substr = [];
+        index.pools.forEach(function (row) {
+          var addr = row[cols.address] || "", mint = row[cols.base_token_id] || "";
+          var sym = (row[cols.symbol] || "").toLowerCase();
+          var name = (row[cols.name] || "").toLowerCase();
+          if (addr === q || mint === q || sym === ql) exact.push(row);
+          else if (addr.indexOf(q) === 0 || mint.indexOf(q) === 0) prefix.push(row);
+          else if (sym.indexOf(ql) !== -1 || name.indexOf(ql) !== -1) substr.push(row);
+        });
+        var matches = exact.concat(prefix, substr);
+        if (!matches.length) {
+          status.textContent = "No collected pool matches “" + q + "”. That only means " +
+            "it was not in Hour Zero's collected slices -- not that the pool does not " +
+            "exist or is dead. This index is not live and not all of Solana.";
+          results.innerHTML = "";
+          return;
+        }
+        status.textContent = matches.length.toLocaleString("en-US") +
+          " collected pool(s) match" + (matches.length > 20 ? "; showing first 20" : "") +
+          ". Status is each pool's last observation, not its status now.";
+        results.innerHTML = matches.slice(0, 20).map(function (row) {
+          function v(name) { return row[cols[name]]; }
+          var alive = v("active_alive_last");
+          var statusTxt = v("found_last") === false ? "not found at last query"
+            : alive === true ? "Active-Alive at last observation"
+            : alive === false ? "not Active-Alive at last observation"
+            : "status not measurable at last observation";
+          var stamp = v("last_seen_at")
+            ? fmtSnapshotStamp(v("last_seen_at")).replace(/^Snapshot /, "") : "unknown";
+          var html = '<article class="checker-result"><h4>' +
+            esc(v("symbol") || "(no symbol)") +
+            (v("name") ? " — " + esc(v("name")) : "") + "</h4>" +
+            "<p><strong>" + esc(statusTxt) + "</strong> · venue <code>" +
+            esc(v("last_dex") || "unknown") + "</code> · last seen " + esc(stamp) +
+            " · seen " + v("observations") + " time(s), first " +
+            esc(v("first_seen_at") ? fmtSnapshotStamp(v("first_seen_at")).replace(/^Snapshot /, "") : "unknown") +
+            "<br>Reserve " + fmtUSD2(v("reserve_in_usd")) + " · 24h volume " +
+            fmtUSD2(v("volume_h24_usd")) + " · trades " +
+            (v("tx_count_h24") === null ? "unknown" : v("tx_count_h24")) +
+            " (at last observation)</p>" +
+            '<p class="checker-addr">Pool <code>' + esc(v("address")) + '</code> · ' +
+            '<a href="https://solscan.io/account/' + encodeURIComponent(v("address")) +
+            '" target="_blank" rel="noopener">Solscan pool</a>';
+          if (v("base_token_id")) {
+            html += '<br>Mint <code>' + esc(v("base_token_id")) + '</code> · ' +
+              '<a href="https://solscan.io/token/' + encodeURIComponent(v("base_token_id")) +
+              '" target="_blank" rel="noopener">Solscan token</a>';
+          }
+          if (v("graduated")) {
+            html += "<br>Graduated/migrated in our follow-up";
+            if (v("destination_address")) {
+              html += " → destination venue <code>" +
+                esc(v("destination_dex") || "unknown") + '</code> · <code>' +
+                esc(v("destination_address")) + '</code> · ' +
+                '<a href="https://solscan.io/account/' +
+                encodeURIComponent(v("destination_address")) +
+                '" target="_blank" rel="noopener">Solscan destination pool</a>';
+            }
+          }
+          return html + "</p></article>";
+        }).join("");
+      }).catch(function (err) {
+        status.textContent = "The collected-pool index could not be loaded (" +
+          err.message + "). No result is shown rather than an invented one.";
+        results.innerHTML = "";
+      });
+    }
+    button.addEventListener("click", search);
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); search(); }
+    });
+  }
+
   loadData().then(function (bundle) {
     if (!bundle) return; // Error already shown; render nothing.
     var data = bundle.latest;
@@ -3054,6 +3236,7 @@
     renderHeroVisuals(model, extra);
     renderPanels(model, extra);
     renderRefresh(bundle);
+    renderCollected(bundle);
     renderFix3(model, extra);
     renderProvenance(model, extra);
     try {
