@@ -302,7 +302,7 @@ def main(argv=None):
             rp["generated_at"], len(rp["pools"]),
             "CoinGecko Pro API megafilter, replication-2 method "
             "(target %d/cohort) + 72-80h/336-360h extension slices; "
-            "refreshed about every 12h, pointer site/data/refresh-latest.json"
+            "refreshed about every 3h, pointer site/data/refresh-latest.json"
             % rp["target_n_per_cohort"],
             "Refresh #%d archived; fetch window %s to %s UTC; "
             "per-cohort n=%s; \u03941h = %spp. Cross-sectional "

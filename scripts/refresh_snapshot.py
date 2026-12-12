@@ -385,7 +385,7 @@ def main(argv=None):
         "fetch_started_at": fc.iso(start),
         "fetch_ended_at": fc.iso(end),
         "liveness": "static_snapshot_not_live",
-        "refresh_cadence": "about every 12 hours through judging "
+        "refresh_cadence": "about every 3 hours through judging "
                            "(~22 Dec 2026); exact stamp above, never LIVE",
         "definition": "Active-Alive = reserve >= $1,000 AND volume_h24 "
                       ">= $10 AND tx_count_h24 >= 2. Wilson 95% CIs; "
