@@ -84,7 +84,28 @@ Deadline 15 Dec 2026 23:59 UTC.
 
 ## Deploy evidence
 
-- DEPLOY_PLACEHOLDER
+- main: commit 9e574b3 pushed to origin/main. gh-pages: commit
+  f7f6faa pushed (site at root, `og-card.png` at gh-pages root).
+  Pushes done with gh account switched to xkreyss-arch, switched
+  back to NaufalFairuzZaini after each.
+- Live byte-check (curl, after Pages picked up the deploy):
+  index.html, app.js, style.css, og-card.png, data/latest.json
+  (59aeac03...), data/replication2-20261212T054112Z.json,
+  data/panels-manifest.json, followup + replication1 JSON all
+  BYTE-MATCH local site/; demo URL HTTP 200; og-card URL HTTP 200
+  (78,008 bytes).
+- QA re-run (headless Chromium, local serve of the exact deployed
+  bytes + cold clone): 1280x800 / 390x844 / 360x740 — 0 console/page
+  errors, 0 horizontal overflow, mobile curve complete (no SVG text
+  outside viewport), LIVE 0x, "collapse" 0x. Page 7,451px @1280.
+  Note: headless Chromium in this VM cannot reach github.io through
+  the egress proxy (ERR_TUNNEL_CONNECTION_FAILED), so live rendering
+  was verified by byte-match + identical-bytes local QA, not by a
+  live browser render.
+- Cold-clone test: `git clone --depth 1` of origin/main in 46s
+  (<5 min), served `site/` over HTTP 200 with manifest + replication2
+  data present; QA on the cold clone identical to above.
+- Key-grep clean; data/latest.json sha256 still 59aeac03...
 
 ## Remaining known defects / honest limits
 
