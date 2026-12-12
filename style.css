@@ -1307,3 +1307,13 @@ caption {
 .refresh-strip { border-top: 2px solid var(--text); border-bottom: 1px solid var(--border);
   padding: 8px 0; margin: 14px 0 4px; font-size: 0.92rem; line-height: 1.45; }
 .refresh-strip strong { font-weight: 700; }
+
+/* Collected-so-far panel + checker */
+.checker-controls { align-items: end; }
+.checker-controls button { font: inherit; font-weight: 700; padding: 8px 14px;
+  border: 1px solid var(--text); background: var(--panel);
+  color: var(--text); cursor: pointer; border-radius: var(--radius); }
+.checker-result { border-top: 1px solid var(--border); padding: 10px 0; }
+.checker-result h4 { margin: 0 0 4px; overflow-wrap: anywhere; }
+.checker-result p { margin: 4px 0; line-height: 1.45; }
+.checker-addr code { overflow-wrap: anywhere; word-break: break-all; font-size: 0.82rem; }
