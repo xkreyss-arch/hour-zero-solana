@@ -13,6 +13,8 @@ import math
 import os
 import statistics
 import sys
+if "--help" in sys.argv or "-h" in sys.argv:
+    print(__doc__ or "recount verify (0 API calls)"); sys.exit(0)
 from datetime import datetime, timedelta
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

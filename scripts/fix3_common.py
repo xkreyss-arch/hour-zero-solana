@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Shared helpers for Hour Zero fix round 3 (additive panels only).
 
-Key handling: Secure Vault surrogate (custom.coingecko) only; the real
-key is never in this process, never printed/logged/written.
+Key handling: if COINGECKO_API_KEY is set in the environment (external
+clone), it is sent as the x-cg-pro-api-key header and never printed,
+logged, or written. Otherwise the Secure Vault surrogate
+(custom.coingecko) is used and the real key is never in this process.
 Missing numeric fields stay None (never silently 0.0): a pool with a
 missing reserve/volume/tx is active_alive=False AND fields_missing=True,
 counted separately, kept in every denominator.
@@ -26,8 +28,26 @@ PRO_BASE = "https://pro-api.coingecko.com/api/v3"
 EXPECTED_LATEST_SHA256 = (
     "59aeac036e94132c3e6fd04d462d466aa358501469aa9d17371905cbca5dcf87")
 WIB = timezone(timedelta(hours=7), name="WIB")
-sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
-from dynamic_credentials import add_surrogate_to_request  # noqa: E402
+def _attach_auth(req):
+    """COINGECKO_API_KEY env (external clone) else Vault surrogate.
+
+    The surrogate import is lazy so --help / dry-runs / external clones
+    without the Muse credential helper still work.
+    """
+    key = os.environ.get("COINGECKO_API_KEY", "").strip()
+    if key:
+        req.add_header("x-cg-pro-api-key", key)
+        return
+    sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
+    try:
+        from dynamic_credentials import add_surrogate_to_request
+    except ImportError as e:
+        raise RuntimeError(
+            "no COINGECKO_API_KEY env var and Secure Vault surrogate "
+            "unavailable; set COINGECKO_API_KEY to your CoinGecko Pro "
+            "key (see README)") from e
+    add_surrogate_to_request(req, "custom.coingecko",
+                             allowed_hosts=["pro-api.coingecko.com"])
 
 
 def now():
@@ -131,11 +151,10 @@ OPENER = urllib.request.build_opener(NoRedirect())
 
 
 def http_get(url):
-    """Return (http_status, payload_or_None, attempts). Vault surrogate."""
+    """Return (http_status, payload_or_None, attempts). Env key or surrogate."""
     for attempt in range(1, 4):
         req = urllib.request.Request(url, headers={"Accept": "application/json"})
-        add_surrogate_to_request(req, "custom.coingecko",
-                                 allowed_hosts=["pro-api.coingecko.com"])
+        _attach_auth(req)
         try:
             with OPENER.open(req, timeout=60) as resp:
                 return resp.status, json.loads(resp.read().decode("utf-8")), attempt

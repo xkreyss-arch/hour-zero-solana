@@ -10,8 +10,11 @@ followup-1 horizon — ages/stamps are reported exactly.
 
 Writes ONLY data/migrated-destinations-<stamp>.json + data/raw/ twin
 (refuses overwrite). Never touches data/latest.json (sha checked).
-Usage: python3 scripts/migrated_destinations.py
+Usage: python3 scripts/migrated_destinations.py --dry-run | --confirm-full
+(--help/--dry-run: no calls, no writes; key via COINGECKO_API_KEY env
+or Secure Vault surrogate, through fix3_common.)
 """
+import argparse
 import json
 import os
 import sys
@@ -25,6 +28,23 @@ FOLLOWUP1 = "data/followup-20261211T181545Z.json"
 
 
 def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--dry-run", action="store_true",
+                    help="print plan; no API calls, no writes")
+    ap.add_argument("--confirm-full", action="store_true",
+                    help="query the 22 destinations and write the panel")
+    args = ap.parse_args(argv)
+    if args.dry_run:
+        print("DRY RUN: no API calls, no writes. Would query the 22 "
+              "followup-1 graduated pools' migrated destinations once "
+              "each, writing data/migrated-destinations-<stamp>.json + "
+              "raw twin. Real run: python3 "
+              "scripts/migrated_destinations.py --confirm-full")
+        return 0
+    if not args.confirm_full:
+        print("Refusing: choose --dry-run or --confirm-full.",
+              file=sys.stderr)
+        return 2
     sha_before = fc.check_latest_frozen()
     with open(os.path.join(fc.REPO, FOLLOWUP1)) as f:
         fu1 = json.load(f)

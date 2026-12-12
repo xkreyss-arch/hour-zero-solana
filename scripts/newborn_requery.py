@@ -40,15 +40,16 @@ SLEEP = 0.2
 HORIZONS = {"1h": 1, "24h": 24, "72h": 72}
 
 
-def latest_enrol():
-    files = sorted(glob.glob(os.path.join(fc.DATA, "newborn-enrol-*.json")))
+def latest_enrol(prefix="newborn"):
+    files = sorted(glob.glob(os.path.join(fc.DATA, f"{prefix}-enrol-*.json")))
     if not files:
-        raise RuntimeError("no data/newborn-enrol-*.json found; enrol first")
+        raise RuntimeError(f"no data/{prefix}-enrol-*.json found; enrol first")
     return files[-1]
 
 
-def existing_panel(at):
-    files = sorted(glob.glob(os.path.join(fc.DATA, f"newborn-requery-{at}-*.json")))
+def existing_panel(at, prefix="newborn"):
+    files = sorted(glob.glob(
+        os.path.join(fc.DATA, f"{prefix}-requery-{at}-*.json")))
     return files[-1] if files else None
 
 
@@ -56,13 +57,16 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--at", required=True, choices=["1h", "24h", "72h", "auto"])
     ap.add_argument("--enrol", default=None, help="enrolment file (default latest)")
+    ap.add_argument("--prefix", default="newborn",
+                    help="panel file prefix (default newborn; "
+                         "second window: newborn2)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--allow-early", action="store_true")
     args = ap.parse_args(argv)
 
     sha_before = fc.check_latest_frozen()
-    enrol_path = args.enrol or latest_enrol()
+    enrol_path = args.enrol or latest_enrol(args.prefix)
     with open(enrol_path) as f:
         enrol = json.load(f)
     t0 = fc.parse_iso(enrol["fetch_started_at"])
@@ -79,7 +83,7 @@ def main(argv=None):
           f"T0={fc.iso(t0)}")
     print(f"horizon +{at}: scheduled {fc.iso(scheduled)} UTC / "
           f"{fc.iso_wib(scheduled)} WIB; now {fc.iso(fc.now())} UTC")
-    prev = existing_panel(at)
+    prev = existing_panel(at, args.prefix)
     if prev:
         print(f"REFUSING: panel for +{at} already exists: "
               f"{os.path.relpath(prev, fc.REPO)} (never overwrite a horizon)")
@@ -87,7 +91,7 @@ def main(argv=None):
     if args.dry_run:
         print(f"DRY RUN: would query {len(enrolled)} enrolled addresses "
               f"(+1 call per migrated destination exposed), sleep {SLEEP}s, "
-              f"expect ~8 minutes. Writes data/newborn-requery-{at}-<stamp>.json "
+              f"expect ~8 minutes. Writes data/{args.prefix}-requery-{at}-<stamp>.json "
               f"+ data/raw/ twin. No calls made, nothing written.")
         return 0
     if fc.now() < scheduled - timedelta(minutes=5) and not args.allow_early:
@@ -96,7 +100,7 @@ def main(argv=None):
               f"actual elapsed time will be labelled honestly.")
         return 2
 
-    ckpt_path = os.path.join(fc.DATA, "raw", f"newborn-requery-{at}-checkpoint.json")
+    ckpt_path = os.path.join(fc.DATA, "raw", f"{args.prefix}-requery-{at}-checkpoint.json")
     rows_by_addr, raw_by_addr = {}, {}
     if os.path.exists(ckpt_path):
         if not args.resume:
@@ -222,8 +226,8 @@ def main(argv=None):
     })
     # Transitions vs previous horizon, if collected.
     prev_at = {"24h": "1h", "72h": "24h"}.get(at)
-    if prev_at and existing_panel(prev_at):
-        with open(existing_panel(prev_at)) as f:
+    if prev_at and existing_panel(prev_at, args.prefix):
+        with open(existing_panel(prev_at, args.prefix)) as f:
             prev_rows = {r["address"]: r for r in json.load(f)["pools"]}
         both = [r for r in rows if r["address"] in prev_rows]
         summary["transitions_vs_previous_horizon"] = {
@@ -237,8 +241,8 @@ def main(argv=None):
 
     end = fc.now()
     st = fc.stamp(start)
-    out_path = os.path.join(fc.DATA, f"newborn-requery-{at}-{st}.json")
-    raw_path = os.path.join(fc.DATA, "raw", f"newborn-requery-{at}-{st}.json")
+    out_path = os.path.join(fc.DATA, f"{args.prefix}-requery-{at}-{st}.json")
+    raw_path = os.path.join(fc.DATA, "raw", f"{args.prefix}-requery-{at}-{st}.json")
     panel = {
         "kind": "newborn_cohort_requery",
         "horizon": at,

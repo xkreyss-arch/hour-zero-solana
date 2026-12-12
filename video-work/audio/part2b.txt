@@ -1,1 +1,0 @@
-A pool counts as Active-Alive if it holds at least a thousand dollars of liquidity, and at least ten dollars of 24-hour volume across at least two trades. Every percentage carries its sample size and confidence interval.

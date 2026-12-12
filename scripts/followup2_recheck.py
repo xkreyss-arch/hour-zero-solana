@@ -18,8 +18,14 @@ the original denominator), graduated/migrated status counts
 present/absent), medians, and transitions vs Snapshot 1 status.
 
 NEVER writes data/latest.json or site/data/latest.json (sha256 checked
-before/after). The CoinGecko key is obtained via the Secure Vault
-surrogate (custom.coingecko) and is never printed, logged, or written.
+before/after). Key: COINGECKO_API_KEY env var (external clone) or the
+Secure Vault surrogate (custom.coingecko); never printed/logged/written.
+Missing numeric fields stay null with fields_missing=true (never 0.0).
+Full run checkpoints every 25 pools to
+data/raw/followup2-checkpoint.json; after a crash re-run with
+--confirm-full --resume. Migrated destinations exposed in the run are
+also queried once each and reported separately, never merged into the
+primary endpoint.
 
 Modes (the full run is deliberately hard to fire by accident, so the
 ~14 Dec horizon is not burned early):
@@ -60,8 +66,27 @@ PRO_BASE = "https://pro-api.coingecko.com/api/v3"
 SLEEP_SECONDS = 0.2
 EXPECTED_LATEST_SHA256 = (
     "59aeac036e94132c3e6fd04d462d466aa358501469aa9d17371905cbca5dcf87")
-sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
-from dynamic_credentials import add_surrogate_to_request  # noqa: E402
+
+def _attach_auth(req):
+    """COINGECKO_API_KEY env (external clone) else Vault surrogate.
+
+    Lazy surrogate import so --help/--dry-run and external clones
+    without the Muse credential helper still work. Key never printed.
+    """
+    key = os.environ.get("COINGECKO_API_KEY", "").strip()
+    if key:
+        req.add_header("x-cg-pro-api-key", key)
+        return
+    sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
+    try:
+        from dynamic_credentials import add_surrogate_to_request
+    except ImportError as e:
+        raise RuntimeError(
+            "no COINGECKO_API_KEY env var and Secure Vault surrogate "
+            "unavailable; set COINGECKO_API_KEY to your CoinGecko Pro "
+            "key (see README)") from e
+    add_surrogate_to_request(req, "custom.coingecko",
+                             allowed_hosts=["pro-api.coingecko.com"])
 
 
 def now():
@@ -105,6 +130,8 @@ def median(vals):
 
 
 def active(reserve, volume, tx):
+    if reserve is None or volume is None or tx is None:
+        return False
     return reserve >= 1000.0 and volume >= 10.0 and tx >= 2
 
 
@@ -121,8 +148,7 @@ def get_pool(address):
     url = f"{PRO_BASE}/onchain/networks/solana/pools/{address}"
     for attempt in range(1, 4):
         req = urllib.request.Request(url, headers={"Accept": "application/json"})
-        add_surrogate_to_request(req, "custom.coingecko",
-                                 allowed_hosts=["pro-api.coingecko.com"])
+        _attach_auth(req)
         try:
             with OPENER.open(req, timeout=60) as resp:
                 return resp.status, json.loads(resp.read().decode("utf-8")), attempt
@@ -154,10 +180,15 @@ def get_pool(address):
 
 
 def fnum(v):
+    """Missing/unparseable numeric -> None (never silently 0.0).
+
+    A pool with missing reserve/volume/tx is fields_missing=True,
+    active_alive=False, counted separately, kept in denominators.
+    """
     try:
-        return float(v) if v is not None else 0.0
+        return float(v) if v is not None else None
     except (TypeError, ValueError):
-        return 0.0
+        return None
 
 
 def load_original():
@@ -197,6 +228,7 @@ def row_for(cid, label, p, fetched, status, payload):
         "fetched_at": iso(fetched),
         "reserve_in_usd": None, "volume_h24_usd": None, "tx_count_h24": None,
         "active_alive": False,  # not-found counts not-active; found flag separates it
+        "fields_missing": True,
         "dex_now": None, "pool_created_at_now": None,
         "age_days_at_recheck": None, "launchpad_completed": None,
         "migrated_destination_pool_address": None,
@@ -206,13 +238,15 @@ def row_for(cid, label, p, fetched, status, payload):
         tx = ((attrs.get("transactions") or {}).get("h24") or {})
         reserve = fnum(attrs.get("reserve_in_usd"))
         volume = fnum((attrs.get("volume_usd") or {}).get("h24"))
-        txc = int(fnum(tx.get("buys")) + fnum(tx.get("sells")))
+        buys, sells = fnum(tx.get("buys")), fnum(tx.get("sells"))
+        txc = int(buys + sells) if buys is not None and sells is not None else None
         created = datetime.fromisoformat(
             p["pool_created_at"].replace("Z", "+00:00"))
         lp = attrs.get("launchpad_details") or {}
         row.update({
             "reserve_in_usd": reserve, "volume_h24_usd": volume,
             "tx_count_h24": txc, "active_alive": active(reserve, volume, txc),
+            "fields_missing": reserve is None or volume is None or txc is None,
             "dex_now": (((data.get("relationships") or {}).get("dex") or {})
                         .get("data") or {}).get("id"),
             "pool_created_at_now": attrs.get("pool_created_at"),
@@ -239,6 +273,7 @@ def summarise(rows):
         "n_original": len(rows),
         "n_found": len(found),
         "n_not_found": len(rows) - len(found),
+        "n_fields_missing_found": sum(1 for r in found if r.get("fields_missing")),
         "http_status_counts": {
             str(s): sum(1 for r in rows if r["http_status"] == s)
             for s in sorted({r["http_status"] for r in rows})},
@@ -253,9 +288,9 @@ def summarise(rows):
         "median_reserve_usd_found": median([r["reserve_in_usd"] for r in found]),
         "median_volume_h24_usd_found": median([r["volume_h24_usd"] for r in found]),
         "median_tx_count_h24_found": median([r["tx_count_h24"] for r in found]),
-        "n_reserve_ge_1000_found": sum(1 for r in found if r["reserve_in_usd"] >= 1000),
-        "n_volume_h24_ge_10_found": sum(1 for r in found if r["volume_h24_usd"] >= 10),
-        "n_tx_h24_ge_2_found": sum(1 for r in found if r["tx_count_h24"] >= 2),
+        "n_reserve_ge_1000_found": sum(1 for r in found if (r["reserve_in_usd"] or -1) >= 1000),
+        "n_volume_h24_ge_10_found": sum(1 for r in found if (r["volume_h24_usd"] or -1) >= 10),
+        "n_tx_h24_ge_2_found": sum(1 for r in found if (r["tx_count_h24"] or -1) >= 2),
         "n_graduated_completed_true_found": len(grad_true),
         "n_graduated_completed_false_found": len(grad_false),
         "n_graduated_completed_null_found": len(grad_null),
@@ -281,6 +316,9 @@ def main(argv=None):
                     help="probe N<=5 pools (endpoint/schema proof); writes nothing")
     ap.add_argument("--confirm-full", action="store_true",
                     help="run the real 489-pool re-check and write the panel")
+    ap.add_argument("--resume", action="store_true",
+                    help="with --confirm-full: resume from "
+                         "data/raw/followup2-checkpoint.json after a crash")
     args = ap.parse_args(argv)
     modes = sum([args.dry_run, bool(args.probe), args.confirm_full])
     if modes != 1:
@@ -305,7 +343,9 @@ def main(argv=None):
               f"between calls; first re-check took 6m27s for 489 calls, "
               f"expect ~7 minutes.")
         print("Would write: data/followup2-<stamp>.json + "
-              "data/raw/followup2-<stamp>.json")
+              "data/raw/followup2-<stamp>.json (checkpoint every 25 pools "
+              "to data/raw/followup2-checkpoint.json; migrated "
+              "destinations queried once each, reported separately)")
         print("Real run command: python3 scripts/followup2_recheck.py --confirm-full")
         return 0
 
@@ -338,28 +378,114 @@ def main(argv=None):
               "python3 scripts/followup2_recheck.py --confirm-full")
         return 0
 
-    # ---- Full run -------------------------------------------------------
-    start = now()
+    # ---- Full run (checkpoint/resume; destinations in-run) --------------
+    ckpt_path = os.path.join(DATA, "raw", "followup2-checkpoint.json")
+    rows_by_addr, raw_by_addr, calls = {}, {}, 0
+    if os.path.exists(ckpt_path):
+        if not args.resume:
+            print(f"REFUSING: checkpoint exists ({ckpt_path}); re-run with "
+                  f"--confirm-full --resume, or move it aside.",
+                  file=sys.stderr)
+            return 2
+        with open(ckpt_path) as f:
+            ckpt = json.load(f)
+        start = datetime.fromisoformat(
+            ckpt["fetch_started_at"].replace("Z", "+00:00"))
+        rows_by_addr = {r["address"]: r for r in ckpt["rows"]}
+        raw_by_addr = {e["address"]: e for e in ckpt["raw_entries"]}
+        calls = ckpt.get("api_calls_so_far", 0)
+        print(f"resuming from checkpoint: {len(rows_by_addr)} pools done, "
+              f"fetch_started_at={ckpt['fetch_started_at']}")
+    else:
+        if args.resume:
+            print("REFUSING: --resume but no checkpoint exists.",
+                  file=sys.stderr)
+            return 2
+        start = now()
     st = stamp(start)
     fpath = os.path.join(DATA, f"followup2-{st}.json")
     raw_path = os.path.join(DATA, "raw", f"followup2-{st}.json")
     for pth in (fpath, raw_path):
         if os.path.exists(pth):
             raise RuntimeError(f"refusing to overwrite existing {pth}")
-    rows, raw_entries, calls = [], [], 0
     for idx, (cid, label, p) in enumerate(original, 1):
+        if p["address"] in rows_by_addr:
+            continue
         fetched = now()
         status, payload, attempts = get_pool(p["address"])
         calls += attempts
-        raw_entries.append({"address": p["address"], "original_cohort_id": cid,
-                            "http_status": status, "fetched_at": iso(fetched),
-                            "response": payload})
-        rows.append(row_for(cid, label, p, fetched, status, payload))
-        if idx % 50 == 0 or idx == len(original):
-            print(f"  followup2 {idx}/{len(original)} "
-                  f"found={sum(r['found'] for r in rows)} "
-                  f"active={sum(r['active_alive'] for r in rows)}")
+        raw_by_addr[p["address"]] = {
+            "address": p["address"], "original_cohort_id": cid,
+            "http_status": status, "fetched_at": iso(fetched),
+            "response": payload}
+        rows_by_addr[p["address"]] = row_for(cid, label, p, fetched,
+                                             status, payload)
+        done = [rows_by_addr[q["address"]] for _, _, q in original
+                if q["address"] in rows_by_addr]
+        if len(done) % 25 == 0 or len(done) == len(original):
+            with open(ckpt_path, "w") as f:
+                json.dump({"kind": "followup2_checkpoint",
+                           "fetch_started_at": iso(start),
+                           "api_calls_so_far": calls, "rows": done,
+                           "raw_entries": [raw_by_addr[r["address"]]
+                                           for r in done]}, f, indent=2)
+                f.write("\n")
+            print(f"  followup2 {len(done)}/{len(original)} "
+                  f"found={sum(r['found'] for r in done)} "
+                  f"active={sum(r['active_alive'] for r in done)}")
         time.sleep(SLEEP_SECONDS)
+    rows = [rows_by_addr[p["address"]] for _, _, p in original]
+    raw_entries = [raw_by_addr[p["address"]] for _, _, p in original]
+
+    # Migrated destinations exposed in this run: query each once,
+    # reported separately, never merged into the primary endpoint.
+    dest_addrs = sorted({r["migrated_destination_pool_address"] for r in rows
+                         if r.get("migrated_destination_pool_address")})
+    dest_rows, dest_raw = [], []
+    for daddr in dest_addrs:
+        fetched = now()
+        status, payload, attempts = get_pool(daddr)
+        calls += attempts
+        data = (payload or {}).get("data") if isinstance(payload, dict) else None
+        found = (status == 200 and isinstance(data, dict)
+                 and bool(data.get("attributes")))
+        if found:
+            attrs = data["attributes"]
+            tx = ((attrs.get("transactions") or {}).get("h24") or {})
+            reserve = fnum(attrs.get("reserve_in_usd"))
+            volume = fnum((attrs.get("volume_usd") or {}).get("h24"))
+            buys, sells = fnum(tx.get("buys")), fnum(tx.get("sells"))
+            txc = (int(buys + sells)
+                   if buys is not None and sells is not None else None)
+            drow = {"address": daddr, "found": True, "http_status": status,
+                    "fetched_at": iso(fetched), "reserve_in_usd": reserve,
+                    "volume_h24_usd": volume, "tx_count_h24": txc,
+                    "fields_missing": (reserve is None or volume is None
+                                       or txc is None),
+                    "active_alive": active(reserve, volume, txc),
+                    "dex": (((data.get("relationships") or {}).get("dex")
+                             or {}).get("data") or {}).get("id"),
+                    "pool_created_at": attrs.get("pool_created_at")}
+        else:
+            drow = {"address": daddr, "found": False, "http_status": status,
+                    "fetched_at": iso(fetched), "reserve_in_usd": None,
+                    "volume_h24_usd": None, "tx_count_h24": None,
+                    "fields_missing": True, "active_alive": False,
+                    "dex": None, "pool_created_at": None}
+        drow["source_birth_pool_addresses"] = sorted(
+            r["address"] for r in rows
+            if r.get("migrated_destination_pool_address") == daddr)
+        dest_rows.append(drow)
+        dest_raw.append({"address": daddr, "http_status": status,
+                         "fetched_at": iso(fetched), "response": payload})
+        time.sleep(SLEEP_SECONDS)
+    dest_by_addr = {r["address"]: r for r in dest_rows}
+    n_grad_active_anywhere = sum(
+        1 for r in rows if r.get("launchpad_completed") is True and (
+            r["active_alive"] or (
+                r.get("migrated_destination_pool_address") in dest_by_addr
+                and dest_by_addr[r["migrated_destination_pool_address"]]
+                ["active_alive"])))
     end = now()
     by_cohort = {}
     for c in shipped["cohorts"]:
@@ -382,15 +508,27 @@ def main(argv=None):
                       "active_alive=false, never dropped from the original "
                       "denominator. Graduated = launchpad_details.completed "
                       "is true; migrated = migrated_destination_pool_address "
-                      "present. Pool inactivity is not token death.",
+                      "present. Missing numerics stay null, "
+                      "fields_missing=true, active_alive=false. Destination "
+                      "activity reported separately, never merged in. "
+                      "Pool inactivity is not token death.",
         "summary_by_original_cohort": by_cohort,
-        "summary_overall": summarise(rows),
+        "summary_overall": summarise(rows) | {
+            "n_migrated_destinations_exposed": len(dest_addrs),
+            "n_migrated_destinations_found": sum(
+                1 for r in dest_rows if r["found"]),
+            "n_migrated_destinations_active_alive": sum(
+                1 for r in dest_rows if r["active_alive"]),
+            "n_graduated_and_active_anywhere": n_grad_active_anywhere,
+        },
+        "migrated_destinations": dest_rows,
         "pools": rows,
     }
     with open(raw_path, "w") as f:
         json.dump({"kind": "longitudinal_recheck_2_raw",
                    "fetch_started_at": iso(start), "fetch_ended_at": iso(end),
-                   "count": len(raw_entries), "entries": raw_entries}, f, indent=2)
+                   "count": len(raw_entries), "entries": raw_entries,
+                   "destination_entries": dest_raw}, f, indent=2)
         f.write("\n")
     with open(fpath, "w") as f:
         json.dump(panel, f, indent=2)

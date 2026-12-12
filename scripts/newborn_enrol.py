@@ -14,6 +14,7 @@ Re-query the same addresses with scripts/newborn_requery.py at
 T0+1h / +24h / +72h (exact times stored in the enrolment file).
 
 Usage: python3 scripts/newborn_enrol.py [--target 500] [--max-pages 40]
+       [--prefix newborn|newborn2]  (window 2: --prefix newborn2)
 """
 import argparse
 import os
@@ -31,13 +32,16 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--target", type=int, default=500)
     ap.add_argument("--max-pages", type=int, default=40)
+    ap.add_argument("--prefix", default="newborn",
+                    help="output file prefix (default newborn; "
+                         "second window: newborn2)")
     args = ap.parse_args(argv)
 
     sha_before = fc.check_latest_frozen()
     t0 = fc.now().replace(microsecond=0)
     st = fc.stamp(t0)
-    out_path = os.path.join(fc.DATA, f"newborn-enrol-{st}.json")
-    raw_path = os.path.join(fc.DATA, "raw", f"newborn-enrol-{st}.json")
+    out_path = os.path.join(fc.DATA, f"{args.prefix}-enrol-{st}.json")
+    raw_path = os.path.join(fc.DATA, "raw", f"{args.prefix}-enrol-{st}.json")
     for p in (out_path, raw_path):
         if os.path.exists(p):
             raise RuntimeError(f"refusing to overwrite existing {p}")
@@ -125,8 +129,10 @@ def main(argv=None):
                       "with pool_created_at <= fetch start T0. Indexed birth "
                       "rate ~25/min means %d pools span ~20min of births; "
                       "actual ages reported, no <=15min claim unless true. "
-                      "See skill-reviews/fix3-precommit.md."
-                      % (args.target, args.target),
+                      "See skill-reviews/%s."
+                      % (args.target, args.target,
+                         "fix4-precommit.md" if args.prefix == "newborn2"
+                         else "fix3-precommit.md"),
         "endpoint": "GET /onchain/pools/megafilter?networks=solana"
                     "&sort=pool_created_at_desc&include=base_token,dex"
                     "&pool_created_hour_min=0&pool_created_hour_max=1&page=N",
@@ -145,7 +151,9 @@ def main(argv=None):
         "requery_schedule": {
             label: {"at_utc": fc.iso(t0 + timedelta(hours=h)),
                     "at_wib": fc.iso_wib(t0 + timedelta(hours=h)),
-                    "command": f"python3 scripts/newborn_requery.py --at {label}"}
+                    "command": "python3 scripts/newborn_requery.py --at %s "
+                               "--prefix %s --enrol data/%s-enrol-%s.json"
+                               % (label, args.prefix, args.prefix, st)}
             for label, h in (("1h", 1), ("24h", 24), ("72h", 72))},
         "original_snapshot_sha256": sha_before,
         "pools": cohort,

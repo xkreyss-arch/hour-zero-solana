@@ -1,1 +1,0 @@
-One snapshot from the CoinGecko API: four hundred eighty-nine pools, grouped by age.

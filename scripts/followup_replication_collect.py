@@ -7,9 +7,17 @@
    5 cohort windows, pages 1-6) written to data/replication-<stamp>.json.
 
 NEVER writes data/latest.json or site/data/latest.json.
-The API key is obtained via the Secure Vault surrogate (custom.coingecko)
-and is never printed, logged, or written to any file.
+Key: COINGECKO_API_KEY env var (external clone) or the Secure Vault
+surrogate (custom.coingecko); never printed, logged, or written.
+Missing numeric fields stay null with fields_missing=true (never 0.0).
+
+Usage:
+    python3 scripts/followup_replication_collect.py --dry-run
+    python3 scripts/followup_replication_collect.py --confirm-full
+(--help / --dry-run make no API calls and write nothing; the full
+collection requires the explicit --confirm-full flag.)
 """
+import argparse
 import hashlib
 import importlib.util
 import json
@@ -25,8 +33,27 @@ from datetime import datetime, timezone
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(REPO, "data")
 PRO_BASE = "https://pro-api.coingecko.com/api/v3"
-sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
-from dynamic_credentials import add_surrogate_to_request  # noqa: E402
+
+def _attach_auth(req):
+    """COINGECKO_API_KEY env (external clone) else Vault surrogate.
+
+    Lazy surrogate import so --help/--dry-run and external clones
+    without the Muse credential helper still work. Key never printed.
+    """
+    key = os.environ.get("COINGECKO_API_KEY", "").strip()
+    if key:
+        req.add_header("x-cg-pro-api-key", key)
+        return
+    sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
+    try:
+        from dynamic_credentials import add_surrogate_to_request
+    except ImportError as e:
+        raise RuntimeError(
+            "no COINGECKO_API_KEY env var and Secure Vault surrogate "
+            "unavailable; set COINGECKO_API_KEY to your CoinGecko Pro "
+            "key (see README)") from e
+    add_surrogate_to_request(req, "custom.coingecko",
+                             allowed_hosts=["pro-api.coingecko.com"])
 
 
 def now():
@@ -70,6 +97,8 @@ def median(vals):
 
 
 def active(reserve, volume, tx):
+    if reserve is None or volume is None or tx is None:
+        return False
     return reserve >= 1000.0 and volume >= 10.0 and tx >= 2
 
 
@@ -86,8 +115,7 @@ def get_pool(address):
     url = f"{PRO_BASE}/onchain/networks/solana/pools/{address}"
     for attempt in range(1, 4):
         req = urllib.request.Request(url, headers={"Accept": "application/json"})
-        add_surrogate_to_request(req, "custom.coingecko",
-                                 allowed_hosts=["pro-api.coingecko.com"])
+        _attach_auth(req)
         try:
             with OPENER.open(req, timeout=60) as resp:
                 return resp.status, json.loads(resp.read().decode("utf-8")), attempt
@@ -119,10 +147,15 @@ def get_pool(address):
 
 
 def fnum(v):
+    """Missing/unparseable numeric -> None (never silently 0.0).
+
+    A pool with missing reserve/volume/tx is fields_missing=True,
+    active_alive=False, counted separately, kept in denominators.
+    """
     try:
-        return float(v) if v is not None else 0.0
+        return float(v) if v is not None else None
     except (TypeError, ValueError):
-        return 0.0
+        return None
 
 
 def summarise_followup(rows):
@@ -132,6 +165,7 @@ def summarise_followup(rows):
         "n_original": len(rows),
         "n_found": len(found),
         "n_not_found": len(rows) - len(found),
+        "n_fields_missing_found": sum(1 for r in found if r.get("fields_missing")),
         "n_active_alive": k,
         "pct_active_of_original": pct(k, len(rows)),
         "wilson95_pct_of_original": wilson(k, len(rows)),
@@ -140,15 +174,33 @@ def summarise_followup(rows):
         "median_reserve_usd_found": median([r["reserve_in_usd"] for r in found]),
         "median_volume_h24_usd_found": median([r["volume_h24_usd"] for r in found]),
         "median_tx_count_h24_found": median([r["tx_count_h24"] for r in found]),
-        "n_reserve_ge_1000_found": sum(1 for r in found if r["reserve_in_usd"] >= 1000),
-        "n_volume_h24_ge_10_found": sum(1 for r in found if r["volume_h24_usd"] >= 10),
-        "n_tx_h24_ge_2_found": sum(1 for r in found if r["tx_count_h24"] >= 2),
+        "n_reserve_ge_1000_found": sum(1 for r in found if (r["reserve_in_usd"] or -1) >= 1000),
+        "n_volume_h24_ge_10_found": sum(1 for r in found if (r["volume_h24_usd"] or -1) >= 10),
+        "n_tx_h24_ge_2_found": sum(1 for r in found if (r["tx_count_h24"] or -1) >= 2),
         "n_graduated_completed_found": sum(
             1 for r in found if r.get("launchpad_completed") is True),
     }
 
 
-def main():
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--dry-run", action="store_true",
+                    help="print plan; no API calls, no writes")
+    ap.add_argument("--confirm-full", action="store_true",
+                    help="run the real followup + replication collection")
+    args = ap.parse_args(argv)
+    if args.dry_run:
+        print("DRY RUN: no API calls, no files written. Would re-query "
+              "the 489 shipped pools one by one, then collect a fresh "
+              "replication snapshot (collect.py live logic), writing "
+              "data/followup-<stamp>.json + data/replication-<stamp>.json "
+              "(+ raw twins). Real run: python3 "
+              "scripts/followup_replication_collect.py --confirm-full")
+        return 0
+    if not args.confirm_full:
+        print("Refusing: choose --dry-run or --confirm-full (the real "
+              "collection). --help makes no calls.", file=sys.stderr)
+        return 2
     latest_path = os.path.join(DATA, "latest.json")
     site_latest = os.path.join(REPO, "site", "data", "latest.json")
     sha_before = sha256(latest_path)
@@ -197,6 +249,7 @@ def main():
             "fetched_at": iso(fetched),
             "reserve_in_usd": None, "volume_h24_usd": None, "tx_count_h24": None,
             "active_alive": False,  # not-found counts not-active; found flag separates it
+            "fields_missing": True,
             "dex_now": None, "pool_created_at_now": None,
             "age_days_at_recheck": None, "launchpad_completed": None,
             "migrated_destination_pool_address": None,
@@ -206,13 +259,15 @@ def main():
             tx = ((attrs.get("transactions") or {}).get("h24") or {})
             reserve = fnum(attrs.get("reserve_in_usd"))
             volume = fnum((attrs.get("volume_usd") or {}).get("h24"))
-            txc = int(fnum(tx.get("buys")) + fnum(tx.get("sells")))
+            buys, sells = fnum(tx.get("buys")), fnum(tx.get("sells"))
+            txc = int(buys + sells) if buys is not None and sells is not None else None
             created = datetime.fromisoformat(
                 p["pool_created_at"].replace("Z", "+00:00"))
             lp = attrs.get("launchpad_details") or {}
             row.update({
                 "reserve_in_usd": reserve, "volume_h24_usd": volume,
                 "tx_count_h24": txc, "active_alive": active(reserve, volume, txc),
+                "fields_missing": reserve is None or volume is None or txc is None,
                 "dex_now": (((data.get("relationships") or {}).get("dex") or {})
                             .get("data") or {}).get("id"),
                 "pool_created_at_now": attrs.get("pool_created_at"),
@@ -321,4 +376,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
