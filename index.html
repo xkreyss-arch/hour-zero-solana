@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hour Zero — 65 Hours Later, Only 4 of 489 Solana Pools Still Clear the Alive Bar</title>
+<title>Hour Zero — Only 4 of 489 pools stayed alive</title>
 <meta name="description" content="Hour Zero re-checked the same 489 Solana pools about 65 hours after Snapshot 1: only 4 of 489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades; 18 pools had ≥2 trades, 5 had ≥$10 volume), though most kept their liquidity. Pools were 2.7-9.7 days old at re-check. No first-hour cliff on pump.fun: pooled Δ1h +2.86pp (pooled-binomial 95% CI −3.89 to +9.57pp; snapshot-level t-interval −13.2 to +21.2pp does not exclude 20pp), and two newborn cohorts (500 pools each, 12 Dec) moved 47.6% → 45.0% (paired −2.6pp) and 50.2% → 46.0% (paired −4.2pp) in their first hour (pooled −3.4pp, 95% CI −4.85 to −1.95; two windows one morning). The flat first hour is a pump.fun result (425→425/838, +0.00pp pooled); non-pump.fun pools fell 64→30/162 (−20.99pp pooled, pumpswap-driven; non-pump ex-pumpswap −5.88pp, n=85). Pool status at re-check time, not token survival. Data by CoinGecko API.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Hour Zero — 65 hours later, only 4 of 489 pools still clear the alive bar">
+<meta property="og:title" content="Hour Zero — Only 4 of 489 pools stayed alive">
 <meta property="og:description" content="Re-checking the same 489 Solana pools ≈65 hours later: 4/489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades). No first-hour cliff on pump.fun: pooled Δ1h +2.86pp (pooled-binomial CI −3.89 to +9.57pp; snapshot-level interval does not exclude 20pp); two newborn cohorts 47.6% → 45.0% and 50.2% → 46.0% after 1h (pooled paired −3.4pp); flat first hour is pump.fun-only (425→425/838), non-pump fell −21pp pooled (64→30/162, pumpswap-driven; ex-pumpswap −5.88pp). Data by CoinGecko API.">
 <meta property="og:url" content="https://xkreyss-arch.github.io/hour-zero-solana/">
 <meta property="og:image" content="https://xkreyss-arch.github.io/hour-zero-solana/og-card.png">
@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Hour Zero: 65 hours later only 4 of 489 Solana pools still clear the alive bar (297 held at least $1,000 reserve, 5 had at least $10 of 24h volume); pooled first-hour delta +2.86pp across three snapshots (pooled-binomial CI excludes 20pp; snapshot-level interval does not); newborn cohorts 47.6% to 45.0% and 50.2% to 46.0% in one hour (pooled paired minus 3.4pp); pump.fun flat pooled, non-pump.fun down 21pp pooled, pumpswap-driven (ex-pumpswap down 5.88pp).">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Hour Zero — 65 hours later, only 4 of 489 pools still clear the alive bar">
+<meta name="twitter:title" content="Hour Zero — Only 4 of 489 pools stayed alive">
 <meta name="twitter:description" content="Re-checking the same 489 Solana pools ≈65 hours later: 4/489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades). No first-hour cliff on pump.fun: pooled Δ1h +2.86pp (pooled-binomial CI −3.89 to +9.57pp; snapshot-level interval does not exclude 20pp); two newborn cohorts 47.6% → 45.0% and 50.2% → 46.0% after 1h (pooled −3.4pp); flat first hour is pump.fun-only, non-pump −21pp pooled (pumpswap-driven). Data by CoinGecko API.">
 <meta name="twitter:image" content="https://xkreyss-arch.github.io/hour-zero-solana/og-card.png">
 <meta name="twitter:image:alt" content="Hour Zero: 65 hours later only 4 of 489 Solana pools still clear the alive bar; pooled Δ1h +2.86pp and two newborn cohorts pooled −3.4pp paired in 1h; no first-hour cliff on pump.fun, non-pump −21pp pooled, pumpswap-driven (ex-pumpswap −5.88pp).">
@@ -34,7 +34,7 @@
      Exact wording from the framework spec (§9). -->
 <div id="file-error" class="file-error hidden" role="alert">
   <div class="wrap">
-    <h2>Hour Zero didn&rsquo;t load &mdash; you opened this file directly.</h2>
+    <h2>Hour Zero didn&rsquo;t load</h2>
     <p>Browsers block local file fetches, so the snapshot in <code>data/latest.json</code>
     could not load and no figures are shown. This page renders its numbers from that
     snapshot file over HTTP &mdash; it never invents them.</p>
@@ -45,26 +45,27 @@
 
 <header class="site-header">
   <div class="wrap">
-    <p class="eyebrow">Hour Zero<span class="eyebrow-extra"> &middot; Long Tail Hackathon</span> &middot; CoinGecko API &times; Superteam</p>
-    <h1 id="hero-headline">65 hours later, only 4 of 489 Solana pools still clear the alive bar.</h1>
-    <p class="lede">Alive = reserve &ge;$1,000, 24h volume &ge;$10, &ge;2 trades.<span class="hide-mobile">
-      Cohorts are birth-minute slices, not age ranges; re-check is pool status, not token survival.</span></p>
+    <p class="eyebrow">Solana pools &middot; Hour Zero</p>
+    <h1 id="hero-headline">Only 4 of 489 pools stayed alive</h1>
+    <p class="lede">The same Solana pools, rechecked about 65 hours later. &ldquo;Alive&rdquo;
+      required $1,000 in reserve, $10 of 24-hour volume and at least two trades.
+      Pool status is not token survival.</p>
     <div class="stat-row" id="stat-row">
-      <div class="stat"><span class="stat-value" id="stat-pools">loading&hellip;</span><span class="stat-label" id="stat-pools-label">still clear the alive bar &asymp;65 h later</span></div>
-      <div class="stat"><span class="stat-value" id="stat-cohorts">loading&hellip;</span><span class="stat-label" id="stat-cohorts-label">pooled &Delta;1h, three snapshots</span></div>
-      <div class="stat"><span class="stat-value" id="stat-newborn">loading&hellip;</span><span class="stat-label" id="stat-newborn-label">1,000 newborn pools, 2 windows, +1 h &middot; pump.fun flat; pumpswap-driven &minus;21pp off it (ex-pumpswap &minus;5.88pp)</span></div>
+      <div class="stat"><span class="stat-value" id="stat-pools">loading&hellip;</span><span class="stat-label" id="stat-pools-label">still alive after about 65 hours</span></div>
+      <div class="stat"><span class="stat-value" id="stat-cohorts">loading&hellip;</span><span class="stat-label" id="stat-cohorts-label">first-hour change, pooled</span></div>
+      <div class="stat"><span class="stat-value" id="stat-newborn">loading&hellip;</span><span class="stat-label" id="stat-newborn-label">alive after one hour</span></div>
     </div>
     <div id="load-notice" class="notice hidden" role="status"></div>
     <div class="hero-visual" id="hero-visual">
       <figure class="hero-chart-card" id="funnel-card">
         <figcaption><strong>Liquidity stayed. Activity didn&rsquo;t.</strong>
-          <span id="funnel-subtitle">Same pools, re-checked &asymp;65 h later.</span></figcaption>
+          <span id="funnel-subtitle">The same pools, about 65 hours on.</span></figcaption>
         <div id="funnel-chart" role="img" aria-label="Loading re-check funnel"></div>
         <p class="chart-source" id="funnel-source"></p>
       </figure>
       <figure class="hero-chart-card" id="forest-card">
         <figcaption><strong>No first-hour cliff on pump.fun.</strong>
-          <span>&Delta;1h = alive at &asymp;2 min minus &asymp;1 h.</span></figcaption>
+          <span>Alive at about 2 minutes, minus about 1 hour.</span></figcaption>
         <div id="forest-chart" role="img" aria-label="Loading pooled delta forest plot"></div>
         <p class="chart-source" id="forest-source"></p>
       </figure>
@@ -92,7 +93,7 @@
        and data/latest.json. -->
   <section id="followup" aria-labelledby="followup-heading">
     <div class="wrap">
-      <h2 id="followup-heading" tabindex="-1">65 hours later &mdash; we re-checked the same 489 pools</h2>
+      <h2 id="followup-heading" tabindex="-1">The same 489 pools, 65 hours on</h2>
       <p class="attribution">Market data powered by CoinGecko API</p>
       <p class="section-intro" id="followup-intro">Loading the re-check&hellip;</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Longitudinal re-check by original cohort — scrollable table">
@@ -110,9 +111,9 @@
       </div>
       <p class="chart-note" id="followup-note"></p>
 
-      <h3 id="solana-heading">Solana depth &mdash; launchpads &amp; graduation</h3>
+      <h3 id="solana-heading">Launchpads and graduation</h3>
       <details class="appendix-details">
-        <summary><span class="appendix-title">Launchpad table &amp; graduation detail</span><span class="appendix-hint" id="solana-summary-hint">venue attribution, destinations</span></summary>
+        <summary><span class="appendix-title">Launchpad detail</span><span class="appendix-hint" id="solana-summary-hint">venue attribution, destinations</span></summary>
       <p class="section-intro" id="solana-intro">Loading launchpad breakdown&hellip;</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Launchpad breakdown and graduation status — scrollable table">
         <table class="table--compact prio-launchpad">
@@ -134,11 +135,11 @@
 
   <section id="newborn" aria-labelledby="newborn-heading">
     <div class="wrap">
-      <h2 id="newborn-heading" tabindex="-1">Newborn cohorts &mdash; two windows of 500 pools, enrolment &rarr; +1 hour</h2>
+      <h2 id="newborn-heading" tabindex="-1">1,000 newborn pools, one hour on</h2>
       <p class="attribution">Market data powered by CoinGecko API</p>
       <p class="section-intro" id="newborn-intro">Loading the newborn cohort&hellip;</p>
       <details class="appendix-details">
-        <summary><span class="appendix-title">Newborn exact values &amp; scheduled horizons</span><span class="appendix-hint" id="newborn-table-hint">per-window + pooled table, +24 h/+72 h scheduled</span></summary>
+        <summary><span class="appendix-title">Exact values</span><span class="appendix-hint" id="newborn-table-hint">per-window + pooled table, +24 h/+72 h scheduled</span></summary>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Newborn cohort enrolment and re-queries — scrollable table">
         <table class="table--compact prio-newborn">
           <caption>Youngest 500 deduped pools per window, enrolled 12 Dec 06:29:41 UTC
@@ -160,11 +161,11 @@
            data/newborn-venue-split.json (window 2) here. -->
       <p class="chart-note" id="newborn-venue-split"></p>
 
-      <h3 id="agegrid-heading">Age grid &mdash; eight age slices at one moment (12 Dec)</h3>
+      <h3 id="agegrid-heading">Eight ages at one moment</h3>
       <p class="section-intro" id="agegrid-intro">Loading the age grid&hellip;</p>
       <figure class="hero-chart-card agegrid-card">
-        <figcaption><strong>Flat from ~19 min to ~16 h, lower at ~24 h.</strong>
-          <span>Each point is a different set of pools (n=120/slice), labelled by measured median age.</span></figcaption>
+        <figcaption><strong>Flat to 16 hours, lower at 24.</strong>
+          <span>Different pools at each age; n=120 per slice.</span></figcaption>
         <div id="agegrid-chart" role="group" aria-label="Loading age-grid chart"></div>
         <p class="agegrid-readout" id="agegrid-readout" aria-live="polite">Tap, click or tab to a point for exact slice values.</p>
         <p class="chart-source" id="agegrid-source"></p>
@@ -187,11 +188,11 @@
 
   <section id="replication" aria-labelledby="replication-heading">
     <div class="wrap">
-      <h2 id="replication-heading" tabindex="-1">Replication &mdash; same method, twice more (11 + 12 Dec 2026)</h2>
+      <h2 id="replication-heading" tabindex="-1">The same test, twice more</h2>
       <p class="attribution">Market data powered by CoinGecko API</p>
       <p class="section-intro" id="replication-intro">Loading the replication snapshots&hellip;</p>
       <details class="appendix-details">
-        <summary><span class="appendix-title">Replication 2 exact values (12 Dec 2026, 1,080 pools)</span><span class="appendix-hint" id="replication2-table-hint">per-cohort table vs Snapshot 1 / replication 1</span></summary>
+        <summary><span class="appendix-title">Replication 2 values</span><span class="appendix-hint" id="replication2-table-hint">per-cohort table vs Snapshot 1 / replication 1</span></summary>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Replication snapshot 2 by cohort — scrollable table">
         <table class="table--compact prio-replication">
           <caption>Replication 2 (12 Dec, 1,080 pools): identical collector/definition,
@@ -211,7 +212,7 @@
       <p class="chart-note" id="panels-stamp">Loading data-as-of stamps&hellip;</p>
 
       <details class="appendix-details">
-        <summary><span class="appendix-title">Replication 1 detail (11 Dec 2026, 467 pools)</span><span class="appendix-hint">per-cohort table, pooled with Snapshot 1</span></summary>
+        <summary><span class="appendix-title">Replication 1 values</span><span class="appendix-hint">per-cohort table, pooled with Snapshot 1</span></summary>
       <p class="section-intro" id="replication1-intro">Loading replication 1&hellip;</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Replication snapshot 1 by cohort — scrollable table">
         <table class="table--compact prio-replication1">
@@ -231,7 +232,7 @@
       </details>
 
       <details class="appendix-details">
-        <summary><span class="appendix-title" id="sensitivity-heading">Sensitivity &mdash; threshold &amp; venue do not manufacture a cliff</span><span class="appendix-hint">$10/$100/$500 floors, pump.fun-only</span></summary>
+        <summary><span class="appendix-title" id="sensitivity-heading">Sensitivity</span><span class="appendix-hint">$10/$100/$500 floors, pump.fun-only</span></summary>
       <p class="section-intro" id="sensitivity-intro">Loading sensitivity&hellip;</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Sensitivity by volume floor and pump.fun-only — scrollable table">
         <table class="table--compact prio-sensitivity">
@@ -247,7 +248,7 @@
         </table>
       </div>
       <p class="chart-note" id="sensitivity-panel-note"></p>
-      <h3>Pooled sensitivity &mdash; the pooled &Delta;1h depends on its definition</h3>
+      <h3>Pooled sensitivity</h3>
       <p class="section-intro" id="pooled-sensitivity-intro">Loading pooled sensitivity&hellip;</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Pooled sensitivity by definition — scrollable table">
         <table class="table--compact prio-pooled-sens">
@@ -269,7 +270,7 @@
   <!-- (b) Share alive by pool age --> 
   <section id="decay" aria-labelledby="decay-heading">
     <div class="wrap">
-      <h2 id="decay-heading" tabindex="-1">Snapshot 1 curve &mdash; share alive by actual pool age (five birth slices, not a survival curve)</h2>
+      <h2 id="decay-heading" tabindex="-1">Share alive by pool age</h2>
       <div class="chart-card" tabindex="0" role="region" aria-label="Share alive by actual pool age chart">
         <div class="chart-header">
           <p class="chart-action-title" id="chart-action-title">Loading the snapshot&hellip;</p>
@@ -300,9 +301,9 @@
         &asymp;1 h &rarr; &asymp;6 h). Empty cohorts are &ldquo;not measured&rdquo;, never 0%.
         <span id="median-ages-note"></span></p>
       <details class="appendix-details">
-        <summary><span class="appendix-title">Exact values &amp; cohort checklist</span><span class="appendix-hint">reserve tiers, CIs, suppression rules</span></summary>
+        <summary><span class="appendix-title">Exact values</span><span class="appendix-hint">reserve tiers, CIs, suppression rules</span></summary>
       <div class="cohort-checklist">
-        <h2>What Snapshot 1 measures</h2>
+        <h2>Snapshot 1 cohorts</h2>
         <ul id="checklist-rows">
           <li>Loading&hellip;</li>
         </ul>
@@ -330,7 +331,7 @@
 
   <section id="share" aria-labelledby="share-heading">
     <div class="wrap">
-      <h2 id="share-heading" tabindex="-1">Share &mdash; charts, embed, thread draft</h2>
+      <h2 id="share-heading" tabindex="-1">Share the charts</h2>
       <p class="section-intro">Chart PNGs (qualifiers + source on each card):
         <a href="chart-funnel.png" download>funnel</a> &middot;
         <a href="chart-forest.png" download>forest</a> &middot;
@@ -339,16 +340,16 @@
         X thread draft (post it yourself):
         <a href="https://github.com/xkreyss-arch/hour-zero-solana/blob/main/share/x-thread.md">share/x-thread.md</a></p>
       <div class="share-thumbs">
-        <figure><a href="chart-funnel.png" download><img src="chart-funnel.png" width="1100" height="746" loading="lazy" alt="Funnel chart PNG: 489 pools re-checked about 65 hours later, 297 held at least $1,000 reserve, 5 had at least $10 of 24h volume, 4 cleared the full alive bar"></a><figcaption>Funnel PNG</figcaption></figure>
-        <figure><a href="chart-forest.png" download><img src="chart-forest.png" width="1100" height="746" loading="lazy" alt="Forest plot PNG: pooled first-hour delta +2.86pp across three snapshots; no first-hour cliff on pump.fun, non-pump down 21pp pooled, pumpswap-driven"></a><figcaption>Forest PNG</figcaption></figure>
-        <figure><a href="chart-agegrid.png" download><img src="chart-agegrid.png" width="1632" height="948" loading="lazy" alt="Age-grid chart PNG: eight age slices at one moment, flat about 40 to 51 percent through 16 hours, 36.7 percent at about 24 hours"></a><figcaption>Age grid PNG</figcaption></figure>
-        <figure><a href="og-card.png" download><img src="og-card.png" width="1200" height="630" loading="lazy" alt="OG card PNG: 65 hours later only 4 of 489 pools still clear the alive bar; pump.fun flat pooled, non-pump down 21pp pooled, pumpswap-driven"></a><figcaption>OG card PNG</figcaption></figure>
+        <figure><a href="chart-funnel.png" download><img src="chart-funnel.png" width="1100" height="746" loading="lazy" alt="Funnel chart PNG: 489 pools re-checked about 65 hours later, 297 held at least $1,000 reserve, 5 had at least $10 of 24h volume, 4 cleared the full alive bar"></a><figcaption>Re-check funnel</figcaption></figure>
+        <figure><a href="chart-forest.png" download><img src="chart-forest.png" width="1100" height="746" loading="lazy" alt="Forest plot PNG: pooled first-hour delta +2.86pp across three snapshots; no first-hour cliff on pump.fun, non-pump down 21pp pooled, pumpswap-driven"></a><figcaption>First-hour change</figcaption></figure>
+        <figure><a href="chart-agegrid.png" download><img src="chart-agegrid.png" width="1632" height="948" loading="lazy" alt="Age-grid chart PNG: eight age slices at one moment, flat about 40 to 51 percent through 16 hours, 36.7 percent at about 24 hours"></a><figcaption>Age grid</figcaption></figure>
+        <figure><a href="og-card.png" download><img src="og-card.png" width="1200" height="630" loading="lazy" alt="OG card PNG: 65 hours later only 4 of 489 pools still clear the alive bar; pump.fun flat pooled, non-pump down 21pp pooled, pumpswap-driven"></a><figcaption>Share card</figcaption></figure>
       </div>
       <details class="appendix-details share-embed">
         <summary><span class="appendix-title">Embed this page</span><span class="appendix-hint">iframe snippet, copy button</span></summary>
-        <label class="embed-label" for="embed-snippet">Embed snippet (live page, frozen snapshots &mdash; not live data)</label>
+        <label class="embed-label" for="embed-snippet">Embed code (frozen snapshots, not live data)</label>
         <textarea id="embed-snippet" readonly rows="3">&lt;iframe src="https://xkreyss-arch.github.io/hour-zero-solana/" title="Hour Zero — Solana pool alive share by age (frozen snapshots, data by CoinGecko API)" width="100%" height="720" loading="lazy" style="border:1px solid #d9d2c2"&gt;&lt;/iframe&gt;</textarea>
-        <p class="share-actions"><button type="button" id="copy-embed">Copy embed snippet</button>
+        <p class="share-actions"><button type="button" id="copy-embed">Copy embed</button>
         <span id="copy-embed-status" role="status"></span></p>
       </details>
     </div>
@@ -357,7 +358,7 @@
   <!-- (e) Methodology + limitations -->
   <section id="methodology" aria-labelledby="methodology-heading">
     <div class="wrap">
-      <h2 id="methodology-heading" tabindex="-1">Methodology &amp; limitations</h2>
+      <h2 id="methodology-heading" tabindex="-1">Method and limits</h2>
       <p class="attribution">Market data powered by CoinGecko API</p>
       <p class="section-intro"><strong>Read this first:</strong> birth-minute slices,
         not age ranges; one later status per pool, no survival curve; pool death is not
@@ -365,7 +366,7 @@
         Full disclosures below, collapsed.</p>
 
       <details class="appendix-details">
-        <summary><span class="appendix-title">Full finding statement &amp; pre-registered rule</span><span class="appendix-hint">moved out of the hero, verbatim figures</span></summary>
+        <summary><span class="appendix-title">Full finding</span><span class="appendix-hint">moved out of the hero, verbatim figures</span></summary>
         <div class="hero-finding" id="hero-finding">
           <p id="hero-finding-text">Loading the snapshot&hellip;</p>
           <p class="rule-cited" id="hero-rule-cited"></p>
@@ -378,7 +379,7 @@
       </details>
 
       <details class="appendix-details">
-        <summary><span class="appendix-title">How we measured this (full text)</span><span class="appendix-hint">windows, definition, denominators</span></summary>
+        <summary><span class="appendix-title">How we measured this</span><span class="appendix-hint">windows, definition, denominators</span></summary>
       <blockquote class="method-text">
         <p><strong>How we measured this.</strong> Snapshot 1 (9 Dec 2026) from the CoinGecko onchain API
         (<code>generated_at</code> shown above), plus additive measurements: a
@@ -428,10 +429,10 @@
       </details>
 
       <details class="appendix-details">
-        <summary><span class="appendix-title">Definitions, sample sizes, endpoints &amp; comparisons</span><span class="appendix-hint">AfterLaunch / MemeFees, threshold sensitivity</span></summary>
+        <summary><span class="appendix-title">Definitions and comparisons</span><span class="appendix-hint">AfterLaunch / MemeFees, threshold sensitivity</span></summary>
       <div class="method-grid">
         <div class="method-card">
-          <h3>How this differs from AfterLaunch</h3>
+          <h3>AfterLaunch</h3>
           <p>AfterLaunch answers 7/30-day survival with true longitudinal follow-up, half-life and
           day-of-death &mdash; we do not replicate that: our re-check is one status per pool
           &asymp;65 hours after Snapshot 1, with no observations in between. Hour Zero asks a narrower question at the
@@ -447,7 +448,7 @@
           yardstick; it is retained for comparability and is <strong>not claimed as novel</strong>.</p>
         </div>
         <div class="method-card">
-          <h3>How this differs from MemeFees</h3>
+          <h3>MemeFees</h3>
           <p>MemeFees reports that 25.8% of graduated tokens (n=64,576, graduations 3 Sep&ndash;8 Dec 2026,
           data version 2026-12-09)
           still trade at or above their graduation market cap 1 hour after graduation. Hour Zero
@@ -482,7 +483,7 @@
               pools at one instant, and the re-check % is the status of the original 489 named
               pools at re-check time (not-found pools would stay in that denominator; there were
               0). Neither is a survival probability S(t): no event times are observed and no
-              censoring framework applies (see &lsquo;What this data cannot prove&rsquo;).</li>
+              censoring framework applies (see &lsquo;What this cannot prove&rsquo;).</li>
           </ul>
         </div>
         <div class="method-card">
@@ -492,12 +493,12 @@
         <div class="method-card">
           <h3>Endpoints used</h3>
           <details class="endpoints-details">
-            <summary id="endpoints-summary">30 megafilter calls &mdash; 6 pages &times; 5 cohorts</summary>
+            <summary id="endpoints-summary">30 megafilter calls</summary>
             <ul id="method-endpoints"></ul>
           </details>
         </div>
         <div class="method-card">
-          <h3>Sensitivity &mdash; the headline depends on its threshold</h3>
+          <h3>Threshold sensitivity</h3>
           <p>Any &ldquo;% alive&rdquo; claim without its threshold is meaningless. Active-Alive share in the
           &asymp;2-min-old cohort (query bin 0&ndash;1h, deduped pools) at different 24h-volume floors, with reserve &ge; $1,000 and
           &ge; 2 trades held fixed:</p>
@@ -544,7 +545,7 @@
       </details>
 
       <details class="appendix-details">
-        <summary><span class="appendix-title">What this data cannot prove</span><span class="appendix-hint">survivorship, causality, slice noise</span></summary>
+        <summary><span class="appendix-title">What this cannot prove</span><span class="appendix-hint">survivorship, causality, slice noise</span></summary>
         <div class="method-card method-card--wide">
         <ul>
           <li><strong>Cross-sectional curve; two-point re-check.</strong> Each Snapshot 1 cohort is a
@@ -607,11 +608,11 @@
   <!-- Appendix: data behind the story, collapsed so the story reads first. -->
   <section id="appendix" aria-labelledby="appendix-heading">
     <div class="wrap">
-      <h2 id="appendix-heading" tabindex="-1">Appendix &mdash; data behind the story</h2>
+      <h2 id="appendix-heading" tabindex="-1">Appendix</h2>
       <p class="section-intro">Provenance, venues and every pool &mdash; accessible, out of the story&rsquo;s way.</p>
   <!-- CoinGecko provenance strip (in the UI, not devtools). -->
       <details class="appendix-details" id="provenance">
-        <summary><span class="appendix-title">Provenance &mdash; CoinGecko</span><span class="appendix-hint">endpoints, fetch status, attribution</span></summary>
+        <summary><span class="appendix-title">Provenance</span><span class="appendix-hint">endpoints, fetch status, attribution</span></summary>
       <dl class="prov-grid">
         <div><dt>Snapshot time</dt><dd id="prov-time">loading&hellip;</dd></div>
         <div><dt>Endpoint(s) actually called</dt><dd id="prov-endpoints">loading&hellip;</dd></div>
@@ -634,7 +635,7 @@
 
   <!-- (c) Venue leaderboard -->
       <details class="appendix-details" id="venues">
-        <summary><span class="appendix-title">Venue leaderboard &mdash; Snapshot 1</span><span class="appendix-hint">share vs share alive, full venue table</span></summary>
+        <summary><span class="appendix-title">Venues</span><span class="appendix-hint">share vs share alive, full venue table</span></summary>
       <p class="venue-disclaimer"><strong>Venue (DEX) is not a launchpad.</strong> &ldquo;Venue&rdquo; means
         the DEX where a pool trades. A launchpad appears here as the DEX its pools trade on; a DEX
         is never claimed to <em>be</em> a launchpad. &ldquo;Launchpad (where known)&rdquo; is a separate,
@@ -647,7 +648,7 @@
         rank&rdquo; with their n visible. A venue percentage is shown only when that venue has
         n&ge;10 in the cohort.</p>
 
-      <h3>Share vs share alive &mdash; benchmark &amp; challengers</h3>
+      <h3>Benchmark and challengers</h3>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Venue leaderboard — scrollable table">
         <table>
           <caption>Benchmark row (Pump.fun bonding curve, venue pump-fun, pinned, not ranked) and challenger venues.
@@ -663,7 +664,7 @@
       </div>
       <p class="chart-note" id="venue-switch-note"></p>
 
-      <h3>Appendix &mdash; full venue table</h3>
+      <h3>All venues</h3>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Full venue table — scrollable table">
         <table class="table--dense">
           <caption>Full venue table, % alive per cohort. A cell shows a % only when that
@@ -683,7 +684,7 @@
 
   <!-- (d) Cohort explorer -->
       <details class="appendix-details" id="explorer">
-        <summary><span class="appendix-title">Cohort explorer &mdash; Snapshot 1</span><span class="appendix-hint">every pool, Solscan links</span></summary>
+        <summary><span class="appendix-title">Every pool</span><span class="appendix-hint">every pool, Solscan links</span></summary>
       <p class="attribution">Market data powered by CoinGecko API</p>
       <p class="section-intro">Every unique pool in the snapshot, youngest first. Pools are
         deduplicated by pool address, keeping the last row per address. The Solscan link opens

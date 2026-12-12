@@ -1052,8 +1052,8 @@
           "Re-check funnel: " + fo.n + " pools re-checked, " + fo.nReserve1k +
           " held reserve at least $1,000, " + fo.nVol10 + " had 24h volume at least $10, " +
           fo.k + " met all three alive criteria.");
-        setText("funnel-subtitle", "Same " + fo.n + " pools, re-checked ≈" +
-          Math.round(extra.followup.hours) + " h later (" + fo.nTx2 + " had ≥2 trades).");
+        setText("funnel-subtitle", "The same pools, about " +
+          Math.round(extra.followup.hours) + " hours on.");
         setText("funnel-source", "Counts meeting each part of the bar (not sequential survivors). Data by CoinGecko API");
       } else {
         funnelEl.innerHTML = '<p class="chart-note">Re-check data could not be loaded; no funnel is shown.</p>';
@@ -1887,25 +1887,22 @@
     }
 
     if (extra && extra.followup) {
-      setText("hero-headline", Math.round(extra.followup.hours) + " hours later, only " +
-        extra.followup.overall.k + " of " + extra.followup.overall.n +
-        " Solana pools still clear the alive bar.");
+      setText("hero-headline", "Only " + extra.followup.overall.k + " of " +
+        extra.followup.overall.n + " pools stayed alive");
     }
     /* Stat row — two clean cards, never a "—" value. */
     if (extra && extra.followup) {
       var so = extra.followup.overall;
       setText("stat-pools", so.k + " of " + so.n);
-      setText("stat-pools-label", "still alive ≈" + Math.round(extra.followup.hours) +
-        " h later (" + ((so.k / so.n) * 100).toFixed(2) + "%, 95% CI " +
-        fmtCI2(wilson(so.k, so.n)) + ")");
+      setText("stat-pools-label", "still alive after about " +
+        Math.round(extra.followup.hours) + " hours");
     } else {
       setText("stat-pools", "n=" + model.pools.length + " pools");
       setText("stat-pools-label", model.rawCount + " raw rows · " + model.uniqueTokens + " tokens");
     }
     if (extra && extra.replication2) {
       setText("stat-cohorts", "Δ1h " + fmtPp(extra.replication2.poolDelta, 2));
-      setText("stat-cohorts-label", "pooled, " + extra.replication2.parts.length +
-        " snapshots · snapshot CI includes 20pp");
+      setText("stat-cohorts-label", "first-hour change, pooled");
     } else if (extra && extra.replication) {
       setText("stat-cohorts", "Δ1h " + extra.replication.delta.toFixed(1) + "pp");
       setText("stat-cohorts-label", "replication 11 Dec · Snapshot 1 Δ1h " +
@@ -1921,9 +1918,7 @@
       var pN = nbh.n + nbh2.n, pE = nbh.enrolK + nbh2.enrolK, pQ = qh.k + qh2.k;
       setText("stat-newborn", ((pE / pN) * 100).toFixed(1) + "% → " +
         ((pQ / pN) * 100).toFixed(1) + "%");
-      setText("stat-newborn-label", pN.toLocaleString("en-US") +
-        " pools, 2 windows +1 h · " +
-        fmtPp((pQ - pE) / pN * 100) + " · pump.fun flat; pumpswap-driven −21pp off it (ex-pumpswap −5.88pp)");
+      setText("stat-newborn-label", "alive after one hour");
     } else {
       setText("stat-newborn", "not loaded");
       setText("stat-newborn-label", "newborn cohort data could not be loaded");
@@ -2113,29 +2108,27 @@
     var titleText, interpText;
     var c01h = cohorts[0], c16h = cohorts[1];
     if (sc.code === "C") {
-      titleText = "No curve measurable in this snapshot";
+      titleText = "No curve to measure";
       interpText = "Fewer than two cohorts have n\u226530, so no curve and no cliff claim can be drawn from this snapshot.";
     } else if (sc.code === "A") {
-      titleText = "First-hour cliff: " + (sc.p01 * 100).toFixed(1) + "% alive at " + c01h.ageShort +
-        " vs " + (sc.p16 * 100).toFixed(1) + "% at " + c16h.ageShort;
+      titleText = "A first-hour cliff";
       interpText = "The drop of " + sc.d1.toFixed(1) + " pp clears the " +
         sc.bar.toFixed(0) + " pp bar with non-overlapping Wilson 95% CIs \u2014 a cross-sectional " +
         "difference between different pools, not proof that any individual pool loses liquidity in its first hour.";
     } else if (sc.code === "B1") {
       var p01b = pctOf(c01h), p16b = pctOf(c16h);
-      titleText = "No first-hour cliff \u2014 " + p01b.toFixed(1) + "% alive at " + c01h.ageShort +
-        " vs " + p16b.toFixed(1) + "% at " + c16h.ageShort;
+      titleText = "No first-hour cliff";
       interpText = "No first-hour cliff: \u0394" + Math.abs(p01b - p16b).toFixed(1) +
         "pp with overlapping Wilson 95% CIs, below the " + sc.bar.toFixed(0) +
         "pp detection bar. The profile then rises before the qualified oldest slice \u2014 " +
         "birth-slice noise, not a smooth decay.";
     } else {
-      titleText = "No detectable cliff or decline in this snapshot";
+      titleText = "No cliff detected";
       interpText = "No detectable cliff or decline: the share alive at each age is statistically indistinguishable at these sample sizes.";
     }
     setText("chart-action-title", titleText);
-    setText("chart-subtitle", "Snapshot 1 \u00B7 share alive (%) by actual pool age at snapshot \u00B7 five birth slices, not five age ranges \u00B7 y-axis 0\u201380% \u00B7 n=" +
-      model.pools.length + " pools");
+    setText("chart-subtitle", "Share alive by measured pool age. Five birth slices, not age ranges; n=" +
+      model.pools.length + ".");
     setText("chart-source", "Snapshot 1 \u00B7 " + fmtSnapshotStamp(model.data.generated_at).replace("Snapshot ","") + " \u00B7 Data by CoinGecko API");
     setText("reading-definition",
       "Alive means a pool held at least $1,000 of liquidity and at least $10 of 24h volume across at least 2 trades at snapshot time.");
