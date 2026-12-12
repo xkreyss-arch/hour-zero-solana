@@ -1,26 +1,29 @@
-/* Hour Zero — light theme (warm paper), system fonts only, no external dependencies.
- * Palette: warm paper background, dark ink text, hairline dividers, near-zero
- * radius. Colour discipline: green is the "alive" series ONLY (darkened for a
- * light background); amber is the qualified/threshold state ONLY (7–30d point,
- * SAMPLE badge, warnings). Every text colour is ≥4.5:1 on every background it
- * sits on (computed, see verification report). */
+/* Hour Zero — light theme (soft slate blue-grey, user-chosen sample C,
+ * 12 Dec 2026), system fonts only, no external dependencies.
+ * Palette: slate-tinted background, white cards, blue-grey hairlines,
+ * near-zero radius. Colour discipline: green is the "alive" series ONLY
+ * (darkened for a light background); amber is the qualified/threshold
+ * state ONLY (7–30d point, SAMPLE badge, warnings). Every text colour is
+ * ≥4.5:1 on every background it sits on (computed: worst case across
+ * bg/panel/panel-2 — text 12.92, muted 6.00, accent 5.23, link 6.62,
+ * amber 6.20). */
 :root {
-  --bg: #f6f3ec;        /* warm paper */
+  --bg: #edf1f6;        /* soft slate */
   --panel: #ffffff;
-  --panel-2: #efeadd;
-  --border: #d9d2c2;    /* hairline */
-  --text: #211d18;      /* dark ink — 15.12:1 on bg, 16.75:1 on panel */
-  --muted: #5d564a;     /* 6.54:1 on bg, 7.25:1 on panel, 6.04:1 on panel-2 */
-  --accent: #006b43;    /* Solana green, darkened — "alive" ONLY (5.95:1 on bg, 6.60:1 on panel) */
-  --accent-3: #1d4fa1;  /* links — 7.06:1 on bg, 7.82:1 on panel */
-  --danger: #b3261e;    /* negative price change — 5.90:1 on bg, 6.54:1 on panel */
+  --panel-2: #dde6f0;
+  --border: #b8c7d8;    /* blue-grey hairline */
+  --text: #15212e;      /* slate ink — 14.36:1 on bg, 16.29:1 on panel */
+  --muted: #42566b;     /* 6.67:1 on bg, 7.57:1 on panel, 6.00:1 on panel-2 */
+  --accent: #006b43;    /* Solana green, darkened — "alive" ONLY (5.81:1 on bg, 6.60:1 on panel) */
+  --accent-3: #1a4a9e;  /* links — 7.36:1 on bg, 8.34:1 on panel */
+  --danger: #b3261e;    /* negative price change — 5.76:1 on bg, 6.54:1 on panel */
   --tier: #7a879c;      /* demoted reserve-tier lines: one grey, dash varies (graphics only, 3.64:1 on panel) */
   --warn-bg: #fdf0c8;
   --warn-border: #a67c00;
-  --warn-text: #6d4c00; /* amber, darkened — qualified/threshold ONLY (7.06:1 on bg, 7.82:1 on panel) */
+  --warn-text: #6d4c00; /* amber, darkened — qualified/threshold ONLY (6.90:1 on bg, 7.82:1 on panel) */
   --error-bg: #fdecea;
   --error-border: #e0a49e;
-  --error-text: #8f1d1d; /* 8.02:1 on bg, 7.78:1 on error-bg */
+  --error-text: #8f1d1d; /* 7.84:1 on bg, 7.78:1 on error-bg */
   --ink: #1a1714;
   --radius: 2px;
   --max-width: 1080px;
@@ -41,7 +44,7 @@ body {
 }
 
 /* Visible keyboard focus everywhere (WCAG 2.4.7, 2.4.11). Ink outline:
-   15.12:1 on bg, 16.75:1 on panel — well above the 3:1 minimum. */
+   14.36:1 on bg, 16.29:1 on panel — well above the 3:1 minimum. */
 :focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;
