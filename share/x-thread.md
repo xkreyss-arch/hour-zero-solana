@@ -14,10 +14,11 @@ Data by CoinGecko API.
 297/489 held ≥$1k — activity didn't. Pool status at re-check, not token
 survival. [attach: chart-funnel.png]
 
-**2/** Is there a first-hour cliff? Five snapshots: Δ1h +12.0 / 0.0 / 0.0 /
-0.0 / +20.45pp, pooled +6.63pp. Honest caveat: one refresh itself hit
-the 20pp bar — birth-slice noise is real; the snapshot-level interval
-(−5.2 to +18.1pp) excludes 20pp but is fragile. [attach: chart-forest.png]
+**2/** Is there a first-hour cliff? Six snapshots as of 13 Dec: Δ1h +12.0 /
+0.0 / 0.0 / 0.0 / +20.45 / −1.82pp, pooled +4.91pp. Honest caveat: one
+refresh itself hit the 20pp bar — birth-slice noise is real; the
+snapshot-level interval (−4.4 to +14.6pp) excludes 20pp but is fragile.
+[attach: chart-forest.png]
 
 **3/** So we followed the same pools: 1,000 newborn pools, two windows on
 12 Dec, enrolment → +1h: 47.6%→45.0% and 50.2%→46.0% (paired −2.6/−4.2pp,

@@ -13,8 +13,9 @@
 # 297 pools >=$1k, median reserve $1,302, median volume/trades zero;
 # 58 vs 46 overlapping intervals, 69 at 6h = birth-minute noise; first-hour
 # gap zero in both replications and first refresh, +20.45pp in the
-# second refresh (12 Dec 15:44 UTC); pooled five snapshots +6.63pp,
-# snapshot-level t-interval -5.15 to +18.13pp excludes 20pp but one
+# second refresh (12 Dec 15:44 UTC), -1.82pp in the third (19:55 UTC);
+# pooled six snapshots +4.91pp as of 13 Dec, t-interval -4.39 to
+# +14.60pp excludes 20pp but one
 # snapshot hit the bar — birth-slice noise is real;
 # newborn 500x2: 47.6->45.0, 50.2->46.0, pooled -3.4, pump.fun flat,
 # off pump.fun -21; age grid flat 19min-16h, lower at 24h; sensitivity
@@ -46,7 +47,7 @@ First snapshot: 58% alive at two minutes old, 46% at one hour. That looks like a
 Then we followed the same pools. 65 hours later, all 489 were still listed — but only four, 0.82%, still cleared the bar. The money mostly stayed: 297 pools still held $1,000 or more, median reserve $1,302. What stopped was trading. Median volume: zero. Median trades: zero.
 
 ## Beat 5 — replications + honest caveat (v7 audio 17.7s)
-We repeated the first-hour test again and again. Three times, the gap was exactly zero. Then one refresh jumped to plus 20.5 points. Pool all five snapshots and you get plus 6.6 — but that average hides how much birth slices vary. Honestly, one snapshot hit the cliff bar. So we tested the same pools directly.
+We repeated the first-hour test again and again. Three times, the gap was exactly zero. Then one refresh jumped to plus 20.5 points, and the next came back at minus 1.8. Pool all six snapshots and you get plus 4.9 — but that average hides how much birth slices vary. Honestly, one snapshot hit the cliff bar. So we tested the same pools directly.
 
 ## Beat 6 — newborn cohorts, venue split (v7 audio 17.9s)
 We enrolled 500 newborn pools, twice, and rechecked each one an hour later. First run: 47.6% alive, then 45%. Second: 50.2%, then 46%. Pooled, that's minus 3.4 points — flat on pump.fun, but down 21 points everywhere else.
