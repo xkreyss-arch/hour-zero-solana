@@ -9,6 +9,7 @@
 | `replication-20261211T182212Z.json` | Replication snapshot (11 Dec 2026 18:22 UTC), identical collector logic to Snapshot 1, 467 pools with `cohort_id` per pool + Wilson CIs. Mirrored to `site/data/`. Raw: `raw/replication-20261211T182212Z.json` (600 rows). |
 | `snapshots/<UTC-timestamp>.json` | Dated copy of every snapshot ever generated (same content as `latest.json` at that time). |
 | `raw/<UTC-timestamp>.json` | The raw API response objects the snapshot was computed from — every figure in `latest.json` traces back to these. `{"generated_at", "source", "count", "data": [...]}`. |
+| `methodology-robustness.json` | Post-hoc robustness pack (13 Dec 2026, 0 API calls): 80 alive-bar definitions over the paired newborn cohorts + 65h re-check, venue DiD permutation/bootstrap/cluster-bootstrap, fragility flips, Holm-adjusted McNemar family. Derived from per-pool rows by `scripts/methodology_robustness.py`; independent recount `scripts/verify_methodology.py`; mirrored to `site/data/`. Designed after the headlines were known — descriptive, not confirmatory. |
 
 ## Current snapshot
 

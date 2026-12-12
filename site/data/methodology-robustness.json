@@ -1,0 +1,3690 @@
+{
+  "kind": "methodology_robustness",
+  "generated_at": "2026-12-12T20:50:14Z",
+  "generated_at_wib": "2026-12-13T03:50:14+07:00",
+  "api_calls_this_run": 0,
+  "liveness": "derived_analysis_of_static_snapshots_not_live",
+  "headline_definition": "Active-Alive = reserve >= $1,000 AND volume_h24 >= $10 AND tx_count_h24 >= 2, recomputed from per-pool numeric fields; stored flags ignored; missing numeric field counts as not alive, pool kept in denominator",
+  "post_hoc_disclosure": "This robustness pack was designed after the headline results were known (13 Dec). It describes how much the conclusions move under other bars/tests; it is not a pre-registered confirmatory analysis and must not be quoted as one.",
+  "inputs": {
+    "data/newborn-enrol-20261212T062941Z.json": "90546e7f162a83c6d5cb6ea71ce65913cb969f0ff36a4bbb9fd483ebedb0c66b",
+    "data/newborn-requery-1h-20261212T072943Z.json": "2128f9038dc077d08f9d4c115fc9950bf3dfe2e02503b50f69eb4f0a34353c37",
+    "data/newborn2-enrol-20261212T083600Z.json": "56b8806dd3dd0a6e24364ab253a22177b44a43b8b0e178a389d601115f80a02a",
+    "data/newborn2-requery-1h-20261212T093608Z.json": "cdfa46c97d166b1d3cf0f7e0d6b4075c1cbd9661d80bdde6f3f9d1b9baa3f5ff",
+    "data/followup-20261211T181545Z.json": "574523cf870411a96dcde4115ec7fa5d1f84a358dfad5d1a5d860f551160a9c1",
+    "data/latest.json": "59aeac036e94132c3e6fd04d462d466aa358501469aa9d17371905cbca5dcf87"
+  },
+  "n_newborn_pools": 1000,
+  "n_base_token_clusters": 951,
+  "n_pools_in_multi_pool_clusters": 80,
+  "threshold_grid": [
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 791,
+          "k_requery_1h": 746,
+          "delta_pp": -4.5
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 722,
+          "k_requery_1h": 712,
+          "delta_pp": -1.19
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 69,
+          "k_requery_1h": 34,
+          "delta_pp": -21.6
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 21,
+          "delta_pp": -35.06
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 21,
+          "k_requery_1h": 13,
+          "delta_pp": -9.41
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.41,
+      "did_ex_pumpswap_minus_pump_pp": -8.22,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 26
+      }
+    },
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 741,
+          "k_requery_1h": 708,
+          "delta_pp": -3.3
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 675,
+          "k_requery_1h": 675,
+          "delta_pp": 0.0
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 66,
+          "k_requery_1h": 33,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 21,
+          "delta_pp": -35.06
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 18,
+          "k_requery_1h": 12,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.37,
+      "did_ex_pumpswap_minus_pump_pp": -7.06,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 14
+      }
+    },
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 645,
+          "k_requery_1h": 617,
+          "delta_pp": -2.8
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 580,
+          "k_requery_1h": 585,
+          "delta_pp": 0.6
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 65,
+          "k_requery_1h": 32,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 21,
+          "delta_pp": -35.06
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 17,
+          "k_requery_1h": 11,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.97,
+      "did_ex_pumpswap_minus_pump_pp": -7.66,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 7
+      }
+    },
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 559,
+          "k_requery_1h": 539,
+          "delta_pp": -2.0
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 497,
+          "k_requery_1h": 508,
+          "delta_pp": 1.31
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 62,
+          "k_requery_1h": 31,
+          "delta_pp": -19.14
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 47,
+          "k_requery_1h": 21,
+          "delta_pp": -33.77
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 15,
+          "k_requery_1h": 10,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.45,
+      "did_ex_pumpswap_minus_pump_pp": -7.19,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 701,
+          "k_requery_1h": 667,
+          "delta_pp": -3.4
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 635,
+          "k_requery_1h": 634,
+          "delta_pp": -0.12
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 66,
+          "k_requery_1h": 33,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 21,
+          "delta_pp": -35.06
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 18,
+          "k_requery_1h": 12,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.25,
+      "did_ex_pumpswap_minus_pump_pp": -6.94,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 698,
+          "k_requery_1h": 666,
+          "delta_pp": -3.2
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 632,
+          "k_requery_1h": 633,
+          "delta_pp": 0.12
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 66,
+          "k_requery_1h": 33,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 21,
+          "delta_pp": -35.06
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 18,
+          "k_requery_1h": 12,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.49,
+      "did_ex_pumpswap_minus_pump_pp": -7.18,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 635,
+          "k_requery_1h": 608,
+          "delta_pp": -2.7
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 570,
+          "k_requery_1h": 576,
+          "delta_pp": 0.72
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 65,
+          "k_requery_1h": 32,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 21,
+          "delta_pp": -35.06
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 17,
+          "k_requery_1h": 11,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.09,
+      "did_ex_pumpswap_minus_pump_pp": -7.78,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 557,
+          "k_requery_1h": 535,
+          "delta_pp": -2.2
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 495,
+          "k_requery_1h": 504,
+          "delta_pp": 1.07
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 62,
+          "k_requery_1h": 31,
+          "delta_pp": -19.14
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 47,
+          "k_requery_1h": 21,
+          "delta_pp": -33.77
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 15,
+          "k_requery_1h": 10,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.21,
+      "did_ex_pumpswap_minus_pump_pp": -6.95,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 432,
+          "k_requery_1h": 403,
+          "delta_pp": -2.9
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 368,
+          "k_requery_1h": 371,
+          "delta_pp": 0.36
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 64,
+          "k_requery_1h": 32,
+          "delta_pp": -19.75
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 21,
+          "delta_pp": -35.06
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 16,
+          "k_requery_1h": 11,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.11,
+      "did_ex_pumpswap_minus_pump_pp": -6.24,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 432,
+          "k_requery_1h": 403,
+          "delta_pp": -2.9
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 368,
+          "k_requery_1h": 371,
+          "delta_pp": 0.36
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 64,
+          "k_requery_1h": 32,
+          "delta_pp": -19.75
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 21,
+          "delta_pp": -35.06
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 16,
+          "k_requery_1h": 11,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.11,
+      "did_ex_pumpswap_minus_pump_pp": -6.24,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 408,
+          "k_requery_1h": 381,
+          "delta_pp": -2.7
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 344,
+          "k_requery_1h": 350,
+          "delta_pp": 0.72
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 64,
+          "k_requery_1h": 31,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 21,
+          "delta_pp": -35.06
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 16,
+          "k_requery_1h": 10,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.09,
+      "did_ex_pumpswap_minus_pump_pp": -7.78,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 380,
+          "k_requery_1h": 357,
+          "delta_pp": -2.3
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 318,
+          "k_requery_1h": 326,
+          "delta_pp": 0.95
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 62,
+          "k_requery_1h": 31,
+          "delta_pp": -19.14
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 47,
+          "k_requery_1h": 21,
+          "delta_pp": -33.77
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 15,
+          "k_requery_1h": 10,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.09,
+      "did_ex_pumpswap_minus_pump_pp": -6.83,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 248,
+          "k_requery_1h": 222,
+          "delta_pp": -2.6
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 186,
+          "k_requery_1h": 193,
+          "delta_pp": 0.84
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 62,
+          "k_requery_1h": 29,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 21,
+          "delta_pp": -35.06
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 14,
+          "k_requery_1h": 8,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.21,
+      "did_ex_pumpswap_minus_pump_pp": -7.9,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 248,
+          "k_requery_1h": 222,
+          "delta_pp": -2.6
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 186,
+          "k_requery_1h": 193,
+          "delta_pp": 0.84
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 62,
+          "k_requery_1h": 29,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 21,
+          "delta_pp": -35.06
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 14,
+          "k_requery_1h": 8,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.21,
+      "did_ex_pumpswap_minus_pump_pp": -7.9,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 245,
+          "k_requery_1h": 220,
+          "delta_pp": -2.5
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 183,
+          "k_requery_1h": 191,
+          "delta_pp": 0.95
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 62,
+          "k_requery_1h": 29,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 21,
+          "delta_pp": -35.06
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 14,
+          "k_requery_1h": 8,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.32,
+      "did_ex_pumpswap_minus_pump_pp": -8.01,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 100.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 244,
+          "k_requery_1h": 220,
+          "delta_pp": -2.4
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 183,
+          "k_requery_1h": 191,
+          "delta_pp": 0.95
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 61,
+          "k_requery_1h": 29,
+          "delta_pp": -19.75
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 47,
+          "k_requery_1h": 21,
+          "delta_pp": -33.77
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 14,
+          "k_requery_1h": 8,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.7,
+      "did_ex_pumpswap_minus_pump_pp": -8.01,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 658,
+          "k_requery_1h": 606,
+          "delta_pp": -5.2
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 590,
+          "k_requery_1h": 575,
+          "delta_pp": -1.79
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 68,
+          "k_requery_1h": 31,
+          "delta_pp": -22.84
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 20,
+          "k_requery_1h": 12,
+          "delta_pp": -9.41
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.05,
+      "did_ex_pumpswap_minus_pump_pp": -7.62,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 26
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 608,
+          "k_requery_1h": 568,
+          "delta_pp": -4.0
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 543,
+          "k_requery_1h": 538,
+          "delta_pp": -0.6
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 65,
+          "k_requery_1h": 30,
+          "delta_pp": -21.6
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 17,
+          "k_requery_1h": 11,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.0,
+      "did_ex_pumpswap_minus_pump_pp": -6.46,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 14
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 512,
+          "k_requery_1h": 477,
+          "delta_pp": -3.5
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 448,
+          "k_requery_1h": 448,
+          "delta_pp": 0.0
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 64,
+          "k_requery_1h": 29,
+          "delta_pp": -21.6
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 16,
+          "k_requery_1h": 10,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.6,
+      "did_ex_pumpswap_minus_pump_pp": -7.06,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 7
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 428,
+          "k_requery_1h": 404,
+          "delta_pp": -2.4
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 367,
+          "k_requery_1h": 376,
+          "delta_pp": 1.07
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 61,
+          "k_requery_1h": 28,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 47,
+          "k_requery_1h": 19,
+          "delta_pp": -36.36
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 14,
+          "k_requery_1h": 9,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.44,
+      "did_ex_pumpswap_minus_pump_pp": -6.95,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 572,
+          "k_requery_1h": 532,
+          "delta_pp": -4.0
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 507,
+          "k_requery_1h": 502,
+          "delta_pp": -0.6
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 65,
+          "k_requery_1h": 30,
+          "delta_pp": -21.6
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 17,
+          "k_requery_1h": 11,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.0,
+      "did_ex_pumpswap_minus_pump_pp": -6.46,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 569,
+          "k_requery_1h": 531,
+          "delta_pp": -3.8
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 504,
+          "k_requery_1h": 501,
+          "delta_pp": -0.36
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 65,
+          "k_requery_1h": 30,
+          "delta_pp": -21.6
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 17,
+          "k_requery_1h": 11,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.24,
+      "did_ex_pumpswap_minus_pump_pp": -6.7,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 506,
+          "k_requery_1h": 473,
+          "delta_pp": -3.3
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 442,
+          "k_requery_1h": 444,
+          "delta_pp": 0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 64,
+          "k_requery_1h": 29,
+          "delta_pp": -21.6
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 16,
+          "k_requery_1h": 10,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.84,
+      "did_ex_pumpswap_minus_pump_pp": -7.3,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 428,
+          "k_requery_1h": 404,
+          "delta_pp": -2.4
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 367,
+          "k_requery_1h": 376,
+          "delta_pp": 1.07
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 61,
+          "k_requery_1h": 28,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 47,
+          "k_requery_1h": 19,
+          "delta_pp": -36.36
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 14,
+          "k_requery_1h": 9,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.44,
+      "did_ex_pumpswap_minus_pump_pp": -6.95,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 359,
+          "k_requery_1h": 328,
+          "delta_pp": -3.1
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 296,
+          "k_requery_1h": 299,
+          "delta_pp": 0.36
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 63,
+          "k_requery_1h": 29,
+          "delta_pp": -20.99
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 15,
+          "k_requery_1h": 10,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.35,
+      "did_ex_pumpswap_minus_pump_pp": -6.24,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 359,
+          "k_requery_1h": 328,
+          "delta_pp": -3.1
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 296,
+          "k_requery_1h": 299,
+          "delta_pp": 0.36
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 63,
+          "k_requery_1h": 29,
+          "delta_pp": -20.99
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 15,
+          "k_requery_1h": 10,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.35,
+      "did_ex_pumpswap_minus_pump_pp": -6.24,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 335,
+          "k_requery_1h": 306,
+          "delta_pp": -2.9
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 272,
+          "k_requery_1h": 278,
+          "delta_pp": 0.72
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 63,
+          "k_requery_1h": 28,
+          "delta_pp": -21.6
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 15,
+          "k_requery_1h": 9,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -22.32,
+      "did_ex_pumpswap_minus_pump_pp": -7.78,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 307,
+          "k_requery_1h": 283,
+          "delta_pp": -2.4
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 246,
+          "k_requery_1h": 255,
+          "delta_pp": 1.07
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 61,
+          "k_requery_1h": 28,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 47,
+          "k_requery_1h": 19,
+          "delta_pp": -36.36
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 14,
+          "k_requery_1h": 9,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.44,
+      "did_ex_pumpswap_minus_pump_pp": -6.95,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 219,
+          "k_requery_1h": 193,
+          "delta_pp": -2.6
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 158,
+          "k_requery_1h": 167,
+          "delta_pp": 1.07
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 61,
+          "k_requery_1h": 26,
+          "delta_pp": -21.6
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 13,
+          "k_requery_1h": 7,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -22.67,
+      "did_ex_pumpswap_minus_pump_pp": -8.13,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 219,
+          "k_requery_1h": 193,
+          "delta_pp": -2.6
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 158,
+          "k_requery_1h": 167,
+          "delta_pp": 1.07
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 61,
+          "k_requery_1h": 26,
+          "delta_pp": -21.6
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 13,
+          "k_requery_1h": 7,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -22.67,
+      "did_ex_pumpswap_minus_pump_pp": -8.13,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 216,
+          "k_requery_1h": 191,
+          "delta_pp": -2.5
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 155,
+          "k_requery_1h": 165,
+          "delta_pp": 1.19
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 61,
+          "k_requery_1h": 26,
+          "delta_pp": -21.6
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 13,
+          "k_requery_1h": 7,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -22.79,
+      "did_ex_pumpswap_minus_pump_pp": -8.25,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 500.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 215,
+          "k_requery_1h": 191,
+          "delta_pp": -2.4
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 155,
+          "k_requery_1h": 165,
+          "delta_pp": 1.19
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 60,
+          "k_requery_1h": 26,
+          "delta_pp": -20.99
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 47,
+          "k_requery_1h": 19,
+          "delta_pp": -36.36
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 13,
+          "k_requery_1h": 7,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -22.18,
+      "did_ex_pumpswap_minus_pump_pp": -8.25,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 572,
+          "k_requery_1h": 525,
+          "delta_pp": -4.7
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 505,
+          "k_requery_1h": 494,
+          "delta_pp": -1.31
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 67,
+          "k_requery_1h": 31,
+          "delta_pp": -22.22
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 19,
+          "k_requery_1h": 12,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.91,
+      "did_ex_pumpswap_minus_pump_pp": -6.93,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 26
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 522,
+          "k_requery_1h": 487,
+          "delta_pp": -3.5
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 458,
+          "k_requery_1h": 457,
+          "delta_pp": -0.12
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 64,
+          "k_requery_1h": 30,
+          "delta_pp": -20.99
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 16,
+          "k_requery_1h": 11,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.87,
+      "did_ex_pumpswap_minus_pump_pp": -5.76,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 14
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 436,
+          "k_requery_1h": 406,
+          "delta_pp": -3.0
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 373,
+          "k_requery_1h": 377,
+          "delta_pp": 0.48
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 63,
+          "k_requery_1h": 29,
+          "delta_pp": -20.99
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 15,
+          "k_requery_1h": 10,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.47,
+      "did_ex_pumpswap_minus_pump_pp": -6.36,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 7
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 364,
+          "k_requery_1h": 340,
+          "delta_pp": -2.4
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 303,
+          "k_requery_1h": 312,
+          "delta_pp": 1.07
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 61,
+          "k_requery_1h": 28,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 47,
+          "k_requery_1h": 19,
+          "delta_pp": -36.36
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 14,
+          "k_requery_1h": 9,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.44,
+      "did_ex_pumpswap_minus_pump_pp": -6.95,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 492,
+          "k_requery_1h": 456,
+          "delta_pp": -3.6
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 428,
+          "k_requery_1h": 426,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 64,
+          "k_requery_1h": 30,
+          "delta_pp": -20.99
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 16,
+          "k_requery_1h": 11,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.75,
+      "did_ex_pumpswap_minus_pump_pp": -5.64,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 489,
+          "k_requery_1h": 455,
+          "delta_pp": -3.4
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 425,
+          "k_requery_1h": 425,
+          "delta_pp": 0.0
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 64,
+          "k_requery_1h": 30,
+          "delta_pp": -20.99
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 16,
+          "k_requery_1h": 11,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.99,
+      "did_ex_pumpswap_minus_pump_pp": -5.88,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 431,
+          "k_requery_1h": 402,
+          "delta_pp": -2.9
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 368,
+          "k_requery_1h": 373,
+          "delta_pp": 0.6
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 63,
+          "k_requery_1h": 29,
+          "delta_pp": -20.99
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 15,
+          "k_requery_1h": 10,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.59,
+      "did_ex_pumpswap_minus_pump_pp": -6.48,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 364,
+          "k_requery_1h": 340,
+          "delta_pp": -2.4
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 303,
+          "k_requery_1h": 312,
+          "delta_pp": 1.07
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 61,
+          "k_requery_1h": 28,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 47,
+          "k_requery_1h": 19,
+          "delta_pp": -36.36
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 14,
+          "k_requery_1h": 9,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.44,
+      "did_ex_pumpswap_minus_pump_pp": -6.95,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 325,
+          "k_requery_1h": 293,
+          "delta_pp": -3.2
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 263,
+          "k_requery_1h": 264,
+          "delta_pp": 0.12
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 62,
+          "k_requery_1h": 29,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 14,
+          "k_requery_1h": 10,
+          "delta_pp": -4.71
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.49,
+      "did_ex_pumpswap_minus_pump_pp": -4.83,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 325,
+          "k_requery_1h": 293,
+          "delta_pp": -3.2
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 263,
+          "k_requery_1h": 264,
+          "delta_pp": 0.12
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 62,
+          "k_requery_1h": 29,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 14,
+          "k_requery_1h": 10,
+          "delta_pp": -4.71
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.49,
+      "did_ex_pumpswap_minus_pump_pp": -4.83,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 303,
+          "k_requery_1h": 274,
+          "delta_pp": -2.9
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 241,
+          "k_requery_1h": 246,
+          "delta_pp": 0.6
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 62,
+          "k_requery_1h": 28,
+          "delta_pp": -20.99
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 14,
+          "k_requery_1h": 9,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.59,
+      "did_ex_pumpswap_minus_pump_pp": -6.48,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 281,
+          "k_requery_1h": 255,
+          "delta_pp": -2.6
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 220,
+          "k_requery_1h": 227,
+          "delta_pp": 0.84
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 61,
+          "k_requery_1h": 28,
+          "delta_pp": -20.37
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 47,
+          "k_requery_1h": 19,
+          "delta_pp": -36.36
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 14,
+          "k_requery_1h": 9,
+          "delta_pp": -5.88
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.21,
+      "did_ex_pumpswap_minus_pump_pp": -6.72,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 215,
+          "k_requery_1h": 188,
+          "delta_pp": -2.7
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 154,
+          "k_requery_1h": 162,
+          "delta_pp": 0.95
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 61,
+          "k_requery_1h": 26,
+          "delta_pp": -21.6
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 13,
+          "k_requery_1h": 7,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -22.55,
+      "did_ex_pumpswap_minus_pump_pp": -8.01,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 215,
+          "k_requery_1h": 188,
+          "delta_pp": -2.7
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 154,
+          "k_requery_1h": 162,
+          "delta_pp": 0.95
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 61,
+          "k_requery_1h": 26,
+          "delta_pp": -21.6
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 13,
+          "k_requery_1h": 7,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -22.55,
+      "did_ex_pumpswap_minus_pump_pp": -8.01,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 212,
+          "k_requery_1h": 186,
+          "delta_pp": -2.6
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 151,
+          "k_requery_1h": 160,
+          "delta_pp": 1.07
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 61,
+          "k_requery_1h": 26,
+          "delta_pp": -21.6
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 48,
+          "k_requery_1h": 19,
+          "delta_pp": -37.66
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 13,
+          "k_requery_1h": 7,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -22.67,
+      "did_ex_pumpswap_minus_pump_pp": -8.13,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 1000.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 211,
+          "k_requery_1h": 186,
+          "delta_pp": -2.5
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 151,
+          "k_requery_1h": 160,
+          "delta_pp": 1.07
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 60,
+          "k_requery_1h": 26,
+          "delta_pp": -20.99
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 47,
+          "k_requery_1h": 19,
+          "delta_pp": -36.36
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 13,
+          "k_requery_1h": 7,
+          "delta_pp": -7.06
+        }
+      },
+      "did_non_pump_minus_pump_pp": -22.06,
+      "did_ex_pumpswap_minus_pump_pp": -8.13,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 175,
+          "k_requery_1h": 117,
+          "delta_pp": -5.8
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 116,
+          "k_requery_1h": 97,
+          "delta_pp": -2.27
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 59,
+          "k_requery_1h": 20,
+          "delta_pp": -24.07
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 15,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 13,
+          "k_requery_1h": 5,
+          "delta_pp": -9.41
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.8,
+      "did_ex_pumpswap_minus_pump_pp": -7.14,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 4
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 175,
+          "k_requery_1h": 117,
+          "delta_pp": -5.8
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 116,
+          "k_requery_1h": 97,
+          "delta_pp": -2.27
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 59,
+          "k_requery_1h": 20,
+          "delta_pp": -24.07
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 15,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 13,
+          "k_requery_1h": 5,
+          "delta_pp": -9.41
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.8,
+      "did_ex_pumpswap_minus_pump_pp": -7.14,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 167,
+          "k_requery_1h": 114,
+          "delta_pp": -5.3
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 109,
+          "k_requery_1h": 94,
+          "delta_pp": -1.79
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 58,
+          "k_requery_1h": 20,
+          "delta_pp": -23.46
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 15,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 12,
+          "k_requery_1h": 5,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.67,
+      "did_ex_pumpswap_minus_pump_pp": -6.45,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 156,
+          "k_requery_1h": 103,
+          "delta_pp": -5.3
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 99,
+          "k_requery_1h": 83,
+          "delta_pp": -1.91
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 57,
+          "k_requery_1h": 20,
+          "delta_pp": -22.84
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 45,
+          "k_requery_1h": 15,
+          "delta_pp": -38.96
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 12,
+          "k_requery_1h": 5,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.93,
+      "did_ex_pumpswap_minus_pump_pp": -6.33,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 2
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 171,
+          "k_requery_1h": 116,
+          "delta_pp": -5.5
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 112,
+          "k_requery_1h": 96,
+          "delta_pp": -1.91
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 59,
+          "k_requery_1h": 20,
+          "delta_pp": -24.07
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 15,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 13,
+          "k_requery_1h": 5,
+          "delta_pp": -9.41
+        }
+      },
+      "did_non_pump_minus_pump_pp": -22.16,
+      "did_ex_pumpswap_minus_pump_pp": -7.5,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 171,
+          "k_requery_1h": 116,
+          "delta_pp": -5.5
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 112,
+          "k_requery_1h": 96,
+          "delta_pp": -1.91
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 59,
+          "k_requery_1h": 20,
+          "delta_pp": -24.07
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 15,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 13,
+          "k_requery_1h": 5,
+          "delta_pp": -9.41
+        }
+      },
+      "did_non_pump_minus_pump_pp": -22.16,
+      "did_ex_pumpswap_minus_pump_pp": -7.5,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 166,
+          "k_requery_1h": 114,
+          "delta_pp": -5.2
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 108,
+          "k_requery_1h": 94,
+          "delta_pp": -1.67
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 58,
+          "k_requery_1h": 20,
+          "delta_pp": -23.46
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 15,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 12,
+          "k_requery_1h": 5,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.79,
+      "did_ex_pumpswap_minus_pump_pp": -6.57,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 156,
+          "k_requery_1h": 103,
+          "delta_pp": -5.3
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 99,
+          "k_requery_1h": 83,
+          "delta_pp": -1.91
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 57,
+          "k_requery_1h": 20,
+          "delta_pp": -22.84
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 45,
+          "k_requery_1h": 15,
+          "delta_pp": -38.96
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 12,
+          "k_requery_1h": 5,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -20.93,
+      "did_ex_pumpswap_minus_pump_pp": -6.33,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 2
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 136,
+          "k_requery_1h": 82,
+          "delta_pp": -5.4
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 78,
+          "k_requery_1h": 62,
+          "delta_pp": -1.91
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 58,
+          "k_requery_1h": 20,
+          "delta_pp": -23.46
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 15,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 12,
+          "k_requery_1h": 5,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.55,
+      "did_ex_pumpswap_minus_pump_pp": -6.33,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 136,
+          "k_requery_1h": 82,
+          "delta_pp": -5.4
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 78,
+          "k_requery_1h": 62,
+          "delta_pp": -1.91
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 58,
+          "k_requery_1h": 20,
+          "delta_pp": -23.46
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 15,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 12,
+          "k_requery_1h": 5,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.55,
+      "did_ex_pumpswap_minus_pump_pp": -6.33,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 132,
+          "k_requery_1h": 80,
+          "delta_pp": -5.2
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 74,
+          "k_requery_1h": 60,
+          "delta_pp": -1.67
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 58,
+          "k_requery_1h": 20,
+          "delta_pp": -23.46
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 15,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 12,
+          "k_requery_1h": 5,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.79,
+      "did_ex_pumpswap_minus_pump_pp": -6.57,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 3
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 129,
+          "k_requery_1h": 77,
+          "delta_pp": -5.2
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 72,
+          "k_requery_1h": 57,
+          "delta_pp": -1.79
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 57,
+          "k_requery_1h": 20,
+          "delta_pp": -22.84
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 45,
+          "k_requery_1h": 15,
+          "delta_pp": -38.96
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 12,
+          "k_requery_1h": 5,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.05,
+      "did_ex_pumpswap_minus_pump_pp": -6.45,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 2
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 105,
+          "k_requery_1h": 51,
+          "delta_pp": -5.4
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 48,
+          "k_requery_1h": 33,
+          "delta_pp": -1.79
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 57,
+          "k_requery_1h": 18,
+          "delta_pp": -24.07
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 15,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 11,
+          "k_requery_1h": 3,
+          "delta_pp": -9.41
+        }
+      },
+      "did_non_pump_minus_pump_pp": -22.28,
+      "did_ex_pumpswap_minus_pump_pp": -7.62,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 2
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 105,
+          "k_requery_1h": 51,
+          "delta_pp": -5.4
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 48,
+          "k_requery_1h": 33,
+          "delta_pp": -1.79
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 57,
+          "k_requery_1h": 18,
+          "delta_pp": -24.07
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 15,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 11,
+          "k_requery_1h": 3,
+          "delta_pp": -9.41
+        }
+      },
+      "did_non_pump_minus_pump_pp": -22.28,
+      "did_ex_pumpswap_minus_pump_pp": -7.62,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 2
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 104,
+          "k_requery_1h": 50,
+          "delta_pp": -5.4
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 47,
+          "k_requery_1h": 32,
+          "delta_pp": -1.79
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 57,
+          "k_requery_1h": 18,
+          "delta_pp": -24.07
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 15,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 11,
+          "k_requery_1h": 3,
+          "delta_pp": -9.41
+        }
+      },
+      "did_non_pump_minus_pump_pp": -22.28,
+      "did_ex_pumpswap_minus_pump_pp": -7.62,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 2
+      }
+    },
+    {
+      "reserve_min_usd": 2000.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 103,
+          "k_requery_1h": 50,
+          "delta_pp": -5.3
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 47,
+          "k_requery_1h": 32,
+          "delta_pp": -1.79
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 56,
+          "k_requery_1h": 18,
+          "delta_pp": -23.46
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 45,
+          "k_requery_1h": 15,
+          "delta_pp": -38.96
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 11,
+          "k_requery_1h": 3,
+          "delta_pp": -9.41
+        }
+      },
+      "did_non_pump_minus_pump_pp": -21.67,
+      "did_ex_pumpswap_minus_pump_pp": -7.62,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 2
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 73,
+          "k_requery_1h": 31,
+          "delta_pp": -4.2
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 17,
+          "k_requery_1h": 15,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 56,
+          "k_requery_1h": 16,
+          "delta_pp": -24.69
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 14,
+          "delta_pp": -41.56
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 10,
+          "k_requery_1h": 2,
+          "delta_pp": -9.41
+        }
+      },
+      "did_non_pump_minus_pump_pp": -24.45,
+      "did_ex_pumpswap_minus_pump_pp": -9.17,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 73,
+          "k_requery_1h": 31,
+          "delta_pp": -4.2
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 17,
+          "k_requery_1h": 15,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 56,
+          "k_requery_1h": 16,
+          "delta_pp": -24.69
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 14,
+          "delta_pp": -41.56
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 10,
+          "k_requery_1h": 2,
+          "delta_pp": -9.41
+        }
+      },
+      "did_non_pump_minus_pump_pp": -24.45,
+      "did_ex_pumpswap_minus_pump_pp": -9.17,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 72,
+          "k_requery_1h": 31,
+          "delta_pp": -4.1
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 17,
+          "k_requery_1h": 15,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 55,
+          "k_requery_1h": 16,
+          "delta_pp": -24.07
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 14,
+          "delta_pp": -41.56
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 9,
+          "k_requery_1h": 2,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -23.83,
+      "did_ex_pumpswap_minus_pump_pp": -8.0,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 0.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 71,
+          "k_requery_1h": 31,
+          "delta_pp": -4.0
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 17,
+          "k_requery_1h": 15,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 54,
+          "k_requery_1h": 16,
+          "delta_pp": -23.46
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 45,
+          "k_requery_1h": 14,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 9,
+          "k_requery_1h": 2,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -23.22,
+      "did_ex_pumpswap_minus_pump_pp": -8.0,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 73,
+          "k_requery_1h": 31,
+          "delta_pp": -4.2
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 17,
+          "k_requery_1h": 15,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 56,
+          "k_requery_1h": 16,
+          "delta_pp": -24.69
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 14,
+          "delta_pp": -41.56
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 10,
+          "k_requery_1h": 2,
+          "delta_pp": -9.41
+        }
+      },
+      "did_non_pump_minus_pump_pp": -24.45,
+      "did_ex_pumpswap_minus_pump_pp": -9.17,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 73,
+          "k_requery_1h": 31,
+          "delta_pp": -4.2
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 17,
+          "k_requery_1h": 15,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 56,
+          "k_requery_1h": 16,
+          "delta_pp": -24.69
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 14,
+          "delta_pp": -41.56
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 10,
+          "k_requery_1h": 2,
+          "delta_pp": -9.41
+        }
+      },
+      "did_non_pump_minus_pump_pp": -24.45,
+      "did_ex_pumpswap_minus_pump_pp": -9.17,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 72,
+          "k_requery_1h": 31,
+          "delta_pp": -4.1
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 17,
+          "k_requery_1h": 15,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 55,
+          "k_requery_1h": 16,
+          "delta_pp": -24.07
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 14,
+          "delta_pp": -41.56
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 9,
+          "k_requery_1h": 2,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -23.83,
+      "did_ex_pumpswap_minus_pump_pp": -8.0,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 10.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 71,
+          "k_requery_1h": 31,
+          "delta_pp": -4.0
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 17,
+          "k_requery_1h": 15,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 54,
+          "k_requery_1h": 16,
+          "delta_pp": -23.46
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 45,
+          "k_requery_1h": 14,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 9,
+          "k_requery_1h": 2,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -23.22,
+      "did_ex_pumpswap_minus_pump_pp": -8.0,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 71,
+          "k_requery_1h": 30,
+          "delta_pp": -4.1
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 16,
+          "k_requery_1h": 14,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 55,
+          "k_requery_1h": 16,
+          "delta_pp": -24.07
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 14,
+          "delta_pp": -41.56
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 9,
+          "k_requery_1h": 2,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -23.83,
+      "did_ex_pumpswap_minus_pump_pp": -8.0,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 71,
+          "k_requery_1h": 30,
+          "delta_pp": -4.1
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 16,
+          "k_requery_1h": 14,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 55,
+          "k_requery_1h": 16,
+          "delta_pp": -24.07
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 14,
+          "delta_pp": -41.56
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 9,
+          "k_requery_1h": 2,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -23.83,
+      "did_ex_pumpswap_minus_pump_pp": -8.0,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 71,
+          "k_requery_1h": 30,
+          "delta_pp": -4.1
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 16,
+          "k_requery_1h": 14,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 55,
+          "k_requery_1h": 16,
+          "delta_pp": -24.07
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 14,
+          "delta_pp": -41.56
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 9,
+          "k_requery_1h": 2,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -23.83,
+      "did_ex_pumpswap_minus_pump_pp": -8.0,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 100.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 70,
+          "k_requery_1h": 30,
+          "delta_pp": -4.0
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 16,
+          "k_requery_1h": 14,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 54,
+          "k_requery_1h": 16,
+          "delta_pp": -23.46
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 45,
+          "k_requery_1h": 14,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 9,
+          "k_requery_1h": 2,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -23.22,
+      "did_ex_pumpswap_minus_pump_pp": -8.0,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 1,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 60,
+          "k_requery_1h": 19,
+          "delta_pp": -4.1
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 6,
+          "k_requery_1h": 4,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 54,
+          "k_requery_1h": 15,
+          "delta_pp": -24.07
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 14,
+          "delta_pp": -41.56
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 8,
+          "k_requery_1h": 1,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -23.83,
+      "did_ex_pumpswap_minus_pump_pp": -8.0,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 2,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 60,
+          "k_requery_1h": 19,
+          "delta_pp": -4.1
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 6,
+          "k_requery_1h": 4,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 54,
+          "k_requery_1h": 15,
+          "delta_pp": -24.07
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 14,
+          "delta_pp": -41.56
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 8,
+          "k_requery_1h": 1,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -23.83,
+      "did_ex_pumpswap_minus_pump_pp": -8.0,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 5,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 60,
+          "k_requery_1h": 19,
+          "delta_pp": -4.1
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 6,
+          "k_requery_1h": 4,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 54,
+          "k_requery_1h": 15,
+          "delta_pp": -24.07
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 46,
+          "k_requery_1h": 14,
+          "delta_pp": -41.56
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 8,
+          "k_requery_1h": 1,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -23.83,
+      "did_ex_pumpswap_minus_pump_pp": -8.0,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    },
+    {
+      "reserve_min_usd": 5000.0,
+      "volume_min_usd": 500.0,
+      "tx_min": 10,
+      "newborn_paired_1h": {
+        "all": {
+          "n": 1000,
+          "k_enrolment": 59,
+          "k_requery_1h": 19,
+          "delta_pp": -4.0
+        },
+        "pump_fun": {
+          "n": 838,
+          "k_enrolment": 6,
+          "k_requery_1h": 4,
+          "delta_pp": -0.24
+        },
+        "non_pump": {
+          "n": 162,
+          "k_enrolment": 53,
+          "k_requery_1h": 15,
+          "delta_pp": -23.46
+        },
+        "pumpswap": {
+          "n": 77,
+          "k_enrolment": 45,
+          "k_requery_1h": 14,
+          "delta_pp": -40.26
+        },
+        "non_pump_ex_pumpswap": {
+          "n": 85,
+          "k_enrolment": 8,
+          "k_requery_1h": 1,
+          "delta_pp": -8.24
+        }
+      },
+      "did_non_pump_minus_pump_pp": -23.22,
+      "did_ex_pumpswap_minus_pump_pp": -8.0,
+      "followup_65h_alive": {
+        "n": 489,
+        "k": 0
+      }
+    }
+  ],
+  "threshold_grid_summary": {
+    "n_definitions": 80,
+    "newborn_delta_pp_range": {
+      "all": [
+        -5.8,
+        -2.0
+      ],
+      "pump_fun": [
+        -2.27,
+        1.31
+      ],
+      "non_pump": [
+        -24.69,
+        -19.14
+      ],
+      "pumpswap": [
+        -41.56,
+        -33.77
+      ],
+      "non_pump_ex_pumpswap": [
+        -9.41,
+        -4.71
+      ]
+    },
+    "did_non_pump_minus_pump_pp_range": [
+      -24.45,
+      -20.09
+    ],
+    "did_ex_pumpswap_minus_pump_pp_range": [
+      -9.17,
+      -4.83
+    ],
+    "followup_65h_alive_k_range": [
+      0,
+      26
+    ],
+    "headline_adjacent_subset": {
+      "definition": "reserve $500-$2,000, volume $10-$100, tx 1-5",
+      "n_definitions": 18,
+      "newborn_delta_pp_range": {
+        "all": [
+          -5.5,
+          -2.9
+        ],
+        "pump_fun": [
+          -1.91,
+          0.72
+        ],
+        "non_pump": [
+          -24.07,
+          -20.37
+        ],
+        "pumpswap": [
+          -40.26,
+          -37.66
+        ],
+        "non_pump_ex_pumpswap": [
+          -9.41,
+          -4.71
+        ]
+      },
+      "did_non_pump_minus_pump_pp_range": [
+        -22.32,
+        -20.49
+      ],
+      "followup_65h_alive_k_range": [
+        3,
+        4
+      ]
+    },
+    "reading": "Across all 80 bars the pump.fun paired change stays within a few pp of zero and the non-pump change stays near -20pp or below, so the venue contrast is not an artefact of the $1,000/$10/2 headline bar. The 65h count is 3-4 at every headline-adjacent bar (4 at reserve <= $1,000, 3 at $2,000); it only rises materially when the volume floor is removed entirely (26 at volume >= $0, tx >= 1). The grid was chosen after the headline was known: robustness description, not confirmation."
+  },
+  "venue_difference_in_differences": {
+    "non_pump_minus_pump_fun": {
+      "n_group": 162,
+      "n_pump_fun": 838,
+      "did_pp": -20.99,
+      "permutation_within_window": {
+        "draws": 20000,
+        "seed": 20261213,
+        "exceedances": 0,
+        "p_two_sided": 4.999750012499375e-05,
+        "null": "venue labels exchangeable within enrolment window; venue was not randomised, so this is not a causal venue effect"
+      },
+      "bootstrap_stratified_window_x_venue": {
+        "draws": 20000,
+        "seed": 20261213,
+        "ci95_pp": [
+          -28.26,
+          -14.2
+        ],
+        "se_pp": 3.59,
+        "note": "resamples pools from one morning; no calendar/day variance is created"
+      },
+      "bootstrap_cluster_base_token": {
+        "draws": 20000,
+        "seed": 20261213,
+        "n_clusters": 951,
+        "ci95_pp": [
+          -28.41,
+          -13.98
+        ],
+        "se_pp": 3.67
+      }
+    },
+    "pumpswap_minus_pump_fun": {
+      "n_group": 77,
+      "n_pump_fun": 838,
+      "did_pp": -37.66,
+      "permutation_within_window": {
+        "draws": 20000,
+        "seed": 20261213,
+        "exceedances": 0,
+        "p_two_sided": 4.999750012499375e-05,
+        "null": "venue labels exchangeable within enrolment window; venue was not randomised, so this is not a causal venue effect"
+      },
+      "bootstrap_stratified_window_x_venue": {
+        "draws": 20000,
+        "seed": 20261213,
+        "ci95_pp": [
+          -48.41,
+          -27.15
+        ],
+        "se_pp": 5.44,
+        "note": "resamples pools from one morning; no calendar/day variance is created"
+      },
+      "bootstrap_cluster_base_token": {
+        "draws": 20000,
+        "seed": 20261213,
+        "n_clusters": 909,
+        "ci95_pp": [
+          -48.73,
+          -26.81
+        ],
+        "se_pp": 5.61
+      }
+    },
+    "non_pump_ex_pumpswap_minus_pump_fun": {
+      "n_group": 85,
+      "n_pump_fun": 838,
+      "did_pp": -5.88,
+      "permutation_within_window": {
+        "draws": 20000,
+        "seed": 20261213,
+        "exceedances": 112,
+        "p_two_sided": 0.005649717514124294,
+        "null": "venue labels exchangeable within enrolment window; venue was not randomised, so this is not a causal venue effect"
+      },
+      "bootstrap_stratified_window_x_venue": {
+        "draws": 20000,
+        "seed": 20261213,
+        "ci95_pp": [
+          -13.66,
+          1.3
+        ],
+        "se_pp": 3.84,
+        "note": "resamples pools from one morning; no calendar/day variance is created"
+      },
+      "bootstrap_cluster_base_token": {
+        "draws": 20000,
+        "seed": 20261213,
+        "n_clusters": 898,
+        "ci95_pp": [
+          -14.06,
+          1.69
+        ],
+        "se_pp": 4.0
+      }
+    }
+  },
+  "fragility": {
+    "non_pump": {
+      "n": 162,
+      "down_transitions": 37,
+      "up_transitions": 3,
+      "delta_pp": -20.99,
+      "mcnemar_exact_p": 1.946500560734421e-08,
+      "flips_to_mcnemar_p_ge_0.05": 26,
+      "flips_to_halve_effect": 17,
+      "flip_definition": "one down-transition pool reclassified as stayed-active, all else fixed"
+    },
+    "pumpswap": {
+      "n": 77,
+      "down_transitions": 29,
+      "up_transitions": 0,
+      "delta_pp": -37.66,
+      "mcnemar_exact_p": 3.725290298461914e-09,
+      "flips_to_mcnemar_p_ge_0.05": 24,
+      "flips_to_halve_effect": 15,
+      "flip_definition": "one down-transition pool reclassified as stayed-active, all else fixed"
+    },
+    "non_pump_ex_pumpswap": {
+      "n": 85,
+      "down_transitions": 8,
+      "up_transitions": 3,
+      "delta_pp": -5.88,
+      "mcnemar_exact_p": 0.2265625,
+      "flips_to_mcnemar_p_ge_0.05": 0,
+      "flips_to_halve_effect": 3,
+      "flip_definition": "one down-transition pool reclassified as stayed-active, all else fixed"
+    }
+  },
+  "multiple_comparisons": {
+    "family": "five pooled exact McNemar tests reported by this project (all / pump.fun / non-pump / pumpswap / non-pump-ex-pumpswap), paired enrolment->+1h",
+    "raw_p": {
+      "all": 5.37831811014966e-06,
+      "pump_fun": 1.0,
+      "non_pump": 1.946500560734421e-08,
+      "pumpswap": 3.725290298461914e-09,
+      "non_pump_ex_pumpswap": 0.2265625
+    },
+    "holm_adjusted_p": {
+      "pumpswap": 1.862645149230957e-08,
+      "non_pump": 7.786002242937684e-08,
+      "all": 1.613495433044898e-05,
+      "non_pump_ex_pumpswap": 0.453125,
+      "pump_fun": 1.0
+    },
+    "grid_note": "the 80-definition grid reports effect sizes, not 80 discoveries; even if treated as 80 tests, Bonferroni alpha = 0.05/80 = 0.000625, and the non-pump permutation p is below it. Per-window and per-dex splits elsewhere on the page are descriptive counts, not tested claims."
+  },
+  "what_this_does_not_fix": [
+    "two enrolment windows ~2h apart on one morning: no calendar/day variance estimate exists in any resample",
+    "decay between +1h and ~65h remains unmeasured for a clean cohort until the scheduled +24h/+72h runs land",
+    "pumpswap mechanism (liquidity death vs unascertained migration) is not identified by any test here",
+    "enrolment is not birth (median age 9.2/11.3 min); permutation/bootstrap inherit that definition",
+    "venue labels are observational and confounded (enrolment reserve, graduation ascertainment); exchangeability rejection is not a causal venue effect"
+  ],
+  "reproduce": "python3 scripts/methodology_robustness.py && python3 scripts/verify_methodology.py"
+}

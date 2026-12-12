@@ -571,6 +571,59 @@
       </details>
 
       <details class="appendix-details">
+        <summary><span class="appendix-title">Robustness: other bars, permutation, fragility</span><span class="appendix-hint">80 definitions, 20,000 draws, post hoc</span></summary>
+        <div class="method-card method-card--wide">
+        <p><strong>Post hoc, said plainly:</strong> this pack was designed on 13 Dec,
+          after the headline results were known. It describes how much the
+          conclusions move under other bars and tests; it is not a
+          pre-registered confirmatory analysis. Full grid and draws:
+          <code>data/methodology-robustness.json</code>
+          (<code>scripts/methodology_robustness.py</code>, recount
+          <code>scripts/verify_methodology.py</code>; one command for every
+          recount: <code>python3 scripts/verify_all.py</code>).</p>
+        <ul>
+          <li><strong>80 alive-bar definitions</strong> (reserve $100/$500/$1k/$2k/$5k
+            &times; volume $0/$10/$100/$500 &times; trades 1/2/5/10), paired newborn
+            enrolment&rarr;+1 h: pump.fun moves only &minus;2.27 to +1.31pp across
+            every bar, non-pump &minus;24.69 to &minus;19.14pp (pumpswap-driven;
+            ex-pumpswap &minus;9.41 to &minus;4.71pp), so the non-pump-minus-pump.fun
+            contrast stays &minus;24.45 to &minus;20.09pp &mdash; not an artefact of
+            the $1,000/$10/2 headline bar. The 65 h count is 3&ndash;4 of 489 at
+            every headline-adjacent bar (reserve $500&ndash;$2,000, volume
+            $10&ndash;$100, 1&ndash;5 trades); it only rises materially when the
+            volume floor is removed entirely (26/489 at volume &ge;$0).</li>
+          <li><strong>Permutation + bootstrap (20,000 draws each, seed fixed).</strong>
+            Venue difference-in-differences &minus;20.99pp (pumpswap-driven;
+            ex-pumpswap &minus;5.88pp, below): permuting venue labels
+            within each enrolment window, 0 of 20,000 draws reached the observed
+            contrast (p &lt; 0.0001); stratified bootstrap 95% CI &minus;28.26 to
+            &minus;14.20pp, base-token cluster bootstrap (951 clusters; 80 pools
+            share a token) &minus;28.41 to &minus;13.98pp. Venue was not
+            randomised &mdash; permutation tests label exchangeability within
+            window, not a causal venue effect, and resampling one morning cannot
+            create calendar/day variance. Ex-pumpswap vs pump.fun (&minus;5.88pp)
+            is weaker than its permutation p (0.006) suggests: its bootstrap CI,
+            &minus;13.66 to +1.30pp, includes zero, so we do not claim an
+            ex-pumpswap decline.</li>
+          <li><strong>Fragility.</strong> 26 of the 37 non-pump down-transitions
+            would have to flip to stayed-active before the exact McNemar p reached
+            0.05 (17 flips to halve the effect) &mdash; the contrast does not rest
+            on a handful of pools. It does rest on pumpswap: 29 of those 37
+            down-transitions are pumpswap pools whose mechanism (liquidity death
+            vs unascertained migration) no test here identifies.</li>
+          <li><strong>Multiple comparisons.</strong> Holm adjustment over the five
+            pooled McNemar tests this project reports (all / pump.fun / non-pump /
+            pumpswap / ex-pumpswap): non-pump and pumpswap stay below 10<sup>&minus;6</sup>,
+            ex-pumpswap adjusts to 0.45, pump.fun to 1.0. The 80-definition grid
+            reports effect sizes, not 80 discoveries; even at a Bonferroni
+            &alpha; = 0.05/80 = 0.000625 the non-pump permutation result stands.
+            Per-window and per-dex splits elsewhere are descriptive counts, not
+            tested claims.</li>
+        </ul>
+        </div>
+      </details>
+
+      <details class="appendix-details">
         <summary><span class="appendix-title">What this cannot prove</span><span class="appendix-hint">survivorship, causality, slice noise</span></summary>
         <div class="method-card method-card--wide">
         <ul>

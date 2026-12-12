@@ -59,6 +59,8 @@ Data as of: Snapshot 1 09 Dec 01:19 UTC (n=489) · re-check + replication 1 11 D
 
 Raising the volume floor $10 → $100 → $500 moves Snapshot 1 Δ1h 12pp → 16pp → 13pp, never near 20pp; pump.fun-only (414/489) shrinks it to 5.92pp. **Pooled** sensitivity is less comfortable: reserve ≥$2,000 gives Δ1h +9.76pp, volume ≥$100 gives 0.00pp, pump.fun-only −3.12pp (sign flip) — the pooled estimate is definition- and venue-dependent (`data/pooled-sensitivity.json`). What survives every definition: no ≥20pp pooled point estimate, and replication 2 alone excludes 20pp within its slices.
 
+**Robustness pack (post hoc, 13 Dec — designed after the headlines were known, so descriptive, not confirmatory; `data/methodology-robustness.json`, `scripts/methodology_robustness.py`):** across **80 alive-bar definitions** (reserve $100–$5k × volume $0–$500 × trades 1–10) the paired newborn change stays −2.27…+1.31pp on pump.fun and −24.69…−19.14pp off it (pumpswap-driven; ex-pumpswap −9.41…−4.71pp), contrast −24.45…−20.09pp; the 65 h count is 3–4/489 at every headline-adjacent bar. Venue DiD −20.99pp: within-window label permutation 0/20,000 draws as extreme (p<0.0001; exchangeability, not a causal venue effect), stratified bootstrap 95% CI −28.26…−14.20pp, base-token cluster bootstrap (951 clusters) −28.41…−13.98pp — resampling one morning creates no calendar variance. Ex-pumpswap DiD −5.88pp has bootstrap CI −13.66…+1.30pp (includes zero; not claimed). Fragility: 26 of the 37 non-pump down-transitions must flip before McNemar p≥0.05. Holm over the five pooled McNemar tests: non-pump/pumpswap <10⁻⁶, ex-pumpswap 0.45.
+
 Launchpad from venue via a versioned map (pump-fun, raydium-launchlab, letsbonk-fun, stonkfun; else, incl. meteora-dbc, "unknown / AMM"): 423/489 (86.5%) on a known-launchpad venue, almost all Pump.fun (414). No ranking — venue-level attribution, every non-Pump.fun row below n≥30. By re-check 22 pools (4.5%) had graduated/migrated (0/22 Active-Alive/≥$1,000 in birth pool); all 22 destinations queried: **1/22 Active-Alive** (counts only; median reserve $0.64). Graduation did not rescue them at that horizon. The caveat shrinks, stays.
 
 ### Snapshot 1 curve (demoted below the stronger evidence)
@@ -124,6 +126,7 @@ Per-token: 222/473 tokens alive on their largest-reserve pool (46.9%, 95% CI 42.
 cp .env.example .env        # COINGECKO_API_KEY=your_key_here (Pro/Analyst)
 python3 scripts/collect.py  # fresh Snapshot 1 -> data/latest.json + site mirror
 python3 scripts/collect.py --sample --force   # keyless sample (refuses to clobber real data without --force)
+python3 scripts/verify_all.py      # one command: every recount below + methodology + refresh -> RESULT: ALL OK (core)
 python3 scripts/verify_fix136.py   # recount re-check/replication/sensitivity -> RESULT: ALL OK
 python3 scripts/verify_fix2.py     # recount replication 2 + pooled Δ1h -> RESULT: ALL OK
 python3 scripts/verify_fix3.py     # recount newborn/age-grid/destinations -> RESULT: ALL OK
