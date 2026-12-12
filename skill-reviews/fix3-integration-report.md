@@ -66,10 +66,10 @@ per-pool rows, never summary blocks).
 - 1280×800: funnel y=430–600, forest y=452–646 — both charts fully in
   first viewport; overflowX ≤0; errors [].
 - 390×844: funnel y=419–537, forest y=690–824 — both in first screen;
-  nav all 6 links fit (Appendix right edge 363 ≤ 390).
+  nav all 6 links fit (Appendix right edge 343 @390 and @360).
 - 360×740: funnel y=493–600 in first screen, forest top y=774
   (below fold, as before); overflowX 0; errors [].
-- Hero words ≈295 desktop / 284 mobile (was 231/220 — third stat +
+- Hero words ≈293 desktop / 282 mobile (was 231/220 — third stat +
   forest caveat; prose still ~70). Visible words ≈3,370 (newborn +
   age-grid sections added; methodology still collapsed).
 - No "loading" text left; newborn/age-grid/pooled intros render the
@@ -77,11 +77,60 @@ per-pool rows, never summary blocks).
 
 ## 2. Video v6
 
-(pending render — see final version of this section)
+- **Narration** (`video-work/NARRATION_V6.md`): beats 1/2/4 = v5 audio
+  unchanged; beats 3/5/6/7/8/9 regenerated via ElevenLabs Magellan
+  (approval cards approved). Beat 3 trimmed; beat 5 pooled claim
+  corrected ("snapshot by snapshot, twenty points is not excluded");
+  **beat 6 = newborn cohort** (47.6% → 45.0%, paired −2.6pp, 14
+  graduated / 5 destinations active, +24h/+72h scheduled); beat 7 =
+  age grid + pooled sensitivity (+9.8 / 0.0 / −3.1); beat 8 = limits +
+  provenance/search (provenance-only beat cut); beat 9 close includes
+  newborn. "Curve collapses" wording gone. All beats uniformly
+  atempo=1.05 (pitch-preserved) to trim toward 2:30 without cutting
+  findings: **162.9s = 2:43** (was 2:57; 2:30 not reached — findings
+  kept, disclosed).
+- **Zoom/highlight pass:** frames re-captured from the new page at
+  1280×720 @1.5× (1920×1080 image, page text 1.5× larger than a 1920
+  viewport capture — legible in frame checks). Per-beat slow zoom
+  (1.00→1.05–1.08) with focus origin + amber highlight box/label on
+  the cited panel (stat row, curve, followup table, forest plot,
+  newborn table). **Captions moved to a dedicated strip below the
+  image** — they no longer occlude any chart. Burned-in, word-
+  proportional timing (not forced-aligned, as before).
+- **Real interaction clip:** beat 8 tail (~8.5s) steps through 10
+  headless-captured frames of the actual explorer: open, focus
+  search, type CLAV, results filter to 22/489, scroll. Honest
+  sequence capture, not a screen recording.
+- **Stats (ffprobe):** 162.90s, 1920×1080, 30fps, H.264 + AAC stereo
+  48kHz/160k (96kHz defect fixed), 96,117,049 bytes, faststart.
+  **Loudness measured −14.40 LUFS integrated, TP −1.06 dBTP,
+  LRA 2.60** (two-pass loudnorm; TP above −1.5 target, <0,
+  YouTube-safe). Silence ≥1s only the 3.7s end card (159.2–162.9s,
+  now with newborn line). 13 frame grabs inspected (montage):
+  hero/highlight/caption strip, curve, followup, forest caveat,
+  newborn, pooled sensitivity, CLAV interaction, end card — all
+  legible, no stale frames, AI-voice label on every frame.
+- **Release asset replaced:** `demo-video-v1` / `demo-video.mp4` =
+  v6 (96,117,049 B, updated 2026-12-12T08:19:28Z). Backups:
+  `~/workspace/hour-zero-video-backup/demo-video-v6.mp4` +
+  `demo-video-v6-720p.mp4` (44MB).
 
 ## 3. Deploy
 
-(pending — see final version of this section)
+- main: commit `e4e9ce9` pushed to origin/main (98 files: data,
+  scripts, site, screenshots, reports, video-work v6 sources/shots/
+  audio). gh-pages: commit `0a4acfe` pushed (site at root incl.
+  og-card.png + desktop-hero screenshot). Pushes via gh account
+  switched to xkreyss-arch, switched back after.
+- **Live byte-check:** index.html, app.js, style.css, og-card.png,
+  data/panels-manifest.json, newborn +1h JSON, pooled-sensitivity
+  JSON — all sha256 MATCH between local site/ and
+  xkreyss-arch.github.io/hour-zero-solana.
+- **Cold clone:** 77s, HEAD e4e9ce9, latest.json sha
+  59aeac03… intact, verify_fix3 ALL OK in clone, site serves 200
+  with newborn stat in HTML.
+- Key-grep over repo (excluding node_modules/.git): clean.
+- README 2,147 words.
 
 ## 4. Remaining defects + scheduled runs still needed
 
