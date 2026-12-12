@@ -59,6 +59,9 @@
   var NEWBORN_1H_URL = "data/newborn-requery-1h-20261212T072943Z.json";
   var AGEGRID_URL = "data/agegrid-20261212T063044Z.json";
   var MIGRATED_URL = "data/migrated-destinations-20261212T063151Z.json";
+  var NEWBORN2_ENROL_URL = "data/newborn2-enrol-20261212T083600Z.json";
+  var NEWBORN2_1H_URL = "data/newborn2-requery-1h-20261212T093608Z.json";
+  var VENUE_SPLIT_URL = "data/newborn-venue-split.json";
 
   /* ------------------------------------------------------------------ */
   /* Canonical constants                                                 */
@@ -466,7 +469,9 @@
     return Promise.all([latest, optional(FOLLOWUP_URL), optional(REPLICATION_URL),
                         optional(REPLICATION2_URL), optional(MANIFEST_URL),
                         optional(NEWBORN_ENROL_URL), optional(NEWBORN_1H_URL),
-                        optional(AGEGRID_URL), optional(MIGRATED_URL)])
+                        optional(AGEGRID_URL), optional(MIGRATED_URL),
+                        optional(NEWBORN2_ENROL_URL), optional(NEWBORN2_1H_URL),
+                        optional(VENUE_SPLIT_URL)])
       .then(function (parts) {
         return { latest: parts[0], followup: parts[1].data, followupError: parts[1].error,
                  replication: parts[2].data, replicationError: parts[2].error,
@@ -475,7 +480,10 @@
                  newbornEnrol: parts[5].data, newbornEnrolError: parts[5].error,
                  newborn1h: parts[6].data, newborn1hError: parts[6].error,
                  agegrid: parts[7].data, agegridError: parts[7].error,
-                 migrated: parts[8].data, migratedError: parts[8].error };
+                 migrated: parts[8].data, migratedError: parts[8].error,
+                 newborn2Enrol: parts[9].data, newborn2EnrolError: parts[9].error,
+                 newborn2_1h: parts[10].data, newborn2_1hError: parts[10].error,
+                 venueSplit: parts[11].data, venueSplitError: parts[11].error };
       })
       .catch(function (err) {
         if (window.location.protocol === "file:") {
@@ -980,6 +988,9 @@
              manifest: bundle.manifest, manifestError: bundle.manifestError,
              newborn: newbornStats(bundle.newbornEnrol, bundle.newborn1h),
              newbornError: bundle.newbornEnrolError || bundle.newborn1hError,
+             newborn2: newbornStats(bundle.newborn2Enrol, bundle.newborn2_1h),
+             newborn2Error: bundle.newborn2EnrolError || bundle.newborn2_1hError,
+             venueSplit: bundle.venueSplit, venueSplitError: bundle.venueSplitError,
              agegrid: agegridStats(bundle.agegrid), agegridError: bundle.agegridError,
              migrated: migratedStats(bundle.migrated), migratedError: bundle.migratedError,
              sensitivity: sensitivityStats(model) };
@@ -1000,29 +1011,38 @@
      Funnel = 65h re-check counts meeting each part of the alive bar;
      forest = Δ1h per snapshot + pooled, Newcombe 95% CIs, 20pp bar.
      Every number recomputed from the shipped per-pool rows. */
+  /* Fix4: phone geometry is drawn at phone width (like the decay chart),
+     never a desktop viewBox shrunk: rendered labels stay >=10px at 360px. */
+  function chartMobile() { return window.innerWidth <= 640; }
+  var lastHeroArgs = null, lastAgegridExtra = null;
+
   function renderHeroVisuals(model, extra) {
+    lastHeroArgs = [model, extra];
+    var mob = chartMobile();
     var funnelEl = el("funnel-chart"), forestEl = el("forest-chart");
     if (funnelEl) {
       if (extra && extra.followup) {
         var fo = extra.followup.overall;
         var rows = [
-          { label: "Pools re-checked", v: fo.n, fill: "#7a879c" },
-          { label: "Reserve ≥ $1,000", v: fo.nReserve1k, fill: "#7a879c" },
-          { label: "24h volume ≥ $10", v: fo.nVol10, fill: "#a67c00" },
-          { label: "All three — alive", v: fo.k, fill: "#006b43" }
+          { label: mob ? "Re-checked" : "Pools re-checked", v: fo.n, fill: "#7a879c" },
+          { label: mob ? "Reserve ≥$1k" : "Reserve ≥ $1,000", v: fo.nReserve1k, fill: "#7a879c" },
+          { label: mob ? "Volume ≥$10" : "24h volume ≥ $10", v: fo.nVol10, fill: "#a67c00" },
+          { label: mob ? "All three" : "All three — alive", v: fo.k, fill: "#006b43" }
         ];
-        var W = 520, rowH = 42, top = 8, labelW = 152, barMax = 272;
+        var W = mob ? 340 : 520, rowH = mob ? 40 : 42, top = 8,
+            labelW = mob ? 112 : 152, barMax = mob ? 132 : 272,
+            fsLab = mob ? 12.5 : 13.5, fsVal = mob ? 13.5 : 15;
         var svg = '<svg viewBox="0 0 ' + W + ' ' + (top + rows.length * rowH + 6) +
           '" role="presentation" aria-hidden="true">';
         rows.forEach(function (r, i) {
           var y = top + i * rowH;
           var bw = Math.max(3, (r.v / fo.n) * barMax);
           svg += '<text x="' + (labelW - 8) + '" y="' + (y + 19) +
-            '" text-anchor="end" font-size="13.5" fill="#211d18">' + esc(r.label) + "</text>" +
+            '" text-anchor="end" font-size="' + fsLab + '" fill="#211d18">' + esc(r.label) + "</text>" +
             '<rect x="' + labelW + '" y="' + (y + 4) + '" width="' + bw.toFixed(1) +
             '" height="22" fill="' + r.fill + '"></rect>' +
             '<text x="' + (labelW + bw + 8) + '" y="' + (y + 20) +
-            '" font-size="15" font-weight="800" fill="#211d18">' + r.v +
+            '" font-size="' + fsVal + '" font-weight="800" fill="#211d18">' + r.v +
             ' <tspan font-weight="400" fill="#5d564a">(' +
             ((r.v / fo.n) * 100).toFixed(r.v < 10 ? 2 : 1) + '%)</tspan></text>';
         });
@@ -1034,8 +1054,7 @@
           fo.k + " met all three alive criteria.");
         setText("funnel-subtitle", "Same " + fo.n + " pools, re-checked ≈" +
           Math.round(extra.followup.hours) + " h later (" + fo.nTx2 + " had ≥2 trades).");
-        setText("funnel-source", "Counts meeting each part of the bar (not sequential survivors). " +
-          "Source: data/followup-20261211T181545Z.json · Data by CoinGecko API");
+        setText("funnel-source", "Counts meeting each part of the bar (not sequential survivors). Data by CoinGecko API");
       } else {
         funnelEl.innerHTML = '<p class="chart-note">Re-check data could not be loaded; no funnel is shown.</p>';
       }
@@ -1049,6 +1068,44 @@
         });
         pts.push({ label: "Pooled (" + r2.parts.length + " snapshots)",
                    delta: r2.poolDelta, ci: r2.poolCI, pooled: true });
+        if (mob) {
+          /* Stacked phone rows: label + value on one line, whisker full
+             width below it — no squeezed desktop axis. */
+          var mLo = -16, mHi = 26, mX0 = 36, mX1 = 304, mW = 340, mRow = 42, mTop = 30;
+          var mX = function (v) { return mX0 + ((v - mLo) / (mHi - mLo)) * (mX1 - mX0); };
+          var mH = mTop + pts.length * mRow + 26;
+          var mSvg = '<svg viewBox="0 0 ' + mW + ' ' + mH + '" role="presentation" aria-hidden="true">';
+          [-10, 0, 10, 20].forEach(function (t) {
+            mSvg += '<line x1="' + mX(t) + '" y1="' + (mTop - 6) + '" x2="' + mX(t) + '" y2="' +
+              (mTop + pts.length * mRow - 8) + '" stroke="' + (t === 0 ? "#211d18" : "#d9d2c2") +
+              '" stroke-width="' + (t === 0 ? 1.6 : 1) + '"></line>' +
+              '<text x="' + mX(t) + '" y="' + (mH - 6) + '" text-anchor="middle" font-size="12" fill="#5d564a">' +
+              (t > 0 ? "+" + t : t) + "pp</text>";
+          });
+          mSvg += '<line x1="' + mX(20) + '" y1="' + (mTop - 12) + '" x2="' + mX(20) + '" y2="' +
+            (mTop + pts.length * mRow - 8) + '" stroke="#a67c00" stroke-width="1.8" stroke-dasharray="5 4"></line>' +
+            '<text x="' + mX(20) + '" y="' + (mTop - 16) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#6d4c00">20pp cliff bar</text>';
+          pts.forEach(function (pt, i) {
+            var yLab = mTop + i * mRow + 12, y = yLab + 16;
+            var col = pt.pooled ? "#5d564a" : "#211d18";
+            var short = pt.label.replace("Snapshot 1", "Snapshot 1")
+              .replace("Replication 1", "Replication 1").replace("Replication 2", "Replication 2")
+              .replace(/Pooled.*/, "Pooled (descriptive)");
+            mSvg += '<text x="2" y="' + yLab + '" font-size="12.5" ' +
+              (pt.pooled ? 'font-weight="700" ' : "") + 'fill="#211d18">' + esc(short) + "</text>" +
+              '<text x="' + (mW - 2) + '" y="' + yLab + '" text-anchor="end" font-size="13" font-weight="800" fill="' +
+              col + '">' + fmtPp(pt.delta, pt.pooled ? 2 : 1) + "</text>" +
+              '<line x1="' + mX(pt.ci[0]) + '" y1="' + y + '" x2="' + mX(pt.ci[1]) + '" y2="' + y +
+              '" stroke="' + col + '" stroke-width="' + (pt.pooled ? 3.2 : 2.4) + '"></line>' +
+              '<line x1="' + mX(pt.ci[0]) + '" y1="' + (y - 6) + '" x2="' + mX(pt.ci[0]) + '" y2="' + (y + 6) +
+              '" stroke="' + col + '" stroke-width="2"></line>' +
+              '<line x1="' + mX(pt.ci[1]) + '" y1="' + (y - 6) + '" x2="' + mX(pt.ci[1]) + '" y2="' + (y + 6) +
+              '" stroke="' + col + '" stroke-width="2"></line>' +
+              '<circle cx="' + mX(pt.delta) + '" cy="' + y + '" r="5.5" fill="' + col + '"></circle>';
+          });
+          mSvg += "</svg>";
+          forestEl.innerHTML = mSvg;
+        } else {
         var lo = -16, hi = 26, x0 = 138, x1 = 452, W2 = 520, rowH2 = 38, top2 = 32;
         var X = function (v) { return x0 + ((v - lo) / (hi - lo)) * (x1 - x0); };
         var H2 = top2 + pts.length * rowH2 + 24;
@@ -1065,7 +1122,7 @@
           '<text x="' + X(20) + '" y="' + (top2 - 16) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d4c00">20pp cliff bar</text>';
         pts.forEach(function (pt, i) {
           var y = top2 + i * rowH2 + 16;
-          var col = pt.pooled ? "#006b43" : "#211d18";
+          var col = pt.pooled ? "#5d564a" : "#211d18"; /* pooled = descriptive, no green emphasis */
           svg2 += '<text x="' + (x0 - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="13" ' +
             (pt.pooled ? 'font-weight="800" ' : "") + 'fill="#211d18">' + esc(pt.label) + "</text>" +
             '<line x1="' + X(pt.ci[0]) + '" y1="' + y + '" x2="' + X(pt.ci[1]) + '" y2="' + y +
@@ -1081,6 +1138,7 @@
         });
         svg2 += "</svg>";
         forestEl.innerHTML = svg2;
+        }
         forestEl.setAttribute("aria-label", "Forest plot of first-hour delta: " +
           pts.map(function (pt) {
             return pt.label + " " + fmtPp(pt.delta, 2) + " (95% CI " + fmtPp(pt.ci[0], 2) +
@@ -1092,11 +1150,9 @@
         var snapSd = Math.sqrt(snapDeltas.reduce(function (s, v) {
           return s + Math.pow(v - snapMean, 2); }, 0) / (snapDeltas.length - 1));
         var snapHalf = 4.303 * snapSd / Math.sqrt(snapDeltas.length);
-        setText("forest-source", "Whiskers = Newcombe 95% CIs (within-slice / pooled-binomial). " +
-          "Pooled is descriptive; treating the three snapshots as the observations gives mean " +
-          fmtPp(snapMean) + ", 95% t-interval (df=2) " + fmtPp(snapMean - snapHalf) + " to " +
-          fmtPp(snapMean + snapHalf) + " — which does not exclude a 20pp cliff. " +
-          "Per-snapshot values are primary. Data by CoinGecko API");
+        setText("forest-source", "Whiskers = within-slice 95% CIs. Pooled is descriptive: " +
+          "snapshot-level t-interval " + fmtPp(snapMean - snapHalf) + " to " +
+          fmtPp(snapMean + snapHalf) + " does not exclude a 20pp cliff. Data by CoinGecko API");
       } else {
         forestEl.innerHTML = '<p class="chart-note">Replication data could not be loaded; no forest plot is shown.</p>';
       }
@@ -1124,25 +1180,19 @@
       var o = fu.overall;
       var pct = (o.k / o.n) * 100;
       el("followup-intro").innerHTML =
-        "<strong>We went back and checked the same " + o.n + " pools.</strong> On 11 Dec 2026 " +
-        "(18:15–18:22 UTC), about " + Math.round(fu.hours) + " hours after Snapshot 1, we " +
-        "re-queried every pool address from the 9 Dec snapshot, one by one, through the " +
-        "CoinGecko onchain API. " +
+        "On 11 Dec 2026, about " + Math.round(fu.hours) + " hours after Snapshot 1, we " +
+        "re-queried the same " + o.n + " pool addresses one by one (CoinGecko onchain API). " +
         (o.nNotFound === 0
-          ? "All " + o.nFound + " were still in the index (not found: 0). "
-          : o.nFound + " were still in the index; " + o.nNotFound +
-            " were not found and stay in the denominator below. ") +
+          ? "All " + o.nFound + " were still indexed (not found: 0). "
+          : o.nFound + " were still indexed; " + o.nNotFound +
+            " not found stay in the denominator. ") +
         "<strong>Only " + o.k + " of " + o.n + " (" + pct.toFixed(2) + "%, 95% CI " +
-        fmtCI2(wilson(o.k, o.n)) + ") still met the Active-Alive bar</strong> — at least " +
-        "$1,000 of reserve, at least $10 of volume in the last 24 hours, at least 2 trades. " +
-        "The liquidity mostly stayed — " + o.nReserve1k + " of " + o.n + " pools (" +
-        ((o.nReserve1k / o.n) * 100).toFixed(2) + "%, 95% CI " +
-        fmtCI2(wilson(o.nReserve1k, o.n)) + ") still held at least $1,000, median reserve " +
-        fmtUSDExact(o.medianReserve) + " — but activity mostly stopped: median 24h volume " +
+        fmtCI2(wilson(o.k, o.n)) + ") still cleared the bar.</strong> Liquidity mostly " +
+        "stayed — " + o.nReserve1k + "/" + o.n + " held ≥$1,000 (median reserve " +
+        fmtUSDExact(o.medianReserve) + ") — but activity stopped: median 24h volume " +
         fmtUSDExact(o.medianVol) + ", median trades " + o.medianTx + ", only " + o.nVol10 +
-        " pools had $10 or more of 24h volume and only " + o.nTx2 +
-        " had 2 or more trades. Of the " + fu.wasAliveN + " pools Active-Alive on 9 Dec, " +
-        fu.wasAliveK + " were still Active-Alive at re-check.";
+        " pools had ≥$10 volume and " + o.nTx2 + " had ≥2 trades. Of " + fu.wasAliveN +
+        " alive on 9 Dec, " + fu.wasAliveK + " still were.";
       el("followup-table-body").innerHTML = fu.byCohort.map(function (c, i) {
         var snap = model.cohorts[i];
         return '<tr><th scope="row" data-sort="' + i + '">' + esc(snap.ageLabel) +
@@ -1163,14 +1213,10 @@
         medianPairCell(o.medianVol, o.medianTx, o.nFound) + "</tr>";
       makeSortable(el("followup-table-body").closest("table"));
       setText("followup-note",
-        "This is the measured status of these named pools at re-check time, not a survival " +
-        "rate: we did not observe the days in between, " + o.nGraduated + " of " + o.n +
-        " pools had graduated and migrated (launchpad completed, with a migrated destination " +
-        "pool — their token may trade in a different pool), and a quiet pool is not a dead " +
-        "token. Pool ages at re-check run 2.7–9.7 days depending on original cohort, so the " +
-        "overall " + pct.toFixed(2) + "% mixes ages. Source: data/followup-20261211T181545Z.json " +
-        "(489 per-pool calls to GET /onchain/networks/solana/pools/{address}); every figure " +
-        "above is recomputed from its per-pool rows.");
+        "Status at re-check time, not a survival rate: the days in between were not " +
+        "observed, " + o.nGraduated + "/" + o.n + " pools had graduated/migrated (their " +
+        "token may trade elsewhere), and ages at re-check mix 2.7–9.7 days. " +
+        "Source: data/followup-20261211T181545Z.json, recomputed from per-pool rows.");
     }
 
     /* --- Panel B: replication 1 + replication 2 + pooled Δ1h ---
@@ -1191,26 +1237,18 @@
         return pt.label + " " + fmtPp(pt.delta);
       }).join(" · ");
       el("replication-intro").innerHTML =
-        "<strong>Pooled across " + r2.parts.length + " snapshots, Δ1h = " +
-        fmtPp(r2.poolDelta, 2) + " (pooled-binomial 95% CI " + fmtPp(r2.poolCI[0], 2) +
-        " to " + fmtPp(r2.poolCI[1], 2) + ") — includes 0; that interval understates " +
-        "calendar variance, and the snapshot-level t-interval (−13.2 to +21.2pp, df=2) " +
-        "does not exclude the 20pp bar we pre-registered for calling anything a " +
-        "cliff.</strong> Combined: " +
-        ((r2.poolK1 / r2.poolN1) * 100).toFixed(2) + "% (" + r2.poolK1 + "/" + r2.poolN1 +
-        ") at the youngest slice vs " + ((r2.poolK2 / r2.poolN2) * 100).toFixed(2) +
-        "% (" + r2.poolK2 + "/" + r2.poolN2 + ") at the next. Per snapshot: " + perSnap +
-        " — those are the primary evidence; pooling is descriptive only (same method and " +
-        "definition, disjoint pools, different calendar days and birth slices). " +
-        "<strong>Third snapshot, same method, more than double the pools (12 Dec 2026):</strong> " +
-        r2.total.toLocaleString("en-US") + " pools (n=" +
-        r2.cohorts.map(function (c) { return c.n; }).join("/") + "), " + r2.overlap +
-        " overlapping the earlier snapshots. The first-hour comparison replicated as " +
-        "<strong>no cliff</strong> for the second time: " +
-        ((a2.k / a2.n) * 100).toFixed(2) + "% Active-Alive at " + esc(a2.ageLabel) +
-        " (" + a2.k + "/" + a2.n + ") vs " + ((b2.k / b2.n) * 100).toFixed(2) + "% at " +
-        esc(b2.ageLabel) + " (" + b2.k + "/" + b2.n + "), Δ1h = " + fmtPp(r2.delta) +
-        " (95% CI " + fmtPp(r2.deltaCI[0]) + " to " + fmtPp(r2.deltaCI[1]) + ").";
+        "Per snapshot Δ1h: " + perSnap + " — the primary evidence. Pooled (descriptive " +
+        "only): <strong>" + fmtPp(r2.poolDelta, 2) + "</strong> (" +
+        ((r2.poolK1 / r2.poolN1) * 100).toFixed(2) + "% vs " +
+        ((r2.poolK2 / r2.poolN2) * 100).toFixed(2) + "%; pooled-binomial CI " +
+        fmtPp(r2.poolCI[0], 2) + " to " + fmtPp(r2.poolCI[1], 2) +
+        "), but the snapshot-level t-interval (−13.2 to +21.2pp, df=2) does not exclude " +
+        "the pre-registered 20pp cliff bar. Third snapshot (12 Dec, " +
+        r2.total.toLocaleString("en-US") + " pools, " + r2.overlap + " overlapping): " +
+        ((a2.k / a2.n) * 100).toFixed(2) + "% at " + esc(a2.ageLabel) + " vs " +
+        ((b2.k / b2.n) * 100).toFixed(2) + "% at " + esc(b2.ageLabel) + ", Δ1h = " +
+        fmtPp(r2.delta) + " (95% CI " + fmtPp(r2.deltaCI[0]) + " to " +
+        fmtPp(r2.deltaCI[1]) + ") — no cliff, second replication.";
       el("replication2-table-body").innerHTML = r2.cohorts.map(function (c, i) {
         return '<tr><th scope="row" data-sort="' + i + '">' + esc(c.ageLabel) +
           "<small>query bin " + esc(c.label) + " · slice " +
@@ -1226,18 +1264,13 @@
       makeSortable(el("replication2-table-body").closest("table"));
       var c24r2 = r2.cohorts[3], cOld = r2.cohorts[4];
       setText("replication2-note",
-        "Honest counterweights: cohort levels still jump between snapshots — the " +
-        c24r2.ageLabel + " slice has read " +
-        ((c24r2.snap1.aliveK / c24r2.snap1.n) * 100).toFixed(1) + "%" +
+        "Counterweight: levels jump between snapshots — the " + c24r2.ageLabel +
+        " slice read " + ((c24r2.snap1.aliveK / c24r2.snap1.n) * 100).toFixed(1) + "%" +
         (c24r2.rep1 ? ", " + ((c24r2.rep1.k / c24r2.rep1.n) * 100).toFixed(1) + "%" : "") +
-        " and " + ((c24r2.k / c24r2.n) * 100).toFixed(1) +
-        "% on three different days — and the oldest slice now reads " + cOld.k + "/" + cOld.n +
-        " (vs " + cOld.snap1.aliveK + "/" + cOld.snap1.n + " in Snapshot 1" +
-        (cOld.rep1 ? " and " + cOld.rep1.k + "/" + cOld.rep1.n + " in replication 1" : "") +
-        "; intervals overlap — ≈0 in all three slices, not a revival). That noise is the " +
-        "point: no single birth-minute slice step is the moment pools die. Source: " +
-        "data/replication2-20261212T054112Z.json (60 megafilter calls, identical logic, " +
-        "adaptive pages to 220/cohort); figures recomputed from its per-pool rows.");
+        ", " + ((c24r2.k / c24r2.n) * 100).toFixed(1) + "% on three days; oldest slice " +
+        cOld.k + "/" + cOld.n + " (≈0 in all three, intervals overlap). No single " +
+        "birth-minute step is the moment pools die. Source: " +
+        "data/replication2-20261212T054112Z.json, recomputed from per-pool rows.");
     }
     /* Data-as-of stamps, verbatim from the panels manifest. The pending
        second re-check is rendered as planned, never as measured. */
@@ -1377,13 +1410,14 @@
       }
       var knownN = total - groups.__unknown__.n;
       intro.innerHTML =
-        "Most of these pools were born on a Solana launchpad we can name: <strong>" +
-        knownN + " of " + total + " (" + ((knownN / total) * 100).toFixed(1) +
-        "%)</strong> sit on a venue that maps to a known launchpad, almost all of them " +
-        "Pump.fun. The rest trade on AMMs or shared bonding-curve programs where the " +
-        "launchpad cannot be identified from the venue. No launchpad ranking is drawn " +
-        "from this: attribution is venue-level, not per-token proof of origin, and " +
-        "every launchpad except Pump.fun is far below the n\u226530 reporting bar.";
+        knownN + " of " + total + " pools (" + ((knownN / total) * 100).toFixed(1) +
+        "%) sit on a venue mapping to a known launchpad, almost all Pump.fun; the rest " +
+        "are AMMs/shared bonding curves where the launchpad cannot be identified from " +
+        "the venue. No launchpad ranking: attribution is venue-level, and every " +
+        "non-Pump.fun row is below the n\u226530 bar.";
+      var solHint = el("solana-summary-hint");
+      if (solHint) solHint.textContent = knownN + "/" + total +
+        " known-launchpad venue · graduation + destinations";
       function countCell(k, n) {
         if (n >= 30) return cohortPctCell(k, n);
         return '<td data-sort="' + k + '">' + k + " / " + n +
@@ -1408,15 +1442,11 @@
           return gradVenues[b] - gradVenues[a];
         }).map(function (v) { return gradVenues[v] + " on " + v; }).join(", ");
         note.textContent =
-          "Graduation, from the re-check: " + gradTotal + " of " + total + " pools (" +
-          ((gradTotal / total) * 100).toFixed(1) + "%) had launchpad_completed = true " +
-          "with a migrated destination pool (" + gradSplit + "). In their original " +
-          "(birth) pool, " + gradAlive + " of those " + gradTotal + " still cleared the " +
-          "alive bar and " + gradReserve1k + " held \u2265$1,000 — the liquidity left with " +
-          "the migration, which is exactly why a quiet birth pool is not a dead token. " +
-          "Sources: data/latest.json (venue per pool) + " +
-          "data/followup-20261211T181545Z.json (graduation/migration per pool); " +
-          "recomputed from per-pool rows, 0 extra API calls.";
+          "Graduation: " + gradTotal + "/" + total + " pools (" +
+          ((gradTotal / total) * 100).toFixed(1) + "%) had migrated (" + gradSplit +
+          "); in the birth pool " + gradAlive + "/" + gradTotal + " still cleared the bar " +
+          "and " + gradReserve1k + " held \u2265$1,000 — liquidity left with the migration, " +
+          "so a quiet birth pool is not a dead token. Recomputed from per-pool rows.";
       } else {
         note.textContent = "Graduation status comes from the 65h re-check file, which " +
           "could not be loaded, so no graduation figures are shown.";
@@ -1428,76 +1458,132 @@
   /* Fix3 rendering: newborn panel, age grid, pooled sensitivity,
      migrated-destination caveat. All figures from extra.* stats. */
   function renderFix3(model, extra) {
-    var nb = extra.newborn;
-    if (!nb) {
-      setText("newborn-intro", "The newborn cohort files could not be loaded (" +
-        (extra.newbornError || "unknown error") + "), so no newborn figures are shown. " +
-        "Hour Zero never invents numbers.");
+    var nb = extra.newborn, nb2 = extra.newborn2;
+    if (!nb || !nb.requery || !nb2 || !nb2.requery) {
+      setText("newborn-intro", "A newborn cohort file could not be loaded (" +
+        (extra.newbornError || extra.newborn2Error || "unknown error") +
+        "), so no newborn figures are shown. Hour Zero never invents numbers.");
       el("newborn-table-body").innerHTML =
         '<tr><td colspan="6" class="missing">Newborn data not loaded.</td></tr>';
     } else {
-      var q = nb.requery;
-      var ePct = (nb.enrolK / nb.n) * 100;
-      var intro = "<strong>The longitudinal first-hour test.</strong> We enrolled the youngest " +
-        nb.n + " deduped Solana pools on 12 Dec 2026 at 06:29:41 UTC (median age " +
-        nb.medianAgeMin.toFixed(1) + " min, range " + nb.minAgeMin.toFixed(1) + "–" +
-        nb.maxAgeMin.toFixed(1) + " min): <strong>" + nb.enrolK + "/" + nb.n + " (" +
-        ePct.toFixed(1) + "%, 95% CI " + fmtCI(wilson(nb.enrolK, nb.n)) +
-        ") Active-Alive at enrolment</strong> — exposure-limited, since 24h volume/trades " +
-        "cover only minutes of lifetime. ";
-      if (q) {
-        intro += "One hour later we re-queried the same addresses one by one: all " + q.found +
-          "/" + q.n + " found, <strong>" + q.k + "/" + q.n + " (" +
-          ((q.k / q.n) * 100).toFixed(1) + "%, 95% CI " + fmtCI(wilson(q.k, q.n)) +
-          ") Active-Alive — a paired change of " + fmtPp(q.diff) + " (95% CI " +
-          fmtPp(q.diffCI[0], 2) + " to " + fmtPp(q.diffCI[1], 2) + "; " + q.lost +
-          " pools went active→inactive, " + q.became + " inactive→active)</strong>. " +
-          "Inside the pre-committed ±5pp band: <strong>no first-hour cliff in the same " +
-          "pools</strong> — the small decline is distinguishable from 0 paired, and nowhere " +
-          "near the 20pp bar. This is the direct longitudinal counterpart of the " +
-          "cross-sectional Δ1h above.";
-      } else {
-        intro += "The +1 h re-query file could not be loaded, so no +1 h figures are shown.";
+      var q = nb.requery, q2 = nb2.requery;
+      var poolN = nb.n + nb2.n, poolE = nb.enrolK + nb2.enrolK, poolQ = q.k + q2.k;
+      var poolDiff = (poolQ - poolE) / poolN * 100;
+      var poolLost = q.lost + q2.lost, poolBecame = q.became + q2.became;
+      var poolSe = Math.sqrt(Math.max(0, poolLost + poolBecame -
+        Math.pow(poolLost - poolBecame, 2) / poolN)) / poolN * 100;
+      function winText(w, qq, label, when) {
+        return label + " (" + when + ", median age " + w.medianAgeMin.toFixed(1) +
+          " min): " + w.enrolK + "/" + w.n + " (" + ((w.enrolK / w.n) * 100).toFixed(1) +
+          "%) → " + qq.k + "/" + qq.n + " (" + ((qq.k / qq.n) * 100).toFixed(1) +
+          "%) at +1 h, <strong>paired " + fmtPp(qq.diff) + " (95% CI " +
+          fmtPp(qq.diffCI[0], 2) + " to " + fmtPp(qq.diffCI[1], 2) + ")</strong> (" +
+          qq.lost + " active→inactive vs " + qq.became + " reverse; " + qq.found +
+          "/" + qq.n + " found).";
       }
-      el("newborn-intro").innerHTML = intro;
-      var rows = '<tr><th scope="row" data-sort="0">Enrolment<small>median age ' +
-        nb.medianAgeMin.toFixed(1) + ' min</small></th>' +
-        '<td data-sort="0">12 Dec 06:29:41</td>' +
-        '<td data-sort="' + nb.n + '">' + nb.n + " / " + nb.n + "</td>" +
-        cohortPctCell2(nb.enrolK, nb.n) +
-        '<td data-sort="-1">— (baseline)</td><td data-sort="0">0</td></tr>';
-      if (q) {
-        rows += '<tr><th scope="row" data-sort="1">+1 hour<small>median age ' +
-          q.medianAgeHours.toFixed(2) + ' h</small></th>' +
-          '<td data-sort="1">12 Dec 07:29:41</td>' +
-          '<td data-sort="' + q.found + '">' + q.found + " / " + q.n + "</td>" +
-          cohortPctCell2(q.k, q.n) +
-          '<td data-sort="' + q.diff + '"><strong>' + fmtPp(q.diff) + "</strong><small>95% CI " +
-          fmtPp(q.diffCI[0], 2) + " to " + fmtPp(q.diffCI[1], 2) + " · " + q.still + "/" +
-          q.wasActive + " stayed active, " + q.became + " became active</small></td>" +
-          '<td data-sort="' + q.grad + '">' + q.grad + "<small>" + q.destActive + "/" +
-          q.destN + " destinations Active-Alive</small></td></tr>";
+      el("newborn-intro").innerHTML =
+        "The longitudinal first-hour test, run twice on 12 Dec (youngest 500 deduped " +
+        "pools each, zero address overlap; enrolment exposure-limited — volume/trades " +
+        "cover minutes). " + winText(nb, q, "Window 1", "06:29:41 UTC") + " " +
+        winText(nb2, q2, "Window 2", "08:36:00 UTC") + " Pooled: " + poolE + "→" +
+        poolQ + "/" + poolN + " (" + ((poolE / poolN) * 100).toFixed(1) + "% → " +
+        ((poolQ / poolN) * 100).toFixed(1) + "%), <strong>paired " + fmtPp(poolDiff) +
+        " (95% CI " + fmtPp(poolDiff - 1.96 * poolSe, 2) + " to " +
+        fmtPp(poolDiff + 1.96 * poolSe, 2) + ")</strong> — neither window shows a " +
+        "≥10pp first-hour cliff, and the flat result is venue-specific (below). " +
+        "Caveat: two windows ~2 h apart on one morning, so the pooled CI is a " +
+        "within-window interval; it does not capture day-to-day calendar variance " +
+        "and effective n &lt; 1,000. Per-window deltas are the primary evidence.";
+      function enrolRow(w, label, when, sort) {
+        return '<tr><th scope="row" data-sort="' + sort + '">' + label +
+          ' enrolment<small>median age ' + w.medianAgeMin.toFixed(1) + ' min</small></th>' +
+          '<td data-sort="' + sort + '">' + when + '</td>' +
+          '<td data-sort="' + w.n + '">' + w.n + " / " + w.n + "</td>" +
+          cohortPctCell2(w.enrolK, w.n) +
+          '<td data-sort="-1">— (baseline)</td><td data-sort="0">0</td></tr>';
       }
-      rows += '<tr><th scope="row" data-sort="2">+24 hours</th>' +
-        '<td data-sort="2">13 Dec 06:29:41</td>' +
+      function qRow(w, qq, label, when, sort) {
+        return '<tr><th scope="row" data-sort="' + sort + '">' + label +
+          ' +1 hour<small>median age ' + qq.medianAgeHours.toFixed(2) + ' h</small></th>' +
+          '<td data-sort="' + sort + '">' + when + '</td>' +
+          '<td data-sort="' + qq.found + '">' + qq.found + " / " + qq.n + "</td>" +
+          cohortPctCell2(qq.k, qq.n) +
+          '<td data-sort="' + qq.diff + '"><strong>' + fmtPp(qq.diff) + "</strong><small>95% CI " +
+          fmtPp(qq.diffCI[0], 2) + " to " + fmtPp(qq.diffCI[1], 2) + " · " + qq.still + "/" +
+          qq.wasActive + " stayed active, " + qq.became + " became active</small></td>" +
+          '<td data-sort="' + qq.grad + '">' + qq.grad + "<small>" + qq.destActive + "/" +
+          qq.destN + " destinations Active-Alive</small></td></tr>";
+      }
+      var rows = enrolRow(nb, "Window 1", "12 Dec 06:29:41", 0) +
+        qRow(nb, q, "Window 1", "12 Dec 07:29:41", 1) +
+        enrolRow(nb2, "Window 2", "12 Dec 08:36:00", 2) +
+        qRow(nb2, q2, "Window 2", "12 Dec 09:36:00", 3) +
+        '<tr><th scope="row" data-sort="4">Pooled (2 windows)<small>one morning; see caveat</small></th>' +
+        '<td data-sort="4">12 Dec</td>' +
+        '<td data-sort="' + poolN + '">' + poolN + " / " + poolN + "</td>" +
+        cohortPctCell2(poolQ, poolN) +
+        '<td data-sort="' + poolDiff + '"><strong>' + fmtPp(poolDiff) + "</strong><small>95% CI " +
+        fmtPp(poolDiff - 1.96 * poolSe, 2) + " to " + fmtPp(poolDiff + 1.96 * poolSe, 2) +
+        " · enrolment " + poolE + "/" + poolN + " (" + ((poolE / poolN) * 100).toFixed(1) +
+        "%)</small></td>" +
+        '<td data-sort="' + (q.grad + q2.grad) + '">' + (q.grad + q2.grad) + "<small>" +
+        (q.destActive + q2.destActive) + "/" + (q.destN + q2.destN) +
+        " destinations Active-Alive</small></td></tr>" +
+        '<tr><th scope="row" data-sort="5">+24 hours (both windows)</th>' +
+        '<td data-sort="5">13 Dec 06:29:41 / 08:36:00</td>' +
         '<td colspan="4"><span class="pill pill--muted">scheduled — not yet collected</span></td></tr>' +
-        '<tr><th scope="row" data-sort="3">+72 hours</th>' +
-        '<td data-sort="3">15 Dec 06:29:41</td>' +
+        '<tr><th scope="row" data-sort="6">+72 hours (both windows)</th>' +
+        '<td data-sort="6">15 Dec 06:29:41 / 08:36:00</td>' +
         '<td colspan="4"><span class="pill pill--muted">scheduled — not yet collected</span></td></tr>';
       el("newborn-table-body").innerHTML = rows;
       makeSortable(el("newborn-table-body").closest("table"));
-      if (q) {
-        setText("newborn-note",
-          "Counting graduated-and-active-anywhere separately (never in the primary endpoint): " +
-          q.activeAnywhere + "/" + q.n + " (" + ((q.activeAnywhere / q.n) * 100).toFixed(1) +
-          "%) active somewhere at +1 h — " + q.grad + " pools had graduated/migrated, 0 of them " +
-          "Active-Alive on the birth address, " + q.destActive + "/" + q.destFound +
-          " destination pools Active-Alive. Enrolment % is exposure-limited (volume/trades cover " +
-          "minutes), so read the paired change, not either level alone. +24 h (13 Dec 06:29:41 UTC) " +
-          "and +72 h (15 Dec 06:29:41 UTC) re-queries are scheduled; no half-life will be fitted " +
-          "to four timepoints. Sources: data/newborn-enrol-20261212T062941Z.json + " +
-          "data/newborn-requery-1h-20261212T072943Z.json; recomputed from per-pool rows.");
-      }
+      /* Venue split (fix4 integration): rendered from the shipped
+         data/newborn-venue-split.json (recomputed from per-pool rows by
+         scripts/newborn_venue_split.py; copy_ready_text there is the long
+         form). The flat first hour is a pump.fun result — headline copy
+         everywhere on this page is venue-qualified accordingly. */
+      (function renderVenueSplit() {
+        var node = el("newborn-venue-split");
+        var vs = extra.venueSplit;
+        if (!node) return;
+        if (!vs || !vs.pooled_two_window_paired_1h) {
+          node.textContent = "Venue-split file could not be loaded, so no venue " +
+            "figures are shown here; the pooled change must not be read as uniform " +
+            "across venues (see data/newborn-venue-split.json in the repo).";
+          return;
+        }
+        function seg(x, name) {
+          return name + " " + x.n_active_enrolment + "→" + x.n_active_requery + "/" + x.n +
+            " (" + fmtPp(x.delta_pp, 2) + ", 95% CI " + fmtPp(x.paired_wald95_ci_pp[0], 2) +
+            " to " + fmtPp(x.paired_wald95_ci_pp[1], 2) + ")";
+        }
+        var P = vs.pooled_two_window_paired_1h;
+        var wtxt = vs.windows.map(function (w, i) {
+          var a = w.paired_1h;
+          return "window " + (i + 1) + ": " + seg(a.pump_fun, "pump-fun") + ", " +
+            seg(a.non_pump, "non-pump") + " (pumpswap " +
+            a.pumpswap.n_active_enrolment + "→" + a.pumpswap.n_active_requery + "/" +
+            a.pumpswap.n + ")";
+        }).join("; ");
+        node.innerHTML = "<strong>Venue split — the flat first hour is a pump.fun " +
+          "result.</strong> Pooled: " + seg(P.pump_fun, "pump-fun") + " vs " +
+          seg(P.non_pump, "non-pump.fun") + " (pumpswap alone " +
+          P.pumpswap.n_active_enrolment + "→" + P.pumpswap.n_active_requery + "/" +
+          P.pumpswap.n + ", " + fmtPp(P.pumpswap.delta_pp, 2) + "). Replicated per " +
+          wtxt + ". By enrolment venue (DEX, not launchpad proof; migrated pools " +
+          "stay in their enrolment stratum, destination activity separate). " +
+          "Non-pump n is small (74/88, pooled 162) — counts first, not a precise " +
+          "rate or a venue ranking; venue mix and graduation are confounders. " +
+          "Minority venues are disclosed, not averaged away.";
+      })();
+      setText("newborn-note",
+        "Active-anywhere (separate from the primary endpoint): window 1 " +
+        q.activeAnywhere + "/" + q.n + ", window 2 " + q2.activeAnywhere + "/" + q2.n +
+        " at +1 h (" + q.grad + " + " + q2.grad + " graduated; destinations " +
+        q.destActive + "/" + q.destFound + " and " + q2.destActive + "/" + q2.destFound +
+        " alive). Read the paired changes, not either level (enrolment is " +
+        "exposure-limited). +24 h/+72 h scheduled for both windows; no half-life " +
+        "fitted. Recomputed from per-pool rows.");
     }
 
     /* Age grid chart: log-age x, % alive y, Wilson whiskers. */
@@ -1511,24 +1597,26 @@
       var sl = ag.slices;
       var first = sl[0], at16 = sl[6], at24 = sl[7];
       el("agegrid-intro").innerHTML =
-        "Eight narrow age slices sampled at one moment (12 Dec 2026, 06:30 UTC, n=120 each): " +
-        "<strong>" + ((first.k / first.n) * 100).toFixed(1) + "% at median age " +
-        Math.round(first.medianAge * 60) + " min, flat 40–51% through ~16 h (" +
-        ((at16.k / at16.n) * 100).toFixed(1) + "%), then " +
-        ((at24.k / at24.n) * 100).toFixed(1) + "% at ~24 h</strong> — every interval overlaps " +
-        "its neighbours. Cross-sectional, not a cohort ageing: the 16 h→24 h step compares " +
-        "different birth cohorts at one calendar moment, not a measured decay rate. The " +
-        "~19-min slice shares " + first.overlap + "/" + first.n + " pools with the newborn " +
-        "enrolment, so it is not independent evidence.";
-      var W = 640, H = 250, x0 = 52, x1 = 612, y0 = 18, y1 = 208;
+        "Eight slices at one moment (12 Dec 06:30 UTC, n=120 each): " +
+        ((first.k / first.n) * 100).toFixed(1) + "% at ~" +
+        Math.round(first.medianAge * 60) + " min, flat 40–51% through ~16 h, " +
+        ((at24.k / at24.n) * 100).toFixed(1) + "% at ~24 h — intervals overlap " +
+        "neighbours. Cross-sectional: the 16 h→24 h step compares different birth " +
+        "cohorts, not a decay rate. The ~19-min slice shares " + first.overlap + "/" +
+        first.n + " pools with newborn enrolment (not independent).";
+      lastAgegridExtra = extra;
+      var mob = chartMobile();
+      var W = mob ? 340 : 640, H = mob ? 262 : 250,
+          x0 = mob ? 38 : 52, x1 = mob ? 330 : 612,
+          y0 = mob ? 24 : 18, y1 = mob ? 212 : 208;
       var loA = Math.log10(0.2), hiA = Math.log10(32);
       var X = function (a) { return x0 + ((Math.log10(a) - loA) / (hiA - loA)) * (x1 - x0); };
-      var Y = function (pct) { return y1 - (pct / 70) * (y1 - y0); };
+      var Y = function (pct) { return y1 - (pct / 60) * (y1 - y0); }; /* 0-60%: no empty band */
       var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="presentation" aria-hidden="true">';
       [0, 20, 40, 60].forEach(function (g) {
         svg += '<line x1="' + x0 + '" y1="' + Y(g) + '" x2="' + x1 + '" y2="' + Y(g) +
           '" stroke="#d9d2c2" stroke-width="1"></line>' +
-          '<text x="' + (x0 - 6) + '" y="' + (Y(g) + 4) + '" text-anchor="end" font-size="12" fill="#5d564a">' +
+          '<text x="' + (x0 - 6) + '" y="' + (Y(g) + 4) + '" text-anchor="end" font-size="' + (mob ? 12 : 12) + '" fill="#5d564a">' +
           g + '%</text>';
       });
       var pts = sl.map(function (s) {
@@ -1542,19 +1630,21 @@
         svg += '<line x1="' + cx + '" y1="' + Y(ci[0] * 100) + '" x2="' + cx + '" y2="' +
           Y(ci[1] * 100) + '" stroke="#211d18" stroke-width="1.8"></line>' +
           '<circle cx="' + cx + '" cy="' + Y(pct) + '" r="5" fill="#006b43"></circle>' +
-          '<text x="' + cx + '" y="' + (Y(ci[1] * 100) - 8) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#211d18">' +
+          '<text x="' + cx + '" y="' + (Y(ci[1] * 100) - 8) + '" text-anchor="middle" font-size="' + (mob ? 12 : 12.5) + '" font-weight="700" fill="#211d18">' +
           pct.toFixed(1) + '%</text>' +
-          '<text x="' + cx + '" y="' + (y1 + 20) + '" text-anchor="middle" font-size="12" fill="#5d564a">' +
+          '<text x="' + cx + '" y="' + (y1 + 20) + '" text-anchor="middle" font-size="' + (mob ? 12 : 12) + '" fill="#5d564a">' +
           ageLab + '</text>';
       });
-      svg += '<text x="' + ((x0 + x1) / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="12" fill="#5d564a">median pool age (log scale) · whiskers = Wilson 95% CIs · n=120 per slice</text></svg>';
+      svg += '<text x="' + ((x0 + x1) / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="12" fill="#5d564a">' +
+        (mob ? "median age (log) · Wilson 95% CIs · n=120/slice"
+             : "median pool age (log scale) · whiskers = Wilson 95% CIs · n=120 per slice") + '</text></svg>';
       var chartEl = el("agegrid-chart");
       chartEl.innerHTML = svg;
       chartEl.setAttribute("aria-label", "Age-grid chart: " + sl.map(function (s) {
         return "median age " + s.medianAge.toFixed(2) + " hours, " + s.k + "/" + s.n + " (" +
           ((s.k / s.n) * 100).toFixed(1) + "%, 95% CI " + fmtCI(wilson(s.k, s.n)) + ")";
       }).join("; ") + ". Flat through about 16 hours, lower at 24 hours; intervals overlap neighbours.");
-      setText("agegrid-source", "Source: data/agegrid-20261212T063044Z.json (53 megafilter calls) · Data by CoinGecko API");
+      setText("agegrid-source", "53 megafilter calls, one moment · Data by CoinGecko API");
       el("agegrid-table-body").innerHTML = sl.map(function (s, i) {
         return '<tr><th scope="row" data-sort="' + i + '">' +
           (s.medianAge < 1 ? Math.round(s.medianAge * 60) + " min" : s.medianAge.toFixed(2) + " h") +
@@ -1602,13 +1692,10 @@
     var mg = extra.migrated;
     var solNote = el("solana-note");
     if (mg && solNote) {
-      solNote.textContent += " We then queried the " + mg.n + " migrated destination pools " +
-        "one by one (12 Dec 2026, 06:31 UTC, ~12 h after the re-check): " + mg.nFound + "/" +
+      solNote.textContent += " Destination pools queried 12 Dec: " + mg.nFound + "/" +
         mg.n + " found, " + mg.k + "/" + mg.n + " Active-Alive (counts only, n<30; median " +
-        "destination reserve " + fmtUSDExact(mg.medianReserve) + ", median 24h volume " +
-        fmtUSDExact(mg.medianVol) + "). Graduation did not rescue these tokens at that " +
-        "horizon — the caveat shrinks, but stays: pool status is still not token survival. " +
-        "Source: data/migrated-destinations-20261212T063151Z.json.";
+        "reserve " + fmtUSDExact(mg.medianReserve) + "). Graduation did not rescue these " +
+        "tokens at that horizon — the caveat shrinks, but stays.";
     }
   }
 
@@ -1633,7 +1720,7 @@
         (extra && extra.replication ? " · replication 11 Dec 2026" : "") +
         (extra && extra.replication2 ? " · replication 2 (1,080 pools) 12 Dec 2026" : "") +
         (extra && extra.newborn && extra.newborn.requery
-          ? " · newborn cohort (500 pools) enrolment → +1 h, 12 Dec 2026" : "") +
+          ? " · newborn cohorts (2×500 pools) enrolment → +1 h, 12 Dec 2026" : "") +
         " · Data by CoinGecko API";
     ["sample-badge-hero", "video-lower-third"].forEach(function (id) {
       var node = el(id);
@@ -1757,19 +1844,17 @@
     if (extra && extra.followup) {
       var so = extra.followup.overall;
       setText("stat-pools", so.k + " of " + so.n);
-      setText("stat-pools-label", "still clear the alive bar ≈" + Math.round(extra.followup.hours) +
-        " h later · " + ((so.k / so.n) * 100).toFixed(2) + "% (95% CI " +
-        fmtCI2(wilson(so.k, so.n)) + ") · not found: " + so.nNotFound);
+      setText("stat-pools-label", "still alive ≈" + Math.round(extra.followup.hours) +
+        " h later (" + ((so.k / so.n) * 100).toFixed(2) + "%, 95% CI " +
+        fmtCI2(wilson(so.k, so.n)) + ")");
     } else {
       setText("stat-pools", "n=" + model.pools.length + " pools");
       setText("stat-pools-label", model.rawCount + " raw rows · " + model.uniqueTokens + " tokens");
     }
     if (extra && extra.replication2) {
       setText("stat-cohorts", "Δ1h " + fmtPp(extra.replication2.poolDelta, 2));
-      setText("stat-cohorts-label", "pooled, " + extra.replication2.parts.length +
-        " snapshots · pooled-binomial CI " + fmtPp(extra.replication2.poolCI[0], 2) + " to " +
-        fmtPp(extra.replication2.poolCI[1], 2) +
-        " · snapshot-level CI does not exclude 20pp");
+      setText("stat-cohorts-label", "pooled Δ1h, " + extra.replication2.parts.length +
+        " snapshots · snapshot-level CI does not exclude 20pp");
     } else if (extra && extra.replication) {
       setText("stat-cohorts", "Δ1h " + extra.replication.delta.toFixed(1) + "pp");
       setText("stat-cohorts-label", "replication 11 Dec · Snapshot 1 Δ1h " +
@@ -1778,13 +1863,16 @@
       setText("stat-cohorts", measurable.length + " of 5");
       setText("stat-cohorts-label", "cohorts measured");
     }
-    if (extra && extra.newborn && extra.newborn.requery) {
+    if (extra && extra.newborn && extra.newborn.requery &&
+        extra.newborn2 && extra.newborn2.requery) {
       var nbh = extra.newborn, qh = nbh.requery;
-      setText("stat-newborn", ((nbh.enrolK / nbh.n) * 100).toFixed(1) + "% → " +
-        ((qh.k / qh.n) * 100).toFixed(1) + "%");
-      setText("stat-newborn-label", "same " + nbh.n + " newborn pools, +1 h · paired " +
-        fmtPp(qh.diff) + " (95% CI " + fmtPp(qh.diffCI[0], 2) + " to " +
-        fmtPp(qh.diffCI[1], 2) + ")");
+      var nbh2 = extra.newborn2, qh2 = nbh2.requery;
+      var pN = nbh.n + nbh2.n, pE = nbh.enrolK + nbh2.enrolK, pQ = qh.k + qh2.k;
+      setText("stat-newborn", ((pE / pN) * 100).toFixed(1) + "% → " +
+        ((pQ / pN) * 100).toFixed(1) + "%");
+      setText("stat-newborn-label", pN.toLocaleString("en-US") +
+        " newborn, 2 windows +1 h · " +
+        fmtPp((pQ - pE) / pN * 100) + " · pump.fun flat, non-pump −21pp");
     } else {
       setText("stat-newborn", "not loaded");
       setText("stat-newborn-label", "newborn cohort data could not be loaded");
@@ -1952,8 +2040,8 @@
     var MT = mobile ? 28 : 32, MB = mobile ? 60 : 64;
     var plotW = W - ML - MR, plotH = H - MT - MB;
     var baseY = MT + plotH; /* y(0%) */
-    var fs = mobile ? 11 : 12;        /* axis / direct-label size */
-    var fsSmall = mobile ? 9.5 : 10.5;
+    var fs = mobile ? 13 : 12;        /* axis / direct-label size */
+    var fsSmall = mobile ? 12 : 10.5; /* rendered >=10px at 360px */
 
     /* Log age axis; points sit at each cohort's measured median age
        (actual-age x positions), never at bin midpoints. Domain pads the
@@ -2172,8 +2260,8 @@
 
     /* Amber qualification callout in the empty lower-left of the plot. */
     if (callout) {
-      var bw = mobile ? 202 : 272;
-      var lineH = mobile ? 14 : 15;
+      var bw = mobile ? 234 : 272;
+      var lineH = mobile ? 16 : 15;
       var bh = callout.length * lineH + 16;
       var bx = ML + (mobile ? 6 : 12);
       var by = baseY - bh - (mobile ? 10 : 14);
@@ -2181,7 +2269,7 @@
         '" rx="2" fill="#fdf3d0" stroke="#a67c00" stroke-width="1.5"/>');
       callout.forEach(function (ln, li) {
         svg.push('<text x="' + (bx + 10) + '" y="' + (by + 18 + li * lineH).toFixed(1) + '" fill="' +
-          (li === 0 ? AMBER_TEXT : "#211d18") + '" font-size="' + (mobile ? 10.5 : 11.5) +
+          (li === 0 ? AMBER_TEXT : "#211d18") + '" font-size="' + (mobile ? 12 : 11.5) +
           '" font-weight="' + (li === 0 ? "700" : "400") + '">' + esc(ln) + "</text>");
       });
     }
@@ -2781,6 +2869,17 @@
     }
     renderVenues(model);
     renderExplorer(model);
+    var lastMob = chartMobile(), mobTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(mobTimer);
+      mobTimer = setTimeout(function () {
+        if (chartMobile() !== lastMob) {
+          lastMob = chartMobile();
+          if (lastHeroArgs) renderHeroVisuals(lastHeroArgs[0], lastHeroArgs[1]);
+          if (lastAgegridExtra) renderFix3(model, extra);
+        }
+      }, 150);
+    });
     renderMethodology(model, extra);
     markScrollableTables();
     window.addEventListener("resize", markScrollableTables);

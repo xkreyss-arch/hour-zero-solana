@@ -1,0 +1,1136 @@
+{
+  "kind": "newborn_venue_split_disclosure",
+  "generated_at": "2026-12-12T09:42:52Z",
+  "generated_at_wib": "2026-12-12T16:42:52+07:00",
+  "api_calls_this_run": 0,
+  "liveness": "derived_analysis_of_static_snapshots_not_live",
+  "definition": "Active-Alive = reserve >= $1,000 AND volume_h24 >= $10 AND tx_count_h24 >= 2, recomputed from per-pool numeric fields at enrolment and +1h re-query; split by enrolment dex (migrated pools stay in enrolment-venue stratum; destination activity is secondary and not in this split). Paired Wald 95% CI from discordant pairs; exact McNemar p. % suppressed when n<30.",
+  "precommitment": "skill-reviews/fix4-precommit.md",
+  "critic_numbers_checked": {
+    "source": "skill-reviews/rescore3-methodology.md defect 2",
+    "pump_fun": "+0.23pp 203\u2192204/426, discordant 3/4",
+    "non_pump": "-18.9pp 35\u219221/74, discordant 15/1",
+    "pumpswap": "-29.0pp 24\u219213/38, discordant 11/0",
+    "verdict": "see windows[0].paired_1h \u2014 recomputed values compared in skill-reviews/fix4-data-report.md"
+  },
+  "address_overlap_between_windows": 0,
+  "windows": [
+    {
+      "prefix": "newborn",
+      "enrolment_file": "data/newborn-enrol-20261212T062941Z.json",
+      "enrolment_t0_utc": "2026-12-12T06:29:41Z",
+      "n_enrolled": 500,
+      "birth_window_utc": [
+        "2026-12-12T06:09:21Z",
+        "2026-12-12T06:29:29Z"
+      ],
+      "age_minutes_at_t0": {
+        "min": 0.2,
+        "median": 9.2,
+        "max": 20.333
+      },
+      "by_dex_enrolment": {
+        "pump-fun": 426,
+        "pumpswap": 38,
+        "meteora-damm-v2": 21,
+        "meteora-dbc": 6,
+        "raydium-launchlab": 4,
+        "bags-fm": 2,
+        "raydium": 1,
+        "stonkfun": 1,
+        "orca": 1
+      },
+      "requery_1h_file": "data/newborn-requery-1h-20261212T072943Z.json",
+      "paired_1h": {
+        "requery_fetch_started_at": "2026-12-12T07:29:43Z",
+        "requery_fetch_ended_at": "2026-12-12T07:36:13Z",
+        "n_found": 500,
+        "stored_flag_mismatches_vs_recomputed": 0,
+        "all": {
+          "n": 500,
+          "n_active_enrolment": 238,
+          "n_active_requery": 225,
+          "pct_enrolment": 47.6,
+          "pct_requery": 45.0,
+          "wilson95_pct_enrolment": [
+            43.26,
+            51.98
+          ],
+          "wilson95_pct_requery": [
+            40.69,
+            49.38
+          ],
+          "delta_pp": -2.6,
+          "paired_wald95_ci_pp": [
+            -4.47,
+            -0.73
+          ],
+          "paired_se_pp": 0.952,
+          "transitions": {
+            "stayed_active": 220,
+            "active_to_inactive": 18,
+            "inactive_to_active": 5,
+            "stayed_inactive": 257
+          },
+          "mcnemar_exact_p": 0.010622024536132812,
+          "pct_suppressed_n_lt_30": false
+        },
+        "pump_fun": {
+          "n": 426,
+          "n_active_enrolment": 203,
+          "n_active_requery": 204,
+          "pct_enrolment": 47.65,
+          "pct_requery": 47.89,
+          "wilson95_pct_enrolment": [
+            42.95,
+            52.4
+          ],
+          "wilson95_pct_requery": [
+            43.18,
+            52.63
+          ],
+          "delta_pp": 0.23,
+          "paired_wald95_ci_pp": [
+            -0.99,
+            1.45
+          ],
+          "paired_se_pp": 0.621,
+          "transitions": {
+            "stayed_active": 200,
+            "active_to_inactive": 3,
+            "inactive_to_active": 4,
+            "stayed_inactive": 219
+          },
+          "mcnemar_exact_p": 1.0,
+          "pct_suppressed_n_lt_30": false
+        },
+        "non_pump": {
+          "n": 74,
+          "n_active_enrolment": 35,
+          "n_active_requery": 21,
+          "pct_enrolment": 47.3,
+          "pct_requery": 28.38,
+          "wilson95_pct_enrolment": [
+            36.34,
+            58.52
+          ],
+          "wilson95_pct_requery": [
+            19.37,
+            39.52
+          ],
+          "delta_pp": -18.92,
+          "paired_wald95_ci_pp": [
+            -28.6,
+            -9.24
+          ],
+          "paired_se_pp": 4.938,
+          "transitions": {
+            "stayed_active": 20,
+            "active_to_inactive": 15,
+            "inactive_to_active": 1,
+            "stayed_inactive": 38
+          },
+          "mcnemar_exact_p": 0.000518798828125,
+          "pct_suppressed_n_lt_30": false
+        },
+        "pumpswap": {
+          "n": 38,
+          "n_active_enrolment": 24,
+          "n_active_requery": 13,
+          "pct_enrolment": 63.16,
+          "pct_requery": 34.21,
+          "wilson95_pct_enrolment": [
+            47.28,
+            76.62
+          ],
+          "wilson95_pct_requery": [
+            21.21,
+            50.11
+          ],
+          "delta_pp": -28.95,
+          "paired_wald95_ci_pp": [
+            -43.37,
+            -14.53
+          ],
+          "paired_se_pp": 7.357,
+          "transitions": {
+            "stayed_active": 13,
+            "active_to_inactive": 11,
+            "inactive_to_active": 0,
+            "stayed_inactive": 14
+          },
+          "mcnemar_exact_p": 0.0009765625,
+          "pct_suppressed_n_lt_30": false
+        },
+        "by_dex": {
+          "pump-fun": {
+            "n": 426,
+            "n_active_enrolment": 203,
+            "n_active_requery": 204,
+            "pct_enrolment": 47.65,
+            "pct_requery": 47.89,
+            "wilson95_pct_enrolment": [
+              42.95,
+              52.4
+            ],
+            "wilson95_pct_requery": [
+              43.18,
+              52.63
+            ],
+            "delta_pp": 0.23,
+            "paired_wald95_ci_pp": [
+              -0.99,
+              1.45
+            ],
+            "paired_se_pp": 0.621,
+            "transitions": {
+              "stayed_active": 200,
+              "active_to_inactive": 3,
+              "inactive_to_active": 4,
+              "stayed_inactive": 219
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": false
+          },
+          "pumpswap": {
+            "n": 38,
+            "n_active_enrolment": 24,
+            "n_active_requery": 13,
+            "pct_enrolment": 63.16,
+            "pct_requery": 34.21,
+            "wilson95_pct_enrolment": [
+              47.28,
+              76.62
+            ],
+            "wilson95_pct_requery": [
+              21.21,
+              50.11
+            ],
+            "delta_pp": -28.95,
+            "paired_wald95_ci_pp": [
+              -43.37,
+              -14.53
+            ],
+            "paired_se_pp": 7.357,
+            "transitions": {
+              "stayed_active": 13,
+              "active_to_inactive": 11,
+              "inactive_to_active": 0,
+              "stayed_inactive": 14
+            },
+            "mcnemar_exact_p": 0.0009765625,
+            "pct_suppressed_n_lt_30": false
+          },
+          "meteora-damm-v2": {
+            "n": 21,
+            "n_active_enrolment": 6,
+            "n_active_requery": 3,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": -14.29,
+            "paired_wald95_ci_pp": [
+              -29.26,
+              0.68
+            ],
+            "paired_se_pp": 7.636,
+            "transitions": {
+              "stayed_active": 3,
+              "active_to_inactive": 3,
+              "inactive_to_active": 0,
+              "stayed_inactive": 15
+            },
+            "mcnemar_exact_p": 0.25,
+            "pct_suppressed_n_lt_30": true
+          },
+          "meteora-dbc": {
+            "n": 6,
+            "n_active_enrolment": 0,
+            "n_active_requery": 0,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": 0.0,
+            "paired_wald95_ci_pp": [
+              0.0,
+              0.0
+            ],
+            "paired_se_pp": 0.0,
+            "transitions": {
+              "stayed_active": 0,
+              "active_to_inactive": 0,
+              "inactive_to_active": 0,
+              "stayed_inactive": 6
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": true
+          },
+          "raydium-launchlab": {
+            "n": 4,
+            "n_active_enrolment": 3,
+            "n_active_requery": 3,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": 0.0,
+            "paired_wald95_ci_pp": [
+              0.0,
+              0.0
+            ],
+            "paired_se_pp": 0.0,
+            "transitions": {
+              "stayed_active": 3,
+              "active_to_inactive": 0,
+              "inactive_to_active": 0,
+              "stayed_inactive": 1
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": true
+          },
+          "bags-fm": {
+            "n": 2,
+            "n_active_enrolment": 1,
+            "n_active_requery": 0,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": -50.0,
+            "paired_wald95_ci_pp": [
+              -119.3,
+              19.3
+            ],
+            "paired_se_pp": 35.355,
+            "transitions": {
+              "stayed_active": 0,
+              "active_to_inactive": 1,
+              "inactive_to_active": 0,
+              "stayed_inactive": 1
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": true
+          },
+          "raydium": {
+            "n": 1,
+            "n_active_enrolment": 0,
+            "n_active_requery": 0,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": 0.0,
+            "paired_wald95_ci_pp": [
+              0.0,
+              0.0
+            ],
+            "paired_se_pp": 0.0,
+            "transitions": {
+              "stayed_active": 0,
+              "active_to_inactive": 0,
+              "inactive_to_active": 0,
+              "stayed_inactive": 1
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": true
+          },
+          "stonkfun": {
+            "n": 1,
+            "n_active_enrolment": 1,
+            "n_active_requery": 1,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": 0.0,
+            "paired_wald95_ci_pp": [
+              0.0,
+              0.0
+            ],
+            "paired_se_pp": 0.0,
+            "transitions": {
+              "stayed_active": 1,
+              "active_to_inactive": 0,
+              "inactive_to_active": 0,
+              "stayed_inactive": 0
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": true
+          },
+          "orca": {
+            "n": 1,
+            "n_active_enrolment": 0,
+            "n_active_requery": 1,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": 100.0,
+            "paired_wald95_ci_pp": [
+              100.0,
+              100.0
+            ],
+            "paired_se_pp": 0.0,
+            "transitions": {
+              "stayed_active": 0,
+              "active_to_inactive": 0,
+              "inactive_to_active": 1,
+              "stayed_inactive": 0
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": true
+          }
+        },
+        "threshold_sensitivity_all": {
+          "reserve_ge_500": {
+            "n": 500,
+            "n_active_enrolment": 271,
+            "n_active_requery": 256,
+            "pct_enrolment": 54.2,
+            "pct_requery": 51.2,
+            "wilson95_pct_enrolment": [
+              49.82,
+              58.52
+            ],
+            "wilson95_pct_requery": [
+              46.83,
+              55.56
+            ],
+            "delta_pp": -3.0,
+            "paired_wald95_ci_pp": [
+              -4.86,
+              -1.14
+            ],
+            "paired_se_pp": 0.95,
+            "transitions": {
+              "stayed_active": 252,
+              "active_to_inactive": 19,
+              "inactive_to_active": 4,
+              "stayed_inactive": 225
+            },
+            "mcnemar_exact_p": 0.002599477767944336,
+            "pct_suppressed_n_lt_30": false
+          },
+          "reserve_ge_2000": {
+            "n": 500,
+            "n_active_enrolment": 92,
+            "n_active_requery": 66,
+            "pct_enrolment": 18.4,
+            "pct_requery": 13.2,
+            "wilson95_pct_enrolment": [
+              15.25,
+              22.03
+            ],
+            "wilson95_pct_requery": [
+              10.51,
+              16.45
+            ],
+            "delta_pp": -5.2,
+            "paired_wald95_ci_pp": [
+              -7.3,
+              -3.1
+            ],
+            "paired_se_pp": 1.07,
+            "transitions": {
+              "stayed_active": 64,
+              "active_to_inactive": 28,
+              "inactive_to_active": 2,
+              "stayed_inactive": 406
+            },
+            "mcnemar_exact_p": 8.67992639541626e-07,
+            "pct_suppressed_n_lt_30": false
+          },
+          "volume_ge_100": {
+            "n": 500,
+            "n_active_enrolment": 180,
+            "n_active_requery": 166,
+            "pct_enrolment": 36.0,
+            "pct_requery": 33.2,
+            "wilson95_pct_enrolment": [
+              31.91,
+              40.3
+            ],
+            "wilson95_pct_requery": [
+              29.21,
+              37.44
+            ],
+            "delta_pp": -2.8,
+            "paired_wald95_ci_pp": [
+              -4.62,
+              -0.98
+            ],
+            "paired_se_pp": 0.93,
+            "transitions": {
+              "stayed_active": 162,
+              "active_to_inactive": 18,
+              "inactive_to_active": 4,
+              "stayed_inactive": 316
+            },
+            "mcnemar_exact_p": 0.004343509674072266,
+            "pct_suppressed_n_lt_30": false
+          },
+          "volume_ge_500": {
+            "n": 500,
+            "n_active_enrolment": 126,
+            "n_active_requery": 115,
+            "pct_enrolment": 25.2,
+            "pct_requery": 23.0,
+            "wilson95_pct_enrolment": [
+              21.59,
+              29.18
+            ],
+            "wilson95_pct_requery": [
+              19.53,
+              26.89
+            ],
+            "delta_pp": -2.2,
+            "paired_wald95_ci_pp": [
+              -4.07,
+              -0.33
+            ],
+            "paired_se_pp": 0.954,
+            "transitions": {
+              "stayed_active": 109,
+              "active_to_inactive": 17,
+              "inactive_to_active": 6,
+              "stayed_inactive": 368
+            },
+            "mcnemar_exact_p": 0.03468966484069824,
+            "pct_suppressed_n_lt_30": false
+          }
+        }
+      },
+      "enrolment": {
+        "n": 500,
+        "n_active": 238,
+        "pct": 47.6,
+        "wilson95_pct": [
+          43.26,
+          51.98
+        ]
+      }
+    },
+    {
+      "prefix": "newborn2",
+      "enrolment_file": "data/newborn2-enrol-20261212T083600Z.json",
+      "enrolment_t0_utc": "2026-12-12T08:36:00Z",
+      "n_enrolled": 500,
+      "birth_window_utc": [
+        "2026-12-12T08:18:23Z",
+        "2026-12-12T08:35:57Z"
+      ],
+      "age_minutes_at_t0": {
+        "min": 0.05,
+        "median": 11.3415,
+        "max": 17.617
+      },
+      "by_dex_enrolment": {
+        "pump-fun": 412,
+        "pumpswap": 39,
+        "meteora-damm-v2": 28,
+        "meteora-dbc": 15,
+        "raydium-launchlab": 2,
+        "orca": 1,
+        "raydium": 1,
+        "bags-fm": 1,
+        "raydium-clmm": 1
+      },
+      "requery_1h_file": "data/newborn2-requery-1h-20261212T093608Z.json",
+      "paired_1h": {
+        "requery_fetch_started_at": "2026-12-12T09:36:08Z",
+        "requery_fetch_ended_at": "2026-12-12T09:42:43Z",
+        "n_found": 500,
+        "stored_flag_mismatches_vs_recomputed": 0,
+        "all": {
+          "n": 500,
+          "n_active_enrolment": 251,
+          "n_active_requery": 230,
+          "pct_enrolment": 50.2,
+          "pct_requery": 46.0,
+          "wilson95_pct_enrolment": [
+            45.83,
+            54.56
+          ],
+          "wilson95_pct_requery": [
+            41.68,
+            50.38
+          ],
+          "delta_pp": -4.2,
+          "paired_wald95_ci_pp": [
+            -6.42,
+            -1.98
+          ],
+          "paired_se_pp": 1.133,
+          "transitions": {
+            "stayed_active": 224,
+            "active_to_inactive": 27,
+            "inactive_to_active": 6,
+            "stayed_inactive": 243
+          },
+          "mcnemar_exact_p": 0.0003240634687244892,
+          "pct_suppressed_n_lt_30": false
+        },
+        "pump_fun": {
+          "n": 412,
+          "n_active_enrolment": 222,
+          "n_active_requery": 221,
+          "pct_enrolment": 53.88,
+          "pct_requery": 53.64,
+          "wilson95_pct_enrolment": [
+            49.06,
+            58.64
+          ],
+          "wilson95_pct_requery": [
+            48.81,
+            58.4
+          ],
+          "delta_pp": -0.24,
+          "paired_wald95_ci_pp": [
+            -1.67,
+            1.19
+          ],
+          "paired_se_pp": 0.728,
+          "transitions": {
+            "stayed_active": 217,
+            "active_to_inactive": 5,
+            "inactive_to_active": 4,
+            "stayed_inactive": 186
+          },
+          "mcnemar_exact_p": 1.0,
+          "pct_suppressed_n_lt_30": false
+        },
+        "non_pump": {
+          "n": 88,
+          "n_active_enrolment": 29,
+          "n_active_requery": 9,
+          "pct_enrolment": 32.95,
+          "pct_requery": 10.23,
+          "wilson95_pct_enrolment": [
+            24.03,
+            43.31
+          ],
+          "wilson95_pct_requery": [
+            5.47,
+            18.31
+          ],
+          "delta_pp": -22.73,
+          "paired_wald95_ci_pp": [
+            -32.55,
+            -12.91
+          ],
+          "paired_se_pp": 5.012,
+          "transitions": {
+            "stayed_active": 7,
+            "active_to_inactive": 22,
+            "inactive_to_active": 2,
+            "stayed_inactive": 57
+          },
+          "mcnemar_exact_p": 3.5881996154785156e-05,
+          "pct_suppressed_n_lt_30": false
+        },
+        "pumpswap": {
+          "n": 39,
+          "n_active_enrolment": 24,
+          "n_active_requery": 6,
+          "pct_enrolment": 61.54,
+          "pct_requery": 15.38,
+          "wilson95_pct_enrolment": [
+            45.9,
+            75.11
+          ],
+          "wilson95_pct_requery": [
+            7.25,
+            29.73
+          ],
+          "delta_pp": -46.15,
+          "paired_wald95_ci_pp": [
+            -61.8,
+            -30.5
+          ],
+          "paired_se_pp": 7.983,
+          "transitions": {
+            "stayed_active": 6,
+            "active_to_inactive": 18,
+            "inactive_to_active": 0,
+            "stayed_inactive": 15
+          },
+          "mcnemar_exact_p": 7.62939453125e-06,
+          "pct_suppressed_n_lt_30": false
+        },
+        "by_dex": {
+          "pump-fun": {
+            "n": 412,
+            "n_active_enrolment": 222,
+            "n_active_requery": 221,
+            "pct_enrolment": 53.88,
+            "pct_requery": 53.64,
+            "wilson95_pct_enrolment": [
+              49.06,
+              58.64
+            ],
+            "wilson95_pct_requery": [
+              48.81,
+              58.4
+            ],
+            "delta_pp": -0.24,
+            "paired_wald95_ci_pp": [
+              -1.67,
+              1.19
+            ],
+            "paired_se_pp": 0.728,
+            "transitions": {
+              "stayed_active": 217,
+              "active_to_inactive": 5,
+              "inactive_to_active": 4,
+              "stayed_inactive": 186
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": false
+          },
+          "pumpswap": {
+            "n": 39,
+            "n_active_enrolment": 24,
+            "n_active_requery": 6,
+            "pct_enrolment": 61.54,
+            "pct_requery": 15.38,
+            "wilson95_pct_enrolment": [
+              45.9,
+              75.11
+            ],
+            "wilson95_pct_requery": [
+              7.25,
+              29.73
+            ],
+            "delta_pp": -46.15,
+            "paired_wald95_ci_pp": [
+              -61.8,
+              -30.5
+            ],
+            "paired_se_pp": 7.983,
+            "transitions": {
+              "stayed_active": 6,
+              "active_to_inactive": 18,
+              "inactive_to_active": 0,
+              "stayed_inactive": 15
+            },
+            "mcnemar_exact_p": 7.62939453125e-06,
+            "pct_suppressed_n_lt_30": false
+          },
+          "meteora-damm-v2": {
+            "n": 28,
+            "n_active_enrolment": 3,
+            "n_active_requery": 0,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": -10.71,
+            "paired_wald95_ci_pp": [
+              -22.17,
+              0.75
+            ],
+            "paired_se_pp": 5.845,
+            "transitions": {
+              "stayed_active": 0,
+              "active_to_inactive": 3,
+              "inactive_to_active": 0,
+              "stayed_inactive": 25
+            },
+            "mcnemar_exact_p": 0.25,
+            "pct_suppressed_n_lt_30": true
+          },
+          "meteora-dbc": {
+            "n": 15,
+            "n_active_enrolment": 1,
+            "n_active_requery": 0,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": -6.67,
+            "paired_wald95_ci_pp": [
+              -19.29,
+              5.95
+            ],
+            "paired_se_pp": 6.441,
+            "transitions": {
+              "stayed_active": 0,
+              "active_to_inactive": 1,
+              "inactive_to_active": 0,
+              "stayed_inactive": 14
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": true
+          },
+          "raydium-launchlab": {
+            "n": 2,
+            "n_active_enrolment": 1,
+            "n_active_requery": 2,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": 50.0,
+            "paired_wald95_ci_pp": [
+              -19.3,
+              119.3
+            ],
+            "paired_se_pp": 35.355,
+            "transitions": {
+              "stayed_active": 1,
+              "active_to_inactive": 0,
+              "inactive_to_active": 1,
+              "stayed_inactive": 0
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": true
+          },
+          "bags-fm": {
+            "n": 1,
+            "n_active_enrolment": 0,
+            "n_active_requery": 0,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": 0.0,
+            "paired_wald95_ci_pp": [
+              0.0,
+              0.0
+            ],
+            "paired_se_pp": 0.0,
+            "transitions": {
+              "stayed_active": 0,
+              "active_to_inactive": 0,
+              "inactive_to_active": 0,
+              "stayed_inactive": 1
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": true
+          },
+          "raydium": {
+            "n": 1,
+            "n_active_enrolment": 0,
+            "n_active_requery": 0,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": 0.0,
+            "paired_wald95_ci_pp": [
+              0.0,
+              0.0
+            ],
+            "paired_se_pp": 0.0,
+            "transitions": {
+              "stayed_active": 0,
+              "active_to_inactive": 0,
+              "inactive_to_active": 0,
+              "stayed_inactive": 1
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": true
+          },
+          "raydium-clmm": {
+            "n": 1,
+            "n_active_enrolment": 0,
+            "n_active_requery": 0,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": 0.0,
+            "paired_wald95_ci_pp": [
+              0.0,
+              0.0
+            ],
+            "paired_se_pp": 0.0,
+            "transitions": {
+              "stayed_active": 0,
+              "active_to_inactive": 0,
+              "inactive_to_active": 0,
+              "stayed_inactive": 1
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": true
+          },
+          "orca": {
+            "n": 1,
+            "n_active_enrolment": 0,
+            "n_active_requery": 1,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": 100.0,
+            "paired_wald95_ci_pp": [
+              100.0,
+              100.0
+            ],
+            "paired_se_pp": 0.0,
+            "transitions": {
+              "stayed_active": 0,
+              "active_to_inactive": 0,
+              "inactive_to_active": 1,
+              "stayed_inactive": 0
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": true
+          }
+        },
+        "threshold_sensitivity_all": {
+          "reserve_ge_500": {
+            "n": 500,
+            "n_active_enrolment": 298,
+            "n_active_requery": 275,
+            "pct_enrolment": 59.6,
+            "pct_requery": 55.0,
+            "wilson95_pct_enrolment": [
+              55.24,
+              63.81
+            ],
+            "wilson95_pct_requery": [
+              50.62,
+              59.31
+            ],
+            "delta_pp": -4.6,
+            "paired_wald95_ci_pp": [
+              -6.88,
+              -2.32
+            ],
+            "paired_se_pp": 1.165,
+            "transitions": {
+              "stayed_active": 269,
+              "active_to_inactive": 29,
+              "inactive_to_active": 6,
+              "stayed_inactive": 196
+            },
+            "mcnemar_exact_p": 0.0001168418675661087,
+            "pct_suppressed_n_lt_30": false
+          },
+          "reserve_ge_2000": {
+            "n": 500,
+            "n_active_enrolment": 79,
+            "n_active_requery": 50,
+            "pct_enrolment": 15.8,
+            "pct_requery": 10.0,
+            "wilson95_pct_enrolment": [
+              12.87,
+              19.26
+            ],
+            "wilson95_pct_requery": [
+              7.67,
+              12.94
+            ],
+            "delta_pp": -5.8,
+            "paired_wald95_ci_pp": [
+              -7.92,
+              -3.68
+            ],
+            "paired_se_pp": 1.083,
+            "transitions": {
+              "stayed_active": 49,
+              "active_to_inactive": 30,
+              "inactive_to_active": 1,
+              "stayed_inactive": 420
+            },
+            "mcnemar_exact_p": 2.9802322387695312e-08,
+            "pct_suppressed_n_lt_30": false
+          },
+          "volume_ge_100": {
+            "n": 500,
+            "n_active_enrolment": 145,
+            "n_active_requery": 127,
+            "pct_enrolment": 29.0,
+            "pct_requery": 25.4,
+            "wilson95_pct_enrolment": [
+              25.19,
+              33.13
+            ],
+            "wilson95_pct_requery": [
+              21.78,
+              29.39
+            ],
+            "delta_pp": -3.6,
+            "paired_wald95_ci_pp": [
+              -5.79,
+              -1.41
+            ],
+            "paired_se_pp": 1.12,
+            "transitions": {
+              "stayed_active": 120,
+              "active_to_inactive": 25,
+              "inactive_to_active": 7,
+              "stayed_inactive": 348
+            },
+            "mcnemar_exact_p": 0.0021024015732109547,
+            "pct_suppressed_n_lt_30": false
+          },
+          "volume_ge_500": {
+            "n": 500,
+            "n_active_enrolment": 89,
+            "n_active_requery": 73,
+            "pct_enrolment": 17.8,
+            "pct_requery": 14.6,
+            "wilson95_pct_enrolment": [
+              14.7,
+              21.39
+            ],
+            "wilson95_pct_requery": [
+              11.77,
+              17.96
+            ],
+            "delta_pp": -3.2,
+            "paired_wald95_ci_pp": [
+              -5.26,
+              -1.14
+            ],
+            "paired_se_pp": 1.049,
+            "transitions": {
+              "stayed_active": 67,
+              "active_to_inactive": 22,
+              "inactive_to_active": 6,
+              "stayed_inactive": 405
+            },
+            "mcnemar_exact_p": 0.0037191659212112427,
+            "pct_suppressed_n_lt_30": false
+          }
+        }
+      },
+      "enrolment": {
+        "n": 500,
+        "n_active": 251,
+        "pct": 50.2,
+        "wilson95_pct": [
+          45.83,
+          54.56
+        ]
+      }
+    }
+  ],
+  "pooled_two_window_paired_1h": {
+    "n_windows": 2,
+    "address_overlap_between_windows": 0,
+    "all": {
+      "n": 1000,
+      "n_active_enrolment": 489,
+      "n_active_requery": 455,
+      "pct_enrolment": 48.9,
+      "pct_requery": 45.5,
+      "wilson95_pct_enrolment": [
+        45.81,
+        52.0
+      ],
+      "wilson95_pct_requery": [
+        42.44,
+        48.6
+      ],
+      "delta_pp": -3.4,
+      "paired_wald95_ci_pp": [
+        -4.85,
+        -1.95
+      ],
+      "paired_se_pp": 0.741,
+      "transitions": {
+        "stayed_active": 444,
+        "active_to_inactive": 45,
+        "inactive_to_active": 11,
+        "stayed_inactive": 500
+      },
+      "mcnemar_exact_p": 5.37831811014966e-06,
+      "pct_suppressed_n_lt_30": false
+    },
+    "pump_fun": {
+      "n": 838,
+      "n_active_enrolment": 425,
+      "n_active_requery": 425,
+      "pct_enrolment": 50.72,
+      "pct_requery": 50.72,
+      "wilson95_pct_enrolment": [
+        47.34,
+        54.09
+      ],
+      "wilson95_pct_requery": [
+        47.34,
+        54.09
+      ],
+      "delta_pp": 0.0,
+      "paired_wald95_ci_pp": [
+        -0.94,
+        0.94
+      ],
+      "paired_se_pp": 0.477,
+      "transitions": {
+        "stayed_active": 417,
+        "active_to_inactive": 8,
+        "inactive_to_active": 8,
+        "stayed_inactive": 405
+      },
+      "mcnemar_exact_p": 1.0,
+      "pct_suppressed_n_lt_30": false
+    },
+    "non_pump": {
+      "n": 162,
+      "n_active_enrolment": 64,
+      "n_active_requery": 30,
+      "pct_enrolment": 39.51,
+      "pct_requery": 18.52,
+      "wilson95_pct_enrolment": [
+        32.3,
+        47.19
+      ],
+      "wilson95_pct_requery": [
+        13.29,
+        25.2
+      ],
+      "delta_pp": -20.99,
+      "paired_wald95_ci_pp": [
+        -27.93,
+        -14.05
+      ],
+      "paired_se_pp": 3.539,
+      "transitions": {
+        "stayed_active": 27,
+        "active_to_inactive": 37,
+        "inactive_to_active": 3,
+        "stayed_inactive": 95
+      },
+      "mcnemar_exact_p": 1.946500560734421e-08,
+      "pct_suppressed_n_lt_30": false
+    },
+    "pumpswap": {
+      "n": 77,
+      "n_active_enrolment": 48,
+      "n_active_requery": 19,
+      "pct_enrolment": 62.34,
+      "pct_requery": 24.68,
+      "wilson95_pct_enrolment": [
+        51.17,
+        72.33
+      ],
+      "wilson95_pct_requery": [
+        16.4,
+        35.35
+      ],
+      "delta_pp": -37.66,
+      "paired_wald95_ci_pp": [
+        -48.48,
+        -26.84
+      ],
+      "paired_se_pp": 5.522,
+      "transitions": {
+        "stayed_active": 19,
+        "active_to_inactive": 29,
+        "inactive_to_active": 0,
+        "stayed_inactive": 29
+      },
+      "mcnemar_exact_p": 3.725290298461914e-09,
+      "pct_suppressed_n_lt_30": false
+    },
+    "window_level_caveat": "Pooled CI is a within-window interval over n=2 enrolment windows ~2h apart on one morning (12 Dec 2026); it does not capture calendar/day variance and effective n < 1000 (same-minute births, duplicate base tokens, common market hours). Always show per-window deltas alongside."
+  },
+  "copy_ready_text": "Window 1 (enrolled 2026-12-12T06:29:41Z, n=500): paired +1h change 238\u2192225/500 (-2.60pp, discordant 18/5) overall; by enrolment venue, pump.fun 203\u2192204/426 (+0.23pp, discordant 3/4), non-pump.fun 35\u219221/74 (-18.92pp, discordant 15/1), pumpswap alone 24\u219213/38 (-28.95pp, discordant 11/0) (small-n: counts, not a precise rate). The pooled first-hour change is therefore a dominant-venue (pump.fun) result; minority venues moved differently and are disclosed, not averaged away. Window 2 (enrolled 2026-12-12T08:36:00Z, n=500): paired +1h change 251\u2192230/500 (-4.20pp, discordant 27/6) overall; by enrolment venue, pump.fun 222\u2192221/412 (-0.24pp, discordant 5/4), non-pump.fun 29\u21929/88 (-22.73pp, discordant 22/2), pumpswap alone 24\u21926/39 (-46.15pp, discordant 18/0) (small-n: counts, not a precise rate). The pooled first-hour change is therefore a dominant-venue (pump.fun) result; minority venues moved differently and are disclosed, not averaged away. Pooled over the two windows (n=1000, address overlap 0): 489\u2192455/1000 (-3.40pp, discordant 45/11) overall, pump.fun 425\u2192425/838 (+0.00pp, discordant 8/8), non-pump.fun 64\u219230/162 (-20.99pp, discordant 37/3). Caveat: two enrolment windows ~2h apart on one morning (12 Dec 2026) \u2014 the pooled CI is a within-window interval and does not capture day-to-day calendar variance; per-window deltas above are the primary evidence.",
+  "original_snapshot_sha256": "59aeac036e94132c3e6fd04d462d466aa358501469aa9d17371905cbca5dcf87"
+}
