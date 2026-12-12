@@ -8,16 +8,16 @@
  * bg/panel/panel-2 — text 12.92, muted 6.00, accent 5.23, link 6.62,
  * amber 6.20). */
 :root {
-  --bg: #edf1f6;        /* soft slate */
+  --bg: #f4f6f8;        /* soft slate */
   --panel: #ffffff;
-  --panel-2: #dde6f0;
-  --border: #b8c7d8;    /* blue-grey hairline */
-  --text: #15212e;      /* slate ink — 14.36:1 on bg, 16.29:1 on panel */
-  --muted: #42566b;     /* 6.67:1 on bg, 7.57:1 on panel, 6.00:1 on panel-2 */
+  --panel-2: #e8edf2;
+  --border: #cfd8e0;    /* blue-grey hairline */
+  --text: #131a21;      /* slate ink — 14.36:1 on bg, 16.29:1 on panel */
+  --muted: #46525e;     /* 6.67:1 on bg, 7.57:1 on panel, 6.00:1 on panel-2 */
   --accent: #006b43;    /* Solana green, darkened — "alive" ONLY (5.81:1 on bg, 6.60:1 on panel) */
-  --accent-3: #1a4a9e;  /* links — 7.36:1 on bg, 8.34:1 on panel */
+  --accent-3: #14509e;  /* links — 7.36:1 on bg, 8.34:1 on panel */
   --danger: #b3261e;    /* negative price change — 5.76:1 on bg, 6.54:1 on panel */
-  --tier: #7a879c;      /* demoted reserve-tier lines: one grey, dash varies (graphics only, 3.64:1 on panel) */
+  --tier: #6e7c8c;      /* demoted reserve-tier lines: one grey, dash varies (graphics only, 3.64:1 on panel) */
   --warn-bg: #fdf0c8;
   --warn-border: #a67c00;
   --warn-text: #6d4c00; /* amber, darkened — qualified/threshold ONLY (6.90:1 on bg, 7.82:1 on panel) */
@@ -1117,4 +1117,185 @@ caption { font-size: 0.86rem; line-height: 1.45; }
   .prio-pooled-sens th:nth-child(5), .prio-pooled-sens td:nth-child(5),
   .prio-pooled-sens th:nth-child(6), .prio-pooled-sens td:nth-child(6),
   .prio-decay th:nth-child(4), .prio-decay td:nth-child(4) { display: none; }
+}
+
+/* ---------- news-pattern rebuild (12 Dec 2026) ----------
+   Patterns: skill-reviews/news-component-patterns.md (FT/NYT/Economist/
+   Guardian/BBC/Reuters/AP/Vox/Bloomberg/WSJ/OWID) + unslop passes.
+   Palette = variant E "newsprint slate". Chrome quiet ink/grey; colour
+   spent only on the finding (alive green, amber qualification).
+   Serif display + sans furniture; heavy ink section rules; cards demoted
+   to top hairlines; one filled primary button; ink+underline links. */
+:root {
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Type: serif headlines, restrained weight, hierarchy by size */
+h1, h2, .chart-action-title, .stat .stat-value, .appendix-title {
+  font-family: var(--serif);
+  font-weight: 600;
+}
+h1 { letter-spacing: -0.01em; }
+h2 { font-size: 1.55rem; line-height: 1.15; }
+.chart-action-title { font-size: 1.25rem; line-height: 1.25; }
+
+/* Kicker = Economist fly title: sentence case, no tracking, no uppercase */
+.eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Links: ink + 1px muted underline (NYT/Guardian/BBC family);
+   functional blue appears on hover only, so hues keep single jobs */
+a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: #8a97a5;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
+}
+a:hover { color: var(--accent-3); text-decoration-color: var(--accent-3); }
+
+/* Nav: text links, active/hover = inset ink bar, never filled tabs */
+.sticky-nav a { border-radius: 0; font-weight: 600; }
+.sticky-nav a:hover {
+  background: transparent;
+  box-shadow: inset 0 -3px 0 var(--text);
+}
+
+/* Section furniture: heavy ink rule once per section (Economist/NYT),
+   hairline separation inside */
+main section {
+  border-bottom: 0;
+  border-top: 3px solid var(--text);
+  padding: 20px 0 16px;
+}
+main section:first-of-type { border-top: 3px solid var(--text); }
+.site-header { border-bottom: 0; }
+
+/* Cards demoted: top hairline + whitespace, no boxes (news containers) */
+.hero-chart-card, .chart-card, .method-card, .appendix-details,
+.hero-finding, .hero-disclosure, .venue-disclaimer, .method-text {
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--panel);
+}
+.hero-finding { border-top: 3px solid var(--accent); }
+.hero-disclosure, .venue-disclaimer { border-top: 3px solid var(--warn-border); }
+.method-text { border-top: 3px solid var(--accent); }
+.appendix-details { background: transparent; padding: 0; }
+#appendix .appendix-details { background: transparent; }
+.appendix-details[open] { padding-bottom: 8px; }
+
+/* Stats: FT BigNumber — heavy top rule, serif tabular value, label below */
+.stat {
+  background: transparent;
+  border: 0;
+  border-top: 3px solid var(--text);
+  border-radius: 0;
+  padding: 8px 0 0;
+}
+.stat .stat-value { font-size: 1.9rem; line-height: 1.1; }
+.stat .stat-label { font-size: 0.85rem; line-height: 1.4; }
+
+/* Snapshot stamp = dateline, not a badge */
+.sample-badge--snapshot {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  font-weight: 600;
+  padding: 6px 0;
+}
+
+/* Labels: sentence case everywhere (unslop type pass) */
+thead th, .prov-grid dt, .chart-reading dt {
+  text-transform: none;
+  letter-spacing: 0;
+}
+thead th {
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.86rem;
+  border-bottom: 2px solid var(--text);
+}
+thead th:first-child { background: var(--panel); }
+caption {
+  background: transparent;
+  color: var(--muted);
+  padding-left: 0;
+}
+.table-scroll { border: 0; border-radius: 0; }
+
+/* Source lines: quiet grey, no decorative glyph */
+.attribution::before { content: none; }
+.attribution, .chart-source { font-size: 0.8rem; color: var(--muted); }
+
+/* Buttons: one filled primary (ink, square-ish), outline secondaries;
+   press feedback scale .97, colour-only hover, 160ms ease-out (emil) */
+#copy-embed {
+  border-radius: var(--radius);
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+#copy-embed:hover { background: #2b3644; }
+#copy-embed:active { transform: scale(0.97); }
+.csv-downloads a, .share-downloads a, #share p a[download] {
+  display: inline-block;
+  border: 1px solid var(--text);
+  border-radius: var(--radius);
+  padding: 6px 12px;
+  margin: 2px 0;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  min-height: 36px;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
+}
+.csv-downloads a:hover, .share-downloads a:hover, #share p a[download]:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+.csv-downloads a:active, #share p a[download]:active { transform: scale(0.97); }
+
+/* Explorer controls: square, ink focus, sentence-case labels */
+.controls select, .controls input[type="search"] { border-radius: var(--radius); }
+.controls label { font-weight: 600; color: var(--text); font-size: 0.88rem; }
+
+/* Pills/badges: semantic only, square, quiet */
+.pill, .badge { border-radius: 2px; font-weight: 600; }
+.badge { background: transparent; }
+
+/* Scroll cue: quiet text, no pill */
+.table-scroll.is-scrollable::after {
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  content: "scroll";
+}
+
+/* Share thumbs: hairline frame, caption below (news photo furniture) */
+.share-thumbs a { border-radius: 0; }
+.share-thumbs figcaption { text-align: left; }
+
+/* Appendix summary: serif title, muted hint, hairline when open */
+.appendix-details > summary { padding: 12px 0; }
+.appendix-title { font-size: 1.05rem; }
+
+@media (max-width: 640px) {
+  h2 { font-size: 1.3rem; }
+  .stat .stat-value { font-size: 1.45rem; }
+  .eyebrow { display: block; font-size: 0.78rem; letter-spacing: 0; }
+  main section { padding: 16px 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #copy-embed, .csv-downloads a, #share p a[download] { transition: none; }
+  #copy-embed:active, .csv-downloads a:active { transform: none; }
 }
