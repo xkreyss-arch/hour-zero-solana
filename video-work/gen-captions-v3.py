@@ -6,10 +6,10 @@ import json, math, os, re, subprocess
 
 WORK = os.path.dirname(os.path.abspath(__file__))
 FPS = 30
-SHOTS = {1: ['v3-hero.png'], 2: ['v3-hero.png', 'v3-chart.png'],
-         3: ['v3-chart.png'], 4: ['v3-followup.png'],
-         5: ['v3-replication.png'], 6: ['v3-sensitivity.png'],
-         7: ['v3-prov.png'], 8: ['v3-method.png'], 9: ['v3-hero.png']}
+SHOTS = {1: ['v5-hero.png'], 2: ['v5-hero.png', 'v5-chart.png'],
+         3: ['v5-chart.png'], 4: ['v5-followup.png'],
+         5: ['v5-replication.png'], 6: ['v5-sensitivity.png'],
+         7: ['v5-prov.png'], 8: ['v5-limits.png'], 9: ['v5-hero.png']}
 
 def duration(path):
     out = subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries',

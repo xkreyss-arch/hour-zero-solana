@@ -857,3 +857,34 @@ th[aria-sort="descending"]::after { content: " \25BC"; }
   .hero-finding.revealed { animation: none; }
   .skip-link { transition: none; }
 }
+
+/* ---------- Appendix / collapsed detail (edit-down round) ----------
+   Story first: exact values, sensitivity, method cards, provenance,
+   venues and the pool explorer live in <details> so a judge reads the
+   finding, chart, re-check and replication before any appendix. */
+.appendix-details {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  margin: 14px 0;
+  padding: 0 16px;
+}
+.appendix-details > summary {
+  cursor: pointer;
+  padding: 14px 0;
+  list-style-position: outside;
+}
+.appendix-details > summary:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.appendix-title { font-weight: 700; color: var(--text); }
+.appendix-hint { color: var(--muted); margin-left: 10px; font-size: 0.9rem; }
+.appendix-details[open] { padding-bottom: 16px; }
+.appendix-details[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+#appendix .appendix-details { background: var(--bg); }
+#followup h3 { margin: 28px 0 8px; }
+@media (max-width: 720px) {
+  .appendix-hint { display: block; margin-left: 0; }
+  .appendix-details { padding: 0 12px; }
+}

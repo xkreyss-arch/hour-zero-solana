@@ -1,6 +1,8 @@
 /* Hour Zero — renders everything from data/latest.json (Snapshot 1),
- * data/followup-20261211T181545Z.json (65h re-check of the same 489 pools)
- * and data/replication-20261211T182212Z.json (replication snapshot).
+ * data/followup-20261211T181545Z.json (65h re-check of the same 489 pools),
+ * data/replication-20261211T182212Z.json (replication 1, 467 pools),
+ * data/replication2-20261212T054112Z.json (replication 2, 1,080 pools) and
+ * data/panels-manifest.json (honest data-as-of stamps; nothing is LIVE).
  * Panel figures are recomputed from the per-pool rows in those files,
  * never copied from their summary blocks.
  *
@@ -51,6 +53,8 @@
   var DATA_URL = "data/latest.json";
   var FOLLOWUP_URL = "data/followup-20261211T181545Z.json";
   var REPLICATION_URL = "data/replication-20261211T182212Z.json";
+  var REPLICATION2_URL = "data/replication2-20261212T054112Z.json";
+  var MANIFEST_URL = "data/panels-manifest.json";
 
   /* ------------------------------------------------------------------ */
   /* Canonical constants                                                 */
@@ -455,10 +459,13 @@
         function (d) { return { data: d, error: null }; },
         function (err) { return { data: null, error: err.message }; });
     }
-    return Promise.all([latest, optional(FOLLOWUP_URL), optional(REPLICATION_URL)])
+    return Promise.all([latest, optional(FOLLOWUP_URL), optional(REPLICATION_URL),
+                        optional(REPLICATION2_URL), optional(MANIFEST_URL)])
       .then(function (parts) {
         return { latest: parts[0], followup: parts[1].data, followupError: parts[1].error,
-                 replication: parts[2].data, replicationError: parts[2].error };
+                 replication: parts[2].data, replicationError: parts[2].error,
+                 replication2: parts[3].data, replication2Error: parts[3].error,
+                 manifest: parts[4].data, manifestError: parts[4].error };
       })
       .catch(function (err) {
         if (window.location.protocol === "file:") {
@@ -760,6 +767,61 @@
              poolCI: newcombeDiff(poolK1, poolN1, poolK2, poolN2), overlap: overlap };
   }
 
+  /* Replication 2 (12 Dec, bigger): same per-pool recomputation. Pooled
+     Δ1h combines Snapshot 1 + replication 1 + replication 2 (descriptive
+     only — same method/definition, disjoint pools, different calendar
+     days and birth slices; per-snapshot Δ values stay primary). If a
+     replication file failed to load, the pool honestly shrinks to the
+     snapshots that did load and says so. */
+  function replication2Stats(model, rep1, rep2) {
+    if (!rep2 || !Array.isArray(rep2.pools)) return null;
+    var cohorts = COHORTS.map(function (def, i) {
+      var rows = rep2.pools.filter(function (r) { return r.cohort_id === def.id; });
+      var ages = rows.map(function (r) { return ageHoursOf(r, rep2.generated_at); })
+        .filter(function (a) { return !isNaN(a); });
+      var created = rows.map(function (r) { return r.pool_created_at; }).filter(Boolean).sort();
+      var rep1Rows = rep1 && Array.isArray(rep1.pools)
+        ? rep1.pools.filter(function (r) { return r.cohort_id === def.id; }) : null;
+      return {
+        id: def.id, label: def.label, n: rows.length, rows: rows,
+        k: rows.filter(isActiveAlive).length,
+        ageLabel: fmtActualAge(ages.length ? median(ages) : def.rep, true),
+        medianAgeHours: ages.length ? median(ages) : null,
+        medianReserve: median(rows.map(function (r) { return r.reserve_in_usd; })),
+        medianVol: median(rows.map(function (r) { return r.volume_h24_usd; })),
+        medianTx: median(rows.map(function (r) { return r.tx_count_h24; })),
+        spanMin: created.length > 1
+          ? (new Date(created[created.length - 1]).getTime() - new Date(created[0]).getTime()) / 60000
+          : null,
+        snap1: model.cohorts[i],
+        rep1: rep1Rows ? { n: rep1Rows.length, k: rep1Rows.filter(isActiveAlive).length } : null
+      };
+    });
+    var a = cohorts[0], b = cohorts[1], s1a = model.cohorts[0], s1b = model.cohorts[1];
+    var parts = [{ label: "Snapshot 1", k1: s1a.aliveK, n1: s1a.n, k2: s1b.aliveK, n2: s1b.n,
+                   delta: (s1a.aliveK / s1a.n - s1b.aliveK / s1b.n) * 100 }];
+    if (cohorts[0].rep1 && cohorts[1].rep1) {
+      parts.push({ label: "replication 1", k1: cohorts[0].rep1.k, n1: cohorts[0].rep1.n,
+                   k2: cohorts[1].rep1.k, n2: cohorts[1].rep1.n,
+                   delta: (cohorts[0].rep1.k / cohorts[0].rep1.n -
+                           cohorts[1].rep1.k / cohorts[1].rep1.n) * 100 });
+    }
+    parts.push({ label: "replication 2", k1: a.k, n1: a.n, k2: b.k, n2: b.n,
+                 delta: (a.k / a.n - b.k / b.n) * 100 });
+    var poolK1 = 0, poolN1 = 0, poolK2 = 0, poolN2 = 0;
+    parts.forEach(function (pt) { poolK1 += pt.k1; poolN1 += pt.n1; poolK2 += pt.k2; poolN2 += pt.n2; });
+    var seen = {};
+    model.pools.forEach(function (pool) { seen[pool.address] = true; });
+    if (rep1 && Array.isArray(rep1.pools)) rep1.pools.forEach(function (r) { seen[r.address] = true; });
+    var overlap = rep2.pools.filter(function (r) { return seen[r.address]; }).length;
+    return { data: rep2, cohorts: cohorts, total: rep2.pools.length,
+             delta: (a.k / a.n - b.k / b.n) * 100,
+             deltaCI: newcombeDiff(a.k, a.n, b.k, b.n),
+             parts: parts, poolK1: poolK1, poolN1: poolN1, poolK2: poolK2, poolN2: poolN2,
+             poolDelta: (poolK1 / poolN1 - poolK2 / poolN2) * 100,
+             poolCI: newcombeDiff(poolK1, poolN1, poolK2, poolN2), overlap: overlap };
+  }
+
   function sensitivityStats(model) {
     var floors = [10, 100, 500];
     function aliveAt(rows, floor) {
@@ -791,6 +853,9 @@
              followupError: bundle.followupError,
              replication: replicationStats(model, bundle.replication),
              replicationError: bundle.replicationError,
+             replication2: replication2Stats(model, bundle.replication, bundle.replication2),
+             replication2Error: bundle.replication2Error,
+             manifest: bundle.manifest, manifestError: bundle.manifestError,
              sensitivity: sensitivityStats(model) };
   }
 
@@ -862,17 +927,102 @@
         "above is recomputed from its per-pool rows.");
     }
 
-    /* --- Panel B: replication snapshot --- */
+    /* --- Panel B: replication 1 + replication 2 + pooled Δ1h ---
+       Headline = pooled Δ1h across the three snapshots; replication 2
+       table visible, replication 1 detail collapsed in the HTML. */
     var rp = extra.replication;
+    var r2 = extra.replication2;
+    if (!r2) {
+      setText("replication-intro", "The replication 2 file (data/replication2-20261212T054112Z.json) " +
+        "could not be loaded (" + (extra.replication2Error || "unknown error") +
+        "), so no replication 2 or pooled figures are shown. Hour Zero never invents numbers.");
+      el("replication2-table-body").innerHTML =
+        '<tr><td colspan="6" class="missing">Replication 2 data not loaded.</td></tr>';
+      setText("replication2-note", "");
+    } else {
+      var a2 = r2.cohorts[0], b2 = r2.cohorts[1];
+      var perSnap = r2.parts.map(function (pt) {
+        return pt.label + " " + fmtPp(pt.delta);
+      }).join(" · ");
+      el("replication-intro").innerHTML =
+        "<strong>Pooled across " + r2.parts.length + " snapshots, Δ1h = " +
+        fmtPp(r2.poolDelta, 2) + " (95% CI " + fmtPp(r2.poolCI[0], 2) + " to " +
+        fmtPp(r2.poolCI[1], 2) + ") — includes 0 and excludes the 20pp bar we " +
+        "pre-registered for calling anything a cliff.</strong> Combined: " +
+        ((r2.poolK1 / r2.poolN1) * 100).toFixed(2) + "% (" + r2.poolK1 + "/" + r2.poolN1 +
+        ") at the youngest slice vs " + ((r2.poolK2 / r2.poolN2) * 100).toFixed(2) +
+        "% (" + r2.poolK2 + "/" + r2.poolN2 + ") at the next. Per snapshot: " + perSnap +
+        " — those are the primary evidence; pooling is descriptive only (same method and " +
+        "definition, disjoint pools, different calendar days and birth slices). " +
+        "<strong>Third snapshot, same method, more than double the pools (12 Dec 2026):</strong> " +
+        r2.total.toLocaleString("en-US") + " pools (n=" +
+        r2.cohorts.map(function (c) { return c.n; }).join("/") + "), " + r2.overlap +
+        " overlapping the earlier snapshots. The first-hour comparison replicated as " +
+        "<strong>no cliff</strong> for the second time: " +
+        ((a2.k / a2.n) * 100).toFixed(2) + "% Active-Alive at " + esc(a2.ageLabel) +
+        " (" + a2.k + "/" + a2.n + ") vs " + ((b2.k / b2.n) * 100).toFixed(2) + "% at " +
+        esc(b2.ageLabel) + " (" + b2.k + "/" + b2.n + "), Δ1h = " + fmtPp(r2.delta) +
+        " (95% CI " + fmtPp(r2.deltaCI[0]) + " to " + fmtPp(r2.deltaCI[1]) + ").";
+      el("replication2-table-body").innerHTML = r2.cohorts.map(function (c, i) {
+        return '<tr><th scope="row" data-sort="' + i + '">' + esc(c.ageLabel) +
+          "<small>query bin " + esc(c.label) + " · slice " +
+          (c.spanMin === null ? "span unknown" : c.spanMin.toFixed(1) + " min wide") +
+          "</small></th>" +
+          '<td data-sort="' + c.n + '">' + c.n + "</td>" +
+          cohortPctCell2(c.k, c.n) +
+          cohortPctCell(c.snap1.aliveK, c.snap1.n) +
+          (c.rep1 ? cohortPctCell(c.rep1.k, c.rep1.n)
+                  : '<td data-sort="-1"><span class="pill pill--muted">not loaded</span></td>') +
+          '<td data-sort="' + c.medianReserve + '">' + fmtUSDExact(c.medianReserve) + "</td></tr>";
+      }).join("");
+      makeSortable(el("replication2-table-body").closest("table"));
+      var c24r2 = r2.cohorts[3], cOld = r2.cohorts[4];
+      setText("replication2-note",
+        "Honest counterweights: cohort levels still jump between snapshots — the " +
+        c24r2.ageLabel + " slice has read " +
+        ((c24r2.snap1.aliveK / c24r2.snap1.n) * 100).toFixed(1) + "%" +
+        (c24r2.rep1 ? ", " + ((c24r2.rep1.k / c24r2.rep1.n) * 100).toFixed(1) + "%" : "") +
+        " and " + ((c24r2.k / c24r2.n) * 100).toFixed(1) +
+        "% on three different days — and the oldest slice now reads " + cOld.k + "/" + cOld.n +
+        " (vs " + cOld.snap1.aliveK + "/" + cOld.snap1.n + " in Snapshot 1" +
+        (cOld.rep1 ? " and " + cOld.rep1.k + "/" + cOld.rep1.n + " in replication 1" : "") +
+        "; intervals overlap — ≈0 in all three slices, not a revival). That noise is the " +
+        "point: no single birth-minute slice step is the moment pools die. Source: " +
+        "data/replication2-20261212T054112Z.json (60 megafilter calls, identical logic, " +
+        "adaptive pages to 220/cohort); figures recomputed from its per-pool rows.");
+    }
+    /* Data-as-of stamps, verbatim from the panels manifest. The pending
+       second re-check is rendered as planned, never as measured. */
+    (function renderStamps() {
+      var node = el("panels-stamp");
+      if (!node) return;
+      var mf = extra.manifest;
+      if (!mf || !Array.isArray(mf.panels)) {
+        node.textContent = "Data as of: the panels manifest (data/panels-manifest.json) " +
+          "could not be loaded (" + (extra.manifestError || "unknown error") +
+          "), so no stamp line is shown. All panels are point-in-time snapshots, not live data.";
+        return;
+      }
+      var bits = mf.panels.map(function (pn) {
+        if (pn.status === "pending") {
+          return pn.label + " — planned ~14 Dec 2026, not yet collected";
+        }
+        return pn.label + " — " + pn.data_as_of_display + " (n=" +
+          Number(pn.n).toLocaleString("en-US") + ")";
+      });
+      node.textContent = "Data as of: " + bits.join(" · ") +
+        ". All panels are point-in-time snapshots, not live data.";
+    })();
     if (!rp) {
-      setText("replication-intro", "The replication file (data/replication-20261211T182212Z.json) " +
+      setText("replication1-intro", "The replication 1 file (data/replication-20261211T182212Z.json) " +
         "could not be loaded (" + (extra.replicationError || "unknown error") +
-        "), so no replication figures are shown.");
+        "), so no replication 1 figures are shown.");
       el("replication-table-body").innerHTML =
-        '<tr><td colspan="6" class="missing">Replication data not loaded.</td></tr>';
+        '<tr><td colspan="6" class="missing">Replication 1 data not loaded.</td></tr>';
+      setText("replication-note", "");
     } else {
       var a = rp.cohorts[0], b = rp.cohorts[1];
-      el("replication-intro").innerHTML =
+      el("replication1-intro").innerHTML =
         "<strong>Second snapshot, same method, 11 Dec 2026.</strong> We re-ran the identical " +
         "collector (CoinGecko megafilter, same five age windows, same Active-Alive " +
         "definition): " + rp.total + " pools, " + rp.overlap + " of them overlapping " +
@@ -882,13 +1032,12 @@
         " (" + b.k + "/" + b.n + ") — a " + rp.delta.toFixed(1) + "pp difference " +
         "(Δ1h = " + fmtPp(rp.delta) + ", 95% CI " + fmtPp(rp.deltaCI[0]) + " to " +
         fmtPp(rp.deltaCI[1]) + "), against " + rp.snapDelta.toFixed(1) +
-        "pp in the 9 Dec snapshot. Combined across both snapshots: " +
+        "pp in the 9 Dec snapshot. Combined across those two snapshots: " +
         ((rp.poolK1 / rp.poolN1) * 100).toFixed(2) + "% (" + rp.poolK1 + "/" + rp.poolN1 +
         ") vs " + ((rp.poolK2 / rp.poolN2) * 100).toFixed(2) + "% (" + rp.poolK2 + "/" +
         rp.poolN2 + "), a " + rp.poolDelta.toFixed(1) + "pp difference (95% CI " +
         fmtPp(rp.poolCI[0]) + " to " + fmtPp(rp.poolCI[1]) +
-        ") — well under the 20pp bar we pre-registered for calling anything a cliff, and " +
-        "the pooled interval includes 0.";
+        ") — superseded as the headline by the three-snapshot pool above.";
       el("replication-table-body").innerHTML = rp.cohorts.map(function (c, i) {
         return '<tr><th scope="row" data-sort="' + i + '">' + esc(c.ageLabel) +
           "<small>query bin " + esc(c.label) + "</small></th>" +
@@ -906,10 +1055,8 @@
         "% on 9 Dec and " + ((c24.k / c24.n) * 100).toFixed(1) + "% on 11 Dec (median " +
         "reserve " + fmtUSDExact(c24.medianReserve) + "). That is the point: single " +
         "birth-minute slices are noisy, and no slice step should be read as the moment " +
-        "pools die. The pooled figure is two snapshots combined, descriptive only — the " +
-        "per-snapshot Δ values are the primary evidence. Source: " +
-        "data/replication-20261211T182212Z.json (30 megafilter calls, identical logic to " +
-        "Snapshot 1); figures recomputed from its per-pool rows.");
+        "pools die. Source: data/replication-20261211T182212Z.json (30 megafilter calls, " +
+        "identical logic to Snapshot 1); figures recomputed from its per-pool rows.");
     }
 
     /* --- Panel C: sensitivity / pump.fun-only (Snapshot 1) --- */
@@ -924,7 +1071,7 @@
       fmtPp(sn.pumpDelta, 2) + " (" +
       ((sn.cohorts[0].pumpK / sn.cohorts[0].pumpN) * 100).toFixed(2) + "% vs " +
       ((sn.cohorts[1].pumpK / sn.cohorts[1].pumpN) * 100).toFixed(2) +
-      "%). Under every bar we tried, the first hour is not where the curve collapses.";
+      "%). Under every bar we tried, no first-hour cliff appears.";
     el("sensitivity-panel-body").innerHTML = sn.cohorts.map(function (c, i) {
       return '<tr><th scope="row" data-sort="' + i + '">' + esc(c.ageLabel) +
         "<small>query bin " + esc(c.label) + " · n=" + c.n + "</small></th>" +
@@ -941,6 +1088,90 @@
       }).join(" · ") + "; pump.fun-only Δ1h " + fmtPp(sn.pumpDelta, 2) +
       ". Recomputed from Snapshot 1 pool rows (0 extra API calls); reserve ≥ $1,000 and " +
       "≥ 2 trades held fixed throughout.");
+
+    /* --- Panel D: Solana depth — launchpad attribution + graduation.
+       Computed from Snapshot 1 pool rows (dex -> LAUNCHPAD_MAP) and the
+       re-check rows (original_dex, launchpad_completed). meteora-dbc and
+       every other unmapped venue are "unknown / AMM", never a launchpad.
+       Percentages follow the page rule: shown only at n>=30. --- */
+    (function renderSolana() {
+      var intro = el("solana-intro"), body = el("solana-table-body"), note = el("solana-note");
+      if (!intro || !body || !note) return;
+      var total = model.pools.length;
+      var fuPools = (extra.followup && extra.followup.data && extra.followup.data.pools) || null;
+      function groupOf(dex) { return LAUNCHPAD_MAP[dex] ? dex : "__unknown__"; }
+      var order = Object.keys(LAUNCHPAD_MAP).concat(["__unknown__"]);
+      var groups = {};
+      order.forEach(function (g) {
+        groups[g] = { n: 0, alive1: 0, grad: 0, alive2: 0, venues: {} };
+      });
+      model.pools.forEach(function (pool) {
+        var g = groups[groupOf(pool.dex)];
+        g.n++; g.venues[pool.dex] = (g.venues[pool.dex] || 0) + 1;
+        if (isActiveAlive(pool)) g.alive1++;
+      });
+      var gradTotal = 0, gradAlive = 0, gradReserve1k = 0, gradVenues = {};
+      if (fuPools) {
+        fuPools.forEach(function (r) {
+          var g = groups[groupOf(r.original_dex)];
+          if (r.launchpad_completed === true) {
+            g.grad++; gradTotal++;
+            gradVenues[r.original_dex] = (gradVenues[r.original_dex] || 0) + 1;
+            if (r.found && r.reserve_in_usd >= 1000 && r.volume_h24_usd >= 10 &&
+                r.tx_count_h24 >= 2) gradAlive++;
+            if (r.found && r.reserve_in_usd >= 1000) gradReserve1k++;
+          }
+          if (r.found && r.reserve_in_usd >= 1000 && r.volume_h24_usd >= 10 &&
+              r.tx_count_h24 >= 2) g.alive2++;
+        });
+      }
+      var knownN = total - groups.__unknown__.n;
+      intro.innerHTML =
+        "Most of these pools were born on a Solana launchpad we can name: <strong>" +
+        knownN + " of " + total + " (" + ((knownN / total) * 100).toFixed(1) +
+        "%)</strong> sit on a venue that maps to a known launchpad, almost all of them " +
+        "Pump.fun. The rest trade on AMMs or shared bonding-curve programs where the " +
+        "launchpad cannot be identified from the venue. No launchpad ranking is drawn " +
+        "from this: attribution is venue-level, not per-token proof of origin, and " +
+        "every launchpad except Pump.fun is far below the n\u226530 reporting bar.";
+      function countCell(k, n) {
+        if (n >= 30) return cohortPctCell(k, n);
+        return '<td data-sort="' + k + '">' + k + " / " + n +
+          ' <span class="pill pill--muted">% withheld (n&lt;30)</span></td>';
+      }
+      body.innerHTML = order.map(function (g) {
+        var st = groups[g];
+        var name = g === "__unknown__" ? "Unknown / AMM" : LAUNCHPAD_MAP[g];
+        var venueList = Object.keys(st.venues).sort(function (a, b) {
+          return st.venues[b] - st.venues[a];
+        }).map(function (v) { return v + " (" + st.venues[v] + ")"; }).join(", ");
+        return '<tr><th scope="row">' + esc(name) + "<small>" + esc(venueList) + "</small></th>" +
+          '<td data-sort="' + st.n + '">' + st.n + " (" +
+            ((st.n / total) * 100).toFixed(1) + "%)</td>" +
+          countCell(st.alive1, st.n) +
+          (fuPools ? countCell(st.grad, st.n) + countCell(st.alive2, st.n)
+                   : '<td colspan="2"><span class="pill pill--muted">re-check not loaded</span></td>') +
+          "</tr>";
+      }).join("");
+      if (fuPools) {
+        var gradSplit = Object.keys(gradVenues).sort(function (a, b) {
+          return gradVenues[b] - gradVenues[a];
+        }).map(function (v) { return gradVenues[v] + " on " + v; }).join(", ");
+        note.textContent =
+          "Graduation, from the re-check: " + gradTotal + " of " + total + " pools (" +
+          ((gradTotal / total) * 100).toFixed(1) + "%) had launchpad_completed = true " +
+          "with a migrated destination pool (" + gradSplit + "). In their original " +
+          "(birth) pool, " + gradAlive + " of those " + gradTotal + " still cleared the " +
+          "alive bar and " + gradReserve1k + " held \u2265$1,000 — the liquidity left with " +
+          "the migration, which is exactly why a quiet birth pool is not a dead token. " +
+          "Sources: data/latest.json (venue per pool) + " +
+          "data/followup-20261211T181545Z.json (graduation/migration per pool); " +
+          "recomputed from per-pool rows, 0 extra API calls.";
+      } else {
+        note.textContent = "Graduation status comes from the 65h re-check file, which " +
+          "could not be loaded, so no graduation figures are shown.";
+      }
+    })();
   }
 
   /* ------------------------------------------------------------------ */
@@ -962,6 +1193,7 @@
         " · " + model.pools.length + " pools" +
         (extra && extra.followup ? " · re-checked 11 Dec 2026 (≈65 h later)" : "") +
         (extra && extra.replication ? " · replication 11 Dec 2026" : "") +
+        (extra && extra.replication2 ? " · replication 2 (1,080 pools) 12 Dec 2026" : "") +
         " · Data by CoinGecko API";
     ["sample-badge-hero", "video-lower-third"].forEach(function (id) {
       var node = el(id);
@@ -1057,11 +1289,19 @@
         fo.k + " measures the full bar, not trading alone). Pools were 2.7\u20139.7 days old " +
         "at re-check; of " + extra.followup.wasAliveN + " Active-Alive in Snapshot 1, " +
         extra.followup.wasAliveK + " still were. Liquidity mostly stayed (" + fo.nReserve1k +
-        "/" + fo.n + " \u2265$1,000, median " + fmtUSDExact(fo.medianReserve) +
-        "); activity did not. Pool status at re-check, not token survival (" +
-        fo.nGraduated + " graduated/migrated). ";
+        "/" + fo.n + " \u2265$1,000); activity did not. Pool status at re-check, not token " +
+        "survival (" + fo.nGraduated + " graduated/migrated). ";
       finding.textContent = lead + finding.textContent;
-      if (extra.replication) {
+      if (extra.replication2) {
+        finding.textContent += " Replication \u03941h 0.0pp twice (11 Dec" +
+          (extra.replication ? ", " + extra.replication.total + " pools" : "") + "; 12 Dec, " +
+          extra.replication2.total.toLocaleString("en-US") + " pools); pooled across " +
+          extra.replication2.parts.length + " snapshots " +
+          fmtPp(extra.replication2.poolDelta, 2) + " (95% CI " +
+          fmtPp(extra.replication2.poolCI[0], 2) + " to " +
+          fmtPp(extra.replication2.poolCI[1], 2) +
+          ") \u2014 excludes the pre-registered 20pp cliff bar.";
+      } else if (extra.replication) {
         finding.textContent += " Replication \u03941h " +
           extra.replication.delta.toFixed(1) + "pp \u2014 no cliff either time.";
       }
@@ -1078,7 +1318,12 @@
       setText("stat-pools", "n=" + model.pools.length + " pools");
       setText("stat-pools-label", model.rawCount + " raw rows · " + model.uniqueTokens + " tokens");
     }
-    if (extra && extra.replication) {
+    if (extra && extra.replication2) {
+      setText("stat-cohorts", "Δ1h " + fmtPp(extra.replication2.poolDelta, 2));
+      setText("stat-cohorts-label", "pooled, " + extra.replication2.parts.length +
+        " snapshots · 95% CI " + fmtPp(extra.replication2.poolCI[0], 2) + " to " +
+        fmtPp(extra.replication2.poolCI[1], 2) + " · excludes 20pp bar");
+    } else if (extra && extra.replication) {
       setText("stat-cohorts", "Δ1h " + extra.replication.delta.toFixed(1) + "pp");
       setText("stat-cohorts-label", "replication 11 Dec · Snapshot 1 Δ1h " +
         fmtPp(extra.replication.snapDelta) + " · no cliff either time");
@@ -1192,8 +1437,14 @@
           "GET /onchain/networks/solana/pools/{address} — data/followup-20261211T181545Z.json.";
       }
       if (extra && extra.replication) {
-        note += " Replication (11 Dec 2026 18:22 UTC): 30 megafilter calls, identical " +
+        note += " Replication 1 (11 Dec 2026 18:22 UTC): 30 megafilter calls, identical " +
           "collector logic — data/replication-20261211T182212Z.json.";
+      }
+      if (extra && extra.replication2) {
+        note += " Replication 2 (12 Dec 2026 05:41 UTC): 60 megafilter calls, same logic, " +
+          "adaptive pages to 220/cohort (6–24h ceilinged at 200) — " +
+          "data/replication2-20261212T054112Z.json. Stamps for every panel: " +
+          "data/panels-manifest.json; second re-check planned ~14 Dec, not yet collected.";
       }
       setText("snapshot-note", note);
     }
@@ -1987,6 +2238,16 @@
       cite += " A replication snapshot (11 Dec 2026, " + extra.replication.total +
         " pools) found Δ1h " + extra.replication.delta.toFixed(1) + "pp.";
     }
+    if (extra && extra.replication2) {
+      cite += " A bigger replication (12 Dec 2026, " +
+        extra.replication2.total.toLocaleString("en-US") + " pools) found Δ1h " +
+        extra.replication2.delta.toFixed(1) + "pp; pooled across " +
+        extra.replication2.parts.length + " snapshots Δ1h is " +
+        fmtPp(extra.replication2.poolDelta, 2) + " (95% CI " +
+        fmtPp(extra.replication2.poolCI[0], 2) + " to " +
+        fmtPp(extra.replication2.poolCI[1], 2) +
+        "), excluding the pre-registered 20pp cliff bar (descriptive pooling).";
+    }
     setText("cite-text", cite);
   }
 
@@ -2009,13 +2270,19 @@
         var target = document.querySelector(this.getAttribute("href"));
         if (!target) return;
         ev.preventDefault();
+        if (target.tagName === "DETAILS") target.open = true;
         target.scrollIntoView();
-        var heading = target.querySelector("h2");
+        var heading = target.querySelector("h2") || target.querySelector("summary");
         if (heading) heading.focus({ preventScroll: true });
         if (history.replaceState) history.replaceState(null, "", this.getAttribute("href"));
       });
     }
   })();
+
+  if (location.hash) {
+    var deep = document.querySelector(location.hash);
+    if (deep && deep.tagName === "DETAILS") deep.open = true;
+  }
 
   loadData().then(function (bundle) {
     if (!bundle) return; // Error already shown; render nothing.

@@ -5,7 +5,7 @@
    "frames": 380,
    "audioSecs": 12.64,
    "images": [
-    "v3-hero.png"
+    "v5-hero.png"
    ],
    "audio": "beat1.mp3",
    "captions": [
@@ -36,8 +36,8 @@
    "frames": 545,
    "audioSecs": 18.16,
    "images": [
-    "v3-hero.png",
-    "v3-chart.png"
+    "v5-hero.png",
+    "v5-chart.png"
    ],
    "audio": "beat2.mp3",
    "captions": [
@@ -69,7 +69,7 @@
    "frames": 812,
    "audioSecs": 27.04,
    "images": [
-    "v3-chart.png"
+    "v5-chart.png"
    ],
    "audio": "beat3.mp3",
    "captions": [
@@ -105,7 +105,7 @@
    "frames": 826,
    "audioSecs": 27.52,
    "images": [
-    "v3-followup.png"
+    "v5-followup.png"
    ],
    "audio": "beat4.mp3",
    "captions": [
@@ -143,27 +143,32 @@
   },
   {
    "id": "beat5",
-   "frames": 531,
-   "audioSecs": 17.68,
+   "frames": 677,
+   "audioSecs": 22.56,
    "images": [
-    "v3-replication.png"
+    "v5-replication.png"
    ],
    "audio": "beat5.mp3",
    "captions": [
     {
-     "text": "Two days later, the identical collector on four hundred sixty-seven fresh pools:",
+     "text": "Then two replications.",
      "start": 0,
-     "end": 168
+     "end": 44
     },
     {
-     "text": "the first-hour gap replicated at exactly zero point zero percentage points — forty-nine percent versus forty-nine.",
-     "start": 168,
-     "end": 392
+     "text": "Eleven December, four hundred sixty-seven fresh pools: the gap was exactly zero.",
+     "start": 44,
+     "end": 221
     },
     {
-     "text": "Pooled, six points, excluding the twenty-point cliff bar we pre-registered.",
-     "start": 392,
-     "end": 531
+     "text": "Twelve December, one thousand eighty more: zero again, forty-nine point one versus forty-nine point one.",
+     "start": 221,
+     "end": 442
+    },
+    {
+     "text": "Pooled across three snapshots, two point nine points — excluding the twenty-point cliff bar we pre-registered.",
+     "start": 442,
+     "end": 677
     }
    ]
   },
@@ -172,7 +177,7 @@
    "frames": 569,
    "audioSecs": 18.96,
    "images": [
-    "v3-sensitivity.png"
+    "v5-sensitivity.png"
    ],
    "audio": "beat6.mp3",
    "captions": [
@@ -203,7 +208,7 @@
    "frames": 382,
    "audioSecs": 12.72,
    "images": [
-    "v3-prov.png"
+    "v5-prov.png"
    ],
    "audio": "beat7.mp3",
    "captions": [
@@ -229,7 +234,7 @@
    "frames": 612,
    "audioSecs": 20.4,
    "images": [
-    "v3-method.png"
+    "v5-limits.png"
    ],
    "audio": "beat8.mp3",
    "captions": [
@@ -267,32 +272,32 @@
   },
   {
    "id": "beat9",
-   "frames": 380,
-   "audioSecs": 12.64,
+   "frames": 394,
+   "audioSecs": 13.12,
    "images": [
-    "v3-hero.png"
+    "v5-hero.png"
    ],
    "audio": "beat9.mp3",
    "captions": [
     {
-     "text": "Twice measured, the honest answer: no first-hour cliff —",
+     "text": "Three snapshots in, the honest answer: no first-hour cliff —",
      "start": 0,
-     "end": 122
+     "end": 136
     },
     {
      "text": "and almost nothing still cleared the alive bar sixty-five hours later.",
-     "start": 122,
-     "end": 271
+     "start": 136,
+     "end": 285
     },
     {
      "text": "Hour Zero.",
-     "start": 271,
-     "end": 298
+     "start": 285,
+     "end": 312
     },
     {
      "text": "Built for the Long Tail Hackathon.",
-     "start": 298,
-     "end": 380
+     "start": 312,
+     "end": 394
     }
    ]
   }
