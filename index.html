@@ -12,12 +12,12 @@
 <meta property="og:image" content="https://xkreyss-arch.github.io/hour-zero-solana/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Hour Zero: 65 hours later only 4 of 489 Solana pools still clear the alive bar (297 held at least $1,000 reserve, 5 had at least $10 of 24h volume); pooled first-hour delta +2.86pp across three snapshots (pooled-binomial CI excludes 20pp; snapshot-level interval does not); newborn cohorts 47.6% to 45.0% and 50.2% to 46.0% in one hour (pooled paired minus 3.4pp); pump.fun flat pooled, non-pump.fun down 21pp pooled.">
+<meta property="og:image:alt" content="Hour Zero: 65 hours later only 4 of 489 Solana pools still clear the alive bar (297 held at least $1,000 reserve, 5 had at least $10 of 24h volume); pooled first-hour delta +2.86pp across three snapshots (pooled-binomial CI excludes 20pp; snapshot-level interval does not); newborn cohorts 47.6% to 45.0% and 50.2% to 46.0% in one hour (pooled paired minus 3.4pp); pump.fun flat pooled, non-pump.fun down 21pp pooled, pumpswap-driven (ex-pumpswap down 5.88pp).">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Hour Zero — 65 hours later, only 4 of 489 pools still clear the alive bar">
 <meta name="twitter:description" content="Re-checking the same 489 Solana pools ≈65 hours later: 4/489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades). No first-hour cliff on pump.fun: pooled Δ1h +2.86pp (pooled-binomial CI −3.89 to +9.57pp; snapshot-level interval does not exclude 20pp); two newborn cohorts 47.6% → 45.0% and 50.2% → 46.0% after 1h (pooled −3.4pp); flat first hour is pump.fun-only, non-pump −21pp pooled (pumpswap-driven). Data by CoinGecko API.">
 <meta name="twitter:image" content="https://xkreyss-arch.github.io/hour-zero-solana/og-card.png">
-<meta name="twitter:image:alt" content="Hour Zero: 65 hours later only 4 of 489 Solana pools still clear the alive bar; pooled Δ1h +2.86pp and two newborn cohorts pooled −3.4pp paired in 1h; no first-hour cliff on pump.fun, non-pump −21pp pooled.">
+<meta name="twitter:image:alt" content="Hour Zero: 65 hours later only 4 of 489 Solana pools still clear the alive bar; pooled Δ1h +2.86pp and two newborn cohorts pooled −3.4pp paired in 1h; no first-hour cliff on pump.fun, non-pump −21pp pooled, pumpswap-driven (ex-pumpswap −5.88pp).">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%23f6f3ec'/%3E%3Ctext x='16' y='23' font-size='19' font-family='monospace' font-weight='bold' fill='%23006b43' text-anchor='middle'%3E0%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -45,14 +45,14 @@
 
 <header class="site-header">
   <div class="wrap">
-    <p class="eyebrow">Hour Zero &middot; Long Tail Hackathon &middot; CoinGecko API &times; Superteam</p>
+    <p class="eyebrow">Hour Zero<span class="eyebrow-extra"> &middot; Long Tail Hackathon</span> &middot; CoinGecko API &times; Superteam</p>
     <h1 id="hero-headline">65 hours later, only 4 of 489 Solana pools still clear the alive bar.</h1>
     <p class="lede">Alive = reserve &ge;$1,000, 24h volume &ge;$10, &ge;2 trades.<span class="hide-mobile">
       Cohorts are birth-minute slices, not age ranges; re-check is pool status, not token survival.</span></p>
     <div class="stat-row" id="stat-row">
       <div class="stat"><span class="stat-value" id="stat-pools">loading&hellip;</span><span class="stat-label" id="stat-pools-label">still clear the alive bar &asymp;65 h later</span></div>
       <div class="stat"><span class="stat-value" id="stat-cohorts">loading&hellip;</span><span class="stat-label" id="stat-cohorts-label">pooled &Delta;1h, three snapshots</span></div>
-      <div class="stat"><span class="stat-value" id="stat-newborn">loading&hellip;</span><span class="stat-label" id="stat-newborn-label">1,000 newborn pools, 2 windows, +1 h &middot; pump.fun flat, non-pump &minus;21pp</span></div>
+      <div class="stat"><span class="stat-value" id="stat-newborn">loading&hellip;</span><span class="stat-label" id="stat-newborn-label">1,000 newborn pools, 2 windows, +1 h &middot; pump.fun flat; pumpswap-driven &minus;21pp off it (ex-pumpswap &minus;5.88pp)</span></div>
     </div>
     <div id="load-notice" class="notice hidden" role="status"></div>
     <div class="hero-visual" id="hero-visual">
@@ -115,7 +115,7 @@
         <summary><span class="appendix-title">Launchpad table &amp; graduation detail</span><span class="appendix-hint" id="solana-summary-hint">venue attribution, destinations</span></summary>
       <p class="section-intro" id="solana-intro">Loading launchpad breakdown&hellip;</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Launchpad breakdown and graduation status — scrollable table">
-        <table class="table--compact">
+        <table class="table--compact prio-launchpad">
           <caption>Launchpad attributed from venue via a versioned map; everything else
           (incl. meteora-dbc) is &ldquo;unknown / AMM&rdquo;. % need n&ge;30.</caption>
           <thead>
@@ -214,7 +214,7 @@
         <summary><span class="appendix-title">Replication 1 detail (11 Dec 2026, 467 pools)</span><span class="appendix-hint">per-cohort table, pooled with Snapshot 1</span></summary>
       <p class="section-intro" id="replication1-intro">Loading replication 1&hellip;</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Replication snapshot 1 by cohort — scrollable table">
-        <table class="table--compact">
+        <table class="table--compact prio-replication1">
           <caption>Identical collector and Active-Alive definition as Snapshot 1. Each cohort is
           again a thin birth slice at the young edge of its query bin (slice spans under
           5 minutes) &mdash; replication replicates the method, including that limitation.
@@ -234,7 +234,7 @@
         <summary><span class="appendix-title" id="sensitivity-heading">Sensitivity &mdash; threshold &amp; venue do not manufacture a cliff</span><span class="appendix-hint">$10/$100/$500 floors, pump.fun-only</span></summary>
       <p class="section-intro" id="sensitivity-intro">Loading sensitivity&hellip;</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Sensitivity by volume floor and pump.fun-only — scrollable table">
-        <table class="table--compact">
+        <table class="table--compact prio-sensitivity">
           <caption>Snapshot 1 recomputed (0 extra API calls): reserve &ge; $1,000 and &ge; 2 trades
           held fixed, 24h-volume floor varied; plus the pump.fun-only subset at the headline
           definition. Percentages need n&ge;30 and carry Wilson 95% CIs.</caption>
@@ -250,7 +250,7 @@
       <h3>Pooled sensitivity &mdash; the pooled &Delta;1h depends on its definition</h3>
       <p class="section-intro" id="pooled-sensitivity-intro">Loading pooled sensitivity&hellip;</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Pooled sensitivity by definition — scrollable table">
-        <table class="table--compact">
+        <table class="table--compact prio-pooled-sens">
           <caption>Pooled &Delta;1h (0&ndash;1h slice minus 1&ndash;6h slice) across Snapshot 1 +
           replication 1 + replication 2, recomputed from per-pool rows. Newcombe CIs are
           pooled-binomial (within-slice) and understate calendar variance; the snapshot-level
@@ -275,7 +275,8 @@
           <p class="chart-action-title" id="chart-action-title">Loading the snapshot&hellip;</p>
           <p class="chart-subtitle" id="chart-subtitle"></p>
         </div>
-        <div id="decay-chart"></div>
+        <div id="decay-chart" role="group" aria-label="Loading share-alive-by-age chart"></div>
+        <p class="agegrid-readout decay-readout" id="decay-readout" aria-live="polite">Tap, click or tab to a point for exact slice values.</p>
         <p class="chart-source" id="chart-source"></p>
         <div class="chart-legend" id="chart-legend"></div>
         <details class="appendix-details chart-reading-details">
@@ -337,6 +338,12 @@
         <a href="og-card.png" download>OG card</a> &middot;
         X thread draft (post it yourself):
         <a href="https://github.com/xkreyss-arch/hour-zero-solana/blob/main/share/x-thread.md">share/x-thread.md</a></p>
+      <div class="share-thumbs">
+        <figure><a href="chart-funnel.png" download><img src="chart-funnel.png" width="1100" height="746" loading="lazy" alt="Funnel chart PNG: 489 pools re-checked about 65 hours later, 297 held at least $1,000 reserve, 5 had at least $10 of 24h volume, 4 cleared the full alive bar"></a><figcaption>Funnel PNG</figcaption></figure>
+        <figure><a href="chart-forest.png" download><img src="chart-forest.png" width="1100" height="746" loading="lazy" alt="Forest plot PNG: pooled first-hour delta +2.86pp across three snapshots; no first-hour cliff on pump.fun, non-pump down 21pp pooled, pumpswap-driven"></a><figcaption>Forest PNG</figcaption></figure>
+        <figure><a href="chart-agegrid.png" download><img src="chart-agegrid.png" width="1632" height="948" loading="lazy" alt="Age-grid chart PNG: eight age slices at one moment, flat about 40 to 51 percent through 16 hours, 36.7 percent at about 24 hours"></a><figcaption>Age grid PNG</figcaption></figure>
+        <figure><a href="og-card.png" download><img src="og-card.png" width="1200" height="630" loading="lazy" alt="OG card PNG: 65 hours later only 4 of 489 pools still clear the alive bar; pump.fun flat pooled, non-pump down 21pp pooled, pumpswap-driven"></a><figcaption>OG card PNG</figcaption></figure>
+      </div>
       <details class="appendix-details share-embed">
         <summary><span class="appendix-title">Embed this page</span><span class="appendix-hint">iframe snippet, copy button</span></summary>
         <label class="embed-label" for="embed-snippet">Embed snippet (live page, frozen snapshots &mdash; not live data)</label>
@@ -434,7 +441,7 @@
           cliff (&Delta;12.0pp in Snapshot 1, &Delta;0.0pp in both replications; pooled
           +2.86pp, pooled-binomial 95% CI &minus;3.89 to +9.57pp &mdash; but the
           snapshot-level t-interval, &minus;13.2 to +21.2pp, does <em>not</em> exclude the
-          20pp bar; the two newborn cohorts&rsquo; paired first-hour changes were &minus;2.6pp and &minus;4.2pp, pooled &minus;3.4pp — flat on pump.fun pooled (+0.00pp, 838 pools), &minus;20.99pp off pump.fun (162 pools))
+          20pp bar; the two newborn cohorts&rsquo; paired first-hour changes were &minus;2.6pp and &minus;4.2pp, pooled &minus;3.4pp — flat on pump.fun pooled (+0.00pp, 838 pools), &minus;20.99pp off pump.fun (162 pools, pumpswap-driven; ex-pumpswap &minus;5.88pp))
           &mdash; a null result, reported as one.</p>
           <p>The $1,000 reserve floor follows AfterLaunch (4 Dec 2026) and the wider pump.fun
           yardstick; it is retained for comparability and is <strong>not claimed as novel</strong>.</p>
@@ -579,7 +586,7 @@
             two windows ~2 h apart on one morning — within-window CI only) are the
             longitudinal first-hour evidence, and that flat result is pump.fun-specific:
             pooled pump-fun +0.00pp (425&rarr;425/838) vs non-pump &minus;20.99pp
-            (64&rarr;30/162), replicated in both windows.
+            (64&rarr;30/162, pumpswap-driven; ex-pumpswap &minus;5.88pp), replicated in both windows.
             Definition matters too: reserve &ge;$2,000 gives pooled &Delta;1h +9.76pp,
             volume &ge;$100 gives 0.00pp, pump.fun-only gives &minus;3.12pp (sign flip).</li>
           <li><strong>Small, newest-first samples &mdash; and thin birth slices, not whole bins.</strong>

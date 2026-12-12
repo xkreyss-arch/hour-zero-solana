@@ -1356,7 +1356,7 @@
       fmtPp(sn.pumpDelta, 2) + " (" +
       ((sn.cohorts[0].pumpK / sn.cohorts[0].pumpN) * 100).toFixed(2) + "% vs " +
       ((sn.cohorts[1].pumpK / sn.cohorts[1].pumpN) * 100).toFixed(2) +
-      "%). Under every bar we tried, no first-hour cliff appears.";
+      "%). In Snapshot 1\u2019s cross-section, under every bar we tried, no \u226520pp first-hour gap appears \u2014 that is a Snapshot 1 statement, not a venue claim: the newborn cohorts\u2019 non-pump drop is pumpswap-driven (newborn section).";
     el("sensitivity-panel-body").innerHTML = sn.cohorts.map(function (c, i) {
       return '<tr><th scope="row" data-sort="' + i + '">' + esc(c.ageLabel) +
         "<small>query bin " + esc(c.label) + " · n=" + c.n + "</small></th>" +
@@ -1475,27 +1475,24 @@
       var poolSe = Math.sqrt(Math.max(0, poolLost + poolBecame -
         Math.pow(poolLost - poolBecame, 2) / poolN)) / poolN * 100;
       function winText(w, qq, label, when) {
-        return label + " (" + when + ", median age " + w.medianAgeMin.toFixed(1) +
+        return label + " (" + when + ", median " + w.medianAgeMin.toFixed(1) +
           " min): " + w.enrolK + "/" + w.n + " (" + ((w.enrolK / w.n) * 100).toFixed(1) +
           "%) → " + qq.k + "/" + qq.n + " (" + ((qq.k / qq.n) * 100).toFixed(1) +
-          "%) at +1 h, <strong>paired " + fmtPp(qq.diff) + " (95% CI " +
-          fmtPp(qq.diffCI[0], 2) + " to " + fmtPp(qq.diffCI[1], 2) + ")</strong> (" +
-          qq.lost + " active→inactive vs " + qq.became + " reverse; " + qq.found +
-          "/" + qq.n + " found).";
+          "%), <strong>paired " + fmtPp(qq.diff) + " (" +
+          fmtPp(qq.diffCI[0], 2) + " to " + fmtPp(qq.diffCI[1], 2) + ")</strong>.";
       }
+      /* fix6: intro cut 145w -> ~80w; discordant/found counts stay in the
+         exact-values table + summary hint, not repeated here. */
       el("newborn-intro").innerHTML =
-        "The longitudinal first-hour test, run twice on 12 Dec (youngest 500 deduped " +
-        "pools each, zero address overlap; enrolment exposure-limited — volume/trades " +
-        "cover minutes). " + winText(nb, q, "Window 1", "06:29:41 UTC") + " " +
-        winText(nb2, q2, "Window 2", "08:36:00 UTC") + " Pooled: " + poolE + "→" +
-        poolQ + "/" + poolN + " (" + ((poolE / poolN) * 100).toFixed(1) + "% → " +
-        ((poolQ / poolN) * 100).toFixed(1) + "%), <strong>paired " + fmtPp(poolDiff) +
-        " (95% CI " + fmtPp(poolDiff - 1.96 * poolSe, 2) + " to " +
-        fmtPp(poolDiff + 1.96 * poolSe, 2) + ")</strong> — neither window shows a " +
-        "≥10pp first-hour cliff, and the flat result is venue-specific (below). " +
-        "Caveat: two windows ~2 h apart on one morning, so the pooled CI is a " +
-        "within-window interval; it does not capture day-to-day calendar variance " +
-        "and effective n &lt; 1,000. Per-window deltas are the primary evidence.";
+        "Longitudinal first-hour test, run twice 12 Dec (youngest 500 deduped pools " +
+        "each, zero overlap; enrolment exposure-limited). " +
+        winText(nb, q, "Window 1", "06:29:41 UTC") + " " +
+        winText(nb2, q2, "Window 2", "08:36:00 UTC") + " Pooled " + poolE + "→" +
+        poolQ + "/" + poolN.toLocaleString("en-US") + ", <strong>paired " + fmtPp(poolDiff) +
+        " (" + fmtPp(poolDiff - 1.96 * poolSe, 2) + " to " +
+        fmtPp(poolDiff + 1.96 * poolSe, 2) + ")</strong> — the flat result is " +
+        "venue-specific (below). Caveat: two windows one morning; pooled CI is " +
+        "within-window only, effective n &lt; 1,000.";
       function enrolRow(w, label, when, sort) {
         return '<tr><th scope="row" data-sort="' + sort + '">' + label +
           ' enrolment<small>median age ' + w.medianAgeMin.toFixed(1) + ' min</small></th>' +
@@ -1926,7 +1923,7 @@
         ((pQ / pN) * 100).toFixed(1) + "%");
       setText("stat-newborn-label", pN.toLocaleString("en-US") +
         " pools, 2 windows +1 h · " +
-        fmtPp((pQ - pE) / pN * 100) + " · pump.fun flat, non-pump −21pp");
+        fmtPp((pQ - pE) / pN * 100) + " · pump.fun flat; pumpswap-driven −21pp off it (ex-pumpswap −5.88pp)");
     } else {
       setText("stat-newborn", "not loaded");
       setText("stat-newborn-label", "newborn cohort data could not be loaded");
@@ -2199,7 +2196,7 @@
       (drawLine ? "" : " No line is drawn in this snapshot: fewer than 3 cohorts have n of 30 or more, or Gate 0 failed.");
 
     var svg = [];
-    svg.push('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(ariaLabel) + '">');
+    svg.push('<svg viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="' + esc(ariaLabel) + '">');
     svg.push('<defs><pattern id="hatch" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">' +
       '<rect width="8" height="8" fill="rgba(0,0,0,0.04)"/>' +
       '<line x1="0" y1="0" x2="0" y2="8" stroke="#8a8378" stroke-width="1.5" stroke-opacity="0.45"/></pattern></defs>');
@@ -2275,9 +2272,24 @@
         'stroke-linejoin="round" stroke-linecap="round"/>');
     }
 
+    /* Hover crosshair + tooltip (table below is the keyboard equivalent). */
+    svg.push('<g id="xh" visibility="hidden">' +
+      '<line id="xh-v" y1="' + MT + '" y2="' + baseY + '" stroke="#5d564a" stroke-width="1" stroke-dasharray="3 3"/>' +
+      '<line id="xh-h" x1="' + ML + '" x2="' + (W - MR) + '" stroke="#5d564a" stroke-width="1" stroke-dasharray="3 3"/>' +
+      '<circle id="xh-ring" r="6" fill="none" stroke="' + ALIVE_COLOR + '" stroke-width="2"/></g>');
+    svg.push('<rect id="xh-zone" x="' + ML + '" y="' + MT + '" width="' + plotW + '" height="' + (plotH + 10) +
+      '" fill="#ffffff" fill-opacity="0"/>');
+
     /* Points + direct % labels on every point. The oldest slice is amber
        when it carries the inactivity qualification. */
     pts.forEach(function (p) {
+      var cPt = cohorts[p.i], ciPt = wilson(cPt.aliveK, cPt.n);
+      var ptLabel = cPt.ageLabel + " slice (query bin " + cPt.label + "): " +
+        cPt.aliveK + "/" + cPt.n + " (" + p.v.toFixed(1) + "% alive, Wilson 95% CI " +
+        fmtCI(ciPt) + ")";
+      svg.push('<g class="decay-point" tabindex="0" role="button" data-idx="' + p.i +
+        '" aria-label="' + esc(ptLabel) + '">' +
+        '<circle cx="' + x(p.i) + '" cy="' + y(p.v) + '" r="17" fill="#ffffff" fill-opacity="0"></circle>');
       var qualified = callout && p.i === cohorts.length - 1;
       var ptColor = qualified ? AMBER_COLOR : ALIVE_COLOR;
       var labelColor = qualified ? AMBER_TEXT : ALIVE_COLOR;
@@ -2285,7 +2297,7 @@
         svg.push('<circle cx="' + x(p.i) + '" cy="' + y(p.v) + '" r="9" fill="none" stroke="' +
           AMBER_COLOR + '" stroke-width="1.5" stroke-opacity="0.65"/>');
       }
-      svg.push('<circle cx="' + x(p.i) + '" cy="' + y(p.v) + '" r="4.5" fill="#ffffff" stroke="' +
+      svg.push('<circle class="decay-pt" cx="' + x(p.i) + '" cy="' + y(p.v) + '" r="4.5" fill="#ffffff" stroke="' +
         ptColor + '" stroke-width="2.5"/>');
       /* Label placement: above the point, except the qualified oldest
          point (on the baseline) whose label sits above-left, and any
@@ -2302,6 +2314,7 @@
       svg.push('<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" fill="' + labelColor +
         '" font-size="' + (mobile ? 12.5 : 13.5) + '" font-weight="700" text-anchor="' + anchor + '">' +
         label + "</text>");
+      svg.push("</g>");
     });
 
     if (rise) {
@@ -2328,15 +2341,9 @@
       });
     }
 
-    /* Hover crosshair + tooltip (table below is the keyboard equivalent). */
-    svg.push('<g id="xh" visibility="hidden">' +
-      '<line id="xh-v" y1="' + MT + '" y2="' + baseY + '" stroke="#5d564a" stroke-width="1" stroke-dasharray="3 3"/>' +
-      '<line id="xh-h" x1="' + ML + '" x2="' + (W - MR) + '" stroke="#5d564a" stroke-width="1" stroke-dasharray="3 3"/>' +
-      '<circle id="xh-ring" r="6" fill="none" stroke="' + ALIVE_COLOR + '" stroke-width="2"/></g>');
-    svg.push('<rect id="xh-zone" x="' + ML + '" y="' + MT + '" width="' + plotW + '" height="' + (plotH + 10) +
-      '" fill="#ffffff" fill-opacity="0"/>');
     svg.push("</svg>");
     chartEl.innerHTML = svg.join("\n");
+    chartEl.removeAttribute("role"); chartEl.removeAttribute("aria-label");
 
     (function () {
       var chartSvg = chartEl.querySelector("svg");
@@ -2377,6 +2384,23 @@
         tip.style.top = tipTop + "px";
       });
       zone.addEventListener("pointerleave", hide);
+      /* fix6: tap/focus exact values, same pattern as the age grid. */
+      var readout = el("decay-readout");
+      var nodes = chartSvg.querySelectorAll(".decay-point");
+      function showPoint(node) {
+        nodes.forEach(function (n) { n.classList.remove("is-selected"); });
+        node.classList.add("is-selected");
+        if (readout) readout.textContent = node.getAttribute("aria-label") +
+          ". Cross-sectional birth slice — different pools from its neighbours, not a survival step.";
+      }
+      nodes.forEach(function (node) {
+        node.addEventListener("click", function () { showPoint(node); });
+        node.addEventListener("focus", function () { showPoint(node); });
+        node.addEventListener("pointerenter", function () { showPoint(node); });
+        node.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); showPoint(node); }
+        });
+      });
     })();
 
     el("chart-legend").innerHTML =
