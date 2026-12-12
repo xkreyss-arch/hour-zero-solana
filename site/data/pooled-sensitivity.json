@@ -1,0 +1,579 @@
+{
+  "kind": "pooled_sensitivity",
+  "generated_at": "2026-12-12T06:32:44Z",
+  "generated_at_wib": "2026-12-12T13:32:44+07:00",
+  "liveness": "static_analysis_of_static_snapshots_not_live",
+  "api_calls_this_run": 0,
+  "snapshots": [
+    "snapshot1: data/latest.json",
+    "replication1: data/replication-20261211T182212Z.json",
+    "replication2: data/replication2-20261212T054112Z.json"
+  ],
+  "delta_definition": "\u03941h = pct Active-Alive in 0-1h birth slice minus pct in 1-6h birth slice (positive = decline after the first hour). Slices are minutes-wide birth slices at bin young edges, median ages ~4min vs ~1.06h in replication 2.",
+  "inference_warning": "Pooled Newcombe/Wilson intervals assume a common \u0394 and independent pools (within-slice binomial). Cohort levels swing far beyond binomial noise across calendar days, pools cluster by base token and birth minute, and pump.fun is 80-85% of each snapshot: effective n < nominal n. Per-snapshot \u0394 values are primary; snapshot-level t-interval (df=2) is the honest calendar-variance interval.",
+  "definitions": {
+    "headline_reserve1000_volume10_tx2": {
+      "per_snapshot": [
+        {
+          "k_0_1h": 58,
+          "n_0_1h": 100,
+          "pct_0_1h": 58.0,
+          "k_1_6h": 46,
+          "n_1_6h": 100,
+          "pct_1_6h": 46.0,
+          "delta_1h_pp": 12.0
+        },
+        {
+          "k_0_1h": 49,
+          "n_0_1h": 100,
+          "pct_0_1h": 49.0,
+          "k_1_6h": 49,
+          "n_1_6h": 100,
+          "pct_1_6h": 49.0,
+          "delta_1h_pp": 0.0
+        },
+        {
+          "k_0_1h": 108,
+          "n_0_1h": 220,
+          "pct_0_1h": 49.09,
+          "k_1_6h": 108,
+          "n_1_6h": 220,
+          "pct_1_6h": 49.09,
+          "delta_1h_pp": 0.0
+        }
+      ],
+      "pooled": {
+        "k_0_1h": 215,
+        "n_0_1h": 420,
+        "pct_0_1h": 51.19,
+        "wilson95_pct_0_1h": [
+          46.42,
+          55.94
+        ],
+        "k_1_6h": 203,
+        "n_1_6h": 420,
+        "pct_1_6h": 48.33,
+        "wilson95_pct_1_6h": [
+          43.59,
+          53.11
+        ],
+        "delta_1h_pp": 2.86,
+        "newcombe95_ci_pp_pooled_binomial": [
+          -3.89,
+          9.57
+        ]
+      },
+      "snapshot_level": {
+        "deltas_pp": [
+          12.0,
+          0.0,
+          0.0
+        ],
+        "mean_pp": 4.0,
+        "sd_pp": 6.93,
+        "se_pp": 4.0,
+        "t_crit_df2": 4.303,
+        "ci95_pp": [
+          -13.21,
+          21.21
+        ]
+      },
+      "definition": {
+        "reserve_min_usd": 1000.0,
+        "volume_h24_min_usd": 10.0,
+        "tx_h24_min": 2,
+        "dex_only": null
+      },
+      "raw_reconstructed_pooled_delta_1h_pp": 3.33
+    },
+    "reserve_ge_500": {
+      "per_snapshot": [
+        {
+          "k_0_1h": 64,
+          "n_0_1h": 100,
+          "pct_0_1h": 64.0,
+          "k_1_6h": 52,
+          "n_1_6h": 100,
+          "pct_1_6h": 52.0,
+          "delta_1h_pp": 12.0
+        },
+        {
+          "k_0_1h": 56,
+          "n_0_1h": 100,
+          "pct_0_1h": 56.0,
+          "k_1_6h": 56,
+          "n_1_6h": 100,
+          "pct_1_6h": 56.0,
+          "delta_1h_pp": 0.0
+        },
+        {
+          "k_0_1h": 117,
+          "n_0_1h": 220,
+          "pct_0_1h": 53.18,
+          "k_1_6h": 126,
+          "n_1_6h": 220,
+          "pct_1_6h": 57.27,
+          "delta_1h_pp": -4.09
+        }
+      ],
+      "pooled": {
+        "k_0_1h": 237,
+        "n_0_1h": 420,
+        "pct_0_1h": 56.43,
+        "wilson95_pct_0_1h": [
+          51.65,
+          61.09
+        ],
+        "k_1_6h": 234,
+        "n_1_6h": 420,
+        "pct_1_6h": 55.71,
+        "wilson95_pct_1_6h": [
+          50.93,
+          60.39
+        ],
+        "delta_1h_pp": 0.71,
+        "newcombe95_ci_pp_pooled_binomial": [
+          -5.97,
+          7.39
+        ]
+      },
+      "snapshot_level": {
+        "deltas_pp": [
+          12.0,
+          0.0,
+          -4.09
+        ],
+        "mean_pp": 2.64,
+        "sd_pp": 8.36,
+        "se_pp": 4.83,
+        "t_crit_df2": 4.303,
+        "ci95_pp": [
+          -18.14,
+          23.41
+        ]
+      },
+      "definition": {
+        "reserve_min_usd": 500.0,
+        "volume_h24_min_usd": 10.0,
+        "tx_h24_min": 2,
+        "dex_only": null
+      },
+      "raw_reconstructed_pooled_delta_1h_pp": 1.19
+    },
+    "reserve_ge_2000": {
+      "per_snapshot": [
+        {
+          "k_0_1h": 35,
+          "n_0_1h": 100,
+          "pct_0_1h": 35.0,
+          "k_1_6h": 15,
+          "n_1_6h": 100,
+          "pct_1_6h": 15.0,
+          "delta_1h_pp": 20.0
+        },
+        {
+          "k_0_1h": 16,
+          "n_0_1h": 100,
+          "pct_0_1h": 16.0,
+          "k_1_6h": 9,
+          "n_1_6h": 100,
+          "pct_1_6h": 9.0,
+          "delta_1h_pp": 7.0
+        },
+        {
+          "k_0_1h": 52,
+          "n_0_1h": 220,
+          "pct_0_1h": 23.64,
+          "k_1_6h": 38,
+          "n_1_6h": 220,
+          "pct_1_6h": 17.27,
+          "delta_1h_pp": 6.36
+        }
+      ],
+      "pooled": {
+        "k_0_1h": 103,
+        "n_0_1h": 420,
+        "pct_0_1h": 24.52,
+        "wilson95_pct_0_1h": [
+          20.65,
+          28.86
+        ],
+        "k_1_6h": 62,
+        "n_1_6h": 420,
+        "pct_1_6h": 14.76,
+        "wilson95_pct_1_6h": [
+          11.69,
+          18.47
+        ],
+        "delta_1h_pp": 9.76,
+        "newcombe95_ci_pp_pooled_binomial": [
+          4.4,
+          15.07
+        ]
+      },
+      "snapshot_level": {
+        "deltas_pp": [
+          20.0,
+          7.0,
+          6.36
+        ],
+        "mean_pp": 11.12,
+        "sd_pp": 7.7,
+        "se_pp": 4.44,
+        "t_crit_df2": 4.303,
+        "ci95_pp": [
+          -8.0,
+          30.24
+        ]
+      },
+      "definition": {
+        "reserve_min_usd": 2000.0,
+        "volume_h24_min_usd": 10.0,
+        "tx_h24_min": 2,
+        "dex_only": null
+      },
+      "raw_reconstructed_pooled_delta_1h_pp": 9.76
+    },
+    "volume_ge_100": {
+      "per_snapshot": [
+        {
+          "k_0_1h": 50,
+          "n_0_1h": 100,
+          "pct_0_1h": 50.0,
+          "k_1_6h": 34,
+          "n_1_6h": 100,
+          "pct_1_6h": 34.0,
+          "delta_1h_pp": 16.0
+        },
+        {
+          "k_0_1h": 33,
+          "n_0_1h": 100,
+          "pct_0_1h": 33.0,
+          "k_1_6h": 37,
+          "n_1_6h": 100,
+          "pct_1_6h": 37.0,
+          "delta_1h_pp": -4.0
+        },
+        {
+          "k_0_1h": 72,
+          "n_0_1h": 220,
+          "pct_0_1h": 32.73,
+          "k_1_6h": 84,
+          "n_1_6h": 220,
+          "pct_1_6h": 38.18,
+          "delta_1h_pp": -5.45
+        }
+      ],
+      "pooled": {
+        "k_0_1h": 155,
+        "n_0_1h": 420,
+        "pct_0_1h": 36.9,
+        "wilson95_pct_0_1h": [
+          32.43,
+          41.62
+        ],
+        "k_1_6h": 155,
+        "n_1_6h": 420,
+        "pct_1_6h": 36.9,
+        "wilson95_pct_1_6h": [
+          32.43,
+          41.62
+        ],
+        "delta_1h_pp": 0.0,
+        "newcombe95_ci_pp_pooled_binomial": [
+          -6.5,
+          6.5
+        ]
+      },
+      "snapshot_level": {
+        "deltas_pp": [
+          16.0,
+          -4.0,
+          -5.45
+        ],
+        "mean_pp": 2.18,
+        "sd_pp": 11.99,
+        "se_pp": 6.92,
+        "t_crit_df2": 4.303,
+        "ci95_pp": [
+          -27.6,
+          31.96
+        ]
+      },
+      "definition": {
+        "reserve_min_usd": 1000.0,
+        "volume_h24_min_usd": 100.0,
+        "tx_h24_min": 2,
+        "dex_only": null
+      },
+      "raw_reconstructed_pooled_delta_1h_pp": 0.48
+    },
+    "volume_ge_500": {
+      "per_snapshot": [
+        {
+          "k_0_1h": 34,
+          "n_0_1h": 100,
+          "pct_0_1h": 34.0,
+          "k_1_6h": 21,
+          "n_1_6h": 100,
+          "pct_1_6h": 21.0,
+          "delta_1h_pp": 13.0
+        },
+        {
+          "k_0_1h": 18,
+          "n_0_1h": 100,
+          "pct_0_1h": 18.0,
+          "k_1_6h": 28,
+          "n_1_6h": 100,
+          "pct_1_6h": 28.0,
+          "delta_1h_pp": -10.0
+        },
+        {
+          "k_0_1h": 48,
+          "n_0_1h": 220,
+          "pct_0_1h": 21.82,
+          "k_1_6h": 51,
+          "n_1_6h": 220,
+          "pct_1_6h": 23.18,
+          "delta_1h_pp": -1.36
+        }
+      ],
+      "pooled": {
+        "k_0_1h": 100,
+        "n_0_1h": 420,
+        "pct_0_1h": 23.81,
+        "wilson95_pct_0_1h": [
+          19.99,
+          28.11
+        ],
+        "k_1_6h": 100,
+        "n_1_6h": 420,
+        "pct_1_6h": 23.81,
+        "wilson95_pct_1_6h": [
+          19.99,
+          28.11
+        ],
+        "delta_1h_pp": 0.0,
+        "newcombe95_ci_pp_pooled_binomial": [
+          -5.75,
+          5.75
+        ]
+      },
+      "snapshot_level": {
+        "deltas_pp": [
+          13.0,
+          -10.0,
+          -1.36
+        ],
+        "mean_pp": 0.55,
+        "sd_pp": 11.62,
+        "se_pp": 6.71,
+        "t_crit_df2": 4.303,
+        "ci95_pp": [
+          -28.32,
+          29.41
+        ]
+      },
+      "definition": {
+        "reserve_min_usd": 1000.0,
+        "volume_h24_min_usd": 500.0,
+        "tx_h24_min": 2,
+        "dex_only": null
+      },
+      "raw_reconstructed_pooled_delta_1h_pp": 0.48
+    },
+    "pump_fun_only_headline": {
+      "per_snapshot": [
+        {
+          "k_0_1h": 49,
+          "n_0_1h": 85,
+          "pct_0_1h": 57.65,
+          "k_1_6h": 45,
+          "n_1_6h": 87,
+          "pct_1_6h": 51.72,
+          "delta_1h_pp": 5.92
+        },
+        {
+          "k_0_1h": 40,
+          "n_0_1h": 82,
+          "pct_0_1h": 48.78,
+          "k_1_6h": 47,
+          "n_1_6h": 82,
+          "pct_1_6h": 57.32,
+          "delta_1h_pp": -8.54
+        },
+        {
+          "k_0_1h": 88,
+          "n_0_1h": 180,
+          "pct_0_1h": 48.89,
+          "k_1_6h": 98,
+          "n_1_6h": 182,
+          "pct_1_6h": 53.85,
+          "delta_1h_pp": -4.96
+        }
+      ],
+      "pooled": {
+        "k_0_1h": 177,
+        "n_0_1h": 347,
+        "pct_0_1h": 51.01,
+        "wilson95_pct_0_1h": [
+          45.77,
+          56.23
+        ],
+        "k_1_6h": 190,
+        "n_1_6h": 351,
+        "pct_1_6h": 54.13,
+        "wilson95_pct_1_6h": [
+          48.9,
+          59.27
+        ],
+        "delta_1h_pp": -3.12,
+        "newcombe95_ci_pp_pooled_binomial": [
+          -10.46,
+          4.27
+        ]
+      },
+      "snapshot_level": {
+        "deltas_pp": [
+          5.92,
+          -8.54,
+          -4.96
+        ],
+        "mean_pp": -2.53,
+        "sd_pp": 7.53,
+        "se_pp": 4.35,
+        "t_crit_df2": 4.303,
+        "ci95_pp": [
+          -21.24,
+          16.18
+        ]
+      },
+      "definition": {
+        "reserve_min_usd": 1000.0,
+        "volume_h24_min_usd": 10.0,
+        "tx_h24_min": 2,
+        "dex_only": "pump-fun"
+      },
+      "raw_reconstructed_pooled_delta_1h_pp": -2.71
+    }
+  },
+  "raw_verification": {
+    "method": "Kept rows reconstructed from raw API responses only (exact-age filter vs generated_at, dedupe keep-last, cap 100/100/220) and compared to stored per-pool rows.",
+    "per_snapshot_cohort": {
+      "snapshot1": {
+        "0-1h": {
+          "stored_n": 100,
+          "raw_recount_n": 100,
+          "addresses_match_ordered": true,
+          "n_only_in_stored": 0,
+          "n_only_in_raw_recount": 0
+        },
+        "1-6h": {
+          "stored_n": 100,
+          "raw_recount_n": 100,
+          "addresses_match_ordered": false,
+          "n_only_in_stored": 2,
+          "n_only_in_raw_recount": 2
+        },
+        "6-24h": {
+          "stored_n": 100,
+          "raw_recount_n": 100,
+          "addresses_match_ordered": true,
+          "n_only_in_stored": 0,
+          "n_only_in_raw_recount": 0
+        },
+        "24-168h": {
+          "stored_n": 100,
+          "raw_recount_n": 100,
+          "addresses_match_ordered": true,
+          "n_only_in_stored": 0,
+          "n_only_in_raw_recount": 0
+        },
+        "168-720h": {
+          "stored_n": 89,
+          "raw_recount_n": 89,
+          "addresses_match_ordered": true,
+          "n_only_in_stored": 0,
+          "n_only_in_raw_recount": 0
+        }
+      },
+      "replication1": {
+        "0-1h": {
+          "stored_n": 100,
+          "raw_recount_n": 100,
+          "addresses_match_ordered": true,
+          "n_only_in_stored": 0,
+          "n_only_in_raw_recount": 0
+        },
+        "1-6h": {
+          "stored_n": 100,
+          "raw_recount_n": 100,
+          "addresses_match_ordered": true,
+          "n_only_in_stored": 0,
+          "n_only_in_raw_recount": 0
+        },
+        "6-24h": {
+          "stored_n": 100,
+          "raw_recount_n": 100,
+          "addresses_match_ordered": true,
+          "n_only_in_stored": 0,
+          "n_only_in_raw_recount": 0
+        },
+        "24-168h": {
+          "stored_n": 93,
+          "raw_recount_n": 93,
+          "addresses_match_ordered": true,
+          "n_only_in_stored": 0,
+          "n_only_in_raw_recount": 0
+        },
+        "168-720h": {
+          "stored_n": 74,
+          "raw_recount_n": 74,
+          "addresses_match_ordered": true,
+          "n_only_in_stored": 0,
+          "n_only_in_raw_recount": 0
+        }
+      },
+      "replication2": {
+        "0-1h": {
+          "stored_n": 220,
+          "raw_recount_n": 220,
+          "addresses_match_ordered": true,
+          "n_only_in_stored": 0,
+          "n_only_in_raw_recount": 0
+        },
+        "1-6h": {
+          "stored_n": 220,
+          "raw_recount_n": 220,
+          "addresses_match_ordered": true,
+          "n_only_in_stored": 0,
+          "n_only_in_raw_recount": 0
+        },
+        "6-24h": {
+          "stored_n": 200,
+          "raw_recount_n": 200,
+          "addresses_match_ordered": true,
+          "n_only_in_stored": 0,
+          "n_only_in_raw_recount": 0
+        },
+        "24-168h": {
+          "stored_n": 220,
+          "raw_recount_n": 220,
+          "addresses_match_ordered": true,
+          "n_only_in_stored": 0,
+          "n_only_in_raw_recount": 0
+        },
+        "168-720h": {
+          "stored_n": 220,
+          "raw_recount_n": 220,
+          "addresses_match_ordered": true,
+          "n_only_in_stored": 0,
+          "n_only_in_raw_recount": 0
+        }
+      }
+    },
+    "known_discrepancy": "Snapshot 1 1-6h: 2 stored pools created 2026-12-09T00:20:00Z (age 59m59s at generated_at, rounded age_hours=1.0) are in the stored 1-6h slice but fall in 0-1h under exact-age reconstruction; the raw recount keeps 2 later pools instead. All other snapshot/cohorts match exactly. Sensitivity headline numbers use stored rows (as shipped); raw-reconstructed pooled \u0394 is shown per definition."
+  },
+  "copy_ready_honest_text": "Pooled across the three same-method snapshots, the ~1h contrast (Active-Alive in the 0-1h birth slice minus the 1-6h slice) is +2.86pp (215/420 = 51.19% vs 203/420 = 48.33%), Newcombe 95% CI -3.89 to +9.57pp under pooled-binomial (within-slice) assumptions. That CI understates calendar variance: the three per-snapshot contrasts are +12.0 / +0.0 / +0.0pp, and treating snapshots as the observations gives mean +4.0pp, 95% t-interval (df=2) -13.2 to +21.2pp \u2014 which does not exclude a 20pp cliff. The point estimate is also definition- and venue-dependent: reserve >= $2,000 gives +9.76pp, volume >= $100 gives +0.00pp, and pump.fun-only pools give -3.12pp (sign flip). What survives every definition is narrower: no definition shows a >=20pp first-hour cliff in the pooled point estimate, and replication 2 alone excludes 20pp within its slices. Venue mix changes with age (graduation/migration), so venue is a confounder, not just a subset.",
+  "original_snapshot_sha256": "59aeac036e94132c3e6fd04d462d466aa358501469aa9d17371905cbca5dcf87"
+}

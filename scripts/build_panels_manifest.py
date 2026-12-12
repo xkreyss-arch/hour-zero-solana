@@ -137,6 +137,114 @@ def main():
             "CoinGecko Pro API megafilter (planned)",
             "Not collected yet."))
 
+    # --- Fix round 3 panels (newborn longitudinal, age-grid, migrated
+    # destinations, pooled sensitivity). Auto-detected; uncollected
+    # re-query horizons are pending with their scheduled times, never
+    # back-dated. See skill-reviews/fix3-precommit.md.
+    enrol_file = latest("newborn-enrol-*.json")
+    enrol = load(enrol_file) if enrol_file else None
+    if enrol_file:
+        raw_enrol = "data/raw/" + os.path.basename(enrol_file)
+        s = enrol["summary_enrolment"]
+        panels.append(panel(
+            "newborn-enrol", "Newborn cohort enrolment (12 Dec 2026)",
+            "newborn_enrolment", "collected", enrol_file,
+            raw_enrol if os.path.exists(os.path.join(REPO, raw_enrol)) else None,
+            enrol["generated_at"], enrol["n_enrolled"],
+            "CoinGecko Pro API megafilter (Solana), youngest 500 deduped "
+            "pools born <= enrolment T0, re-queried at +1h/+24h/+72h",
+            "Ages at enrolment min/median/max %s/%s/%s min; Active-Alive "
+            "%d/%d = %s%% at enrolment (exposure-limited: volume_h24 is "
+            "minutes of lifetime)."
+            % (enrol["age_minutes_at_t0"]["min"],
+               enrol["age_minutes_at_t0"]["median"],
+               enrol["age_minutes_at_t0"]["max"],
+               s["n_active_alive"], enrol["n_enrolled"],
+               s["pct_active_alive"])))
+        for horizon in ("1h", "24h", "72h"):
+            sched = enrol["requery_schedule"][horizon]
+            rq_file = latest("newborn-requery-%s-*.json" % horizon)
+            if rq_file:
+                rq = load(rq_file)
+                raw_rq = "data/raw/" + os.path.basename(rq_file)
+                rs = rq["summary"]
+                panels.append(panel(
+                    "newborn-requery-%s" % horizon,
+                    "Newborn cohort re-query +%s" % horizon,
+                    "newborn_requery", "collected", rq_file,
+                    raw_rq if os.path.exists(os.path.join(REPO, raw_rq)) else None,
+                    rq["generated_at"], rs["n_denominator"],
+                    "CoinGecko Pro API GET /onchain/networks/solana/pools/"
+                    "{address}, same enrolled addresses one by one",
+                    "Fetch window %s to %s UTC; found %d/%d; Active-Alive "
+                    "%d/%d = %s%% of enrolled."
+                    % (rq["fetch_started_at"], rq["fetch_ended_at"],
+                       rs["n_found"], rs["n_denominator"],
+                       rs["n_active_alive"], rs["n_denominator"],
+                       rs["pct_active_alive"])))
+            else:
+                panels.append(panel(
+                    "newborn-requery-%s-pending" % horizon,
+                    "Newborn cohort re-query +%s (planned)" % horizon,
+                    "newborn_requery", "pending", None, None, None,
+                    enrol["n_enrolled"],
+                    "CoinGecko Pro API GET /onchain/networks/solana/pools/"
+                    "{address}, same enrolled addresses one by one (planned)",
+                    "NOT collected yet — no data, no stamp. Scheduled %s "
+                    "UTC / %s WIB; do not display as measured."
+                    % (sched["at_utc"], sched["at_wib"]),
+                    extra={"planned_for_utc": sched["at_utc"],
+                           "planned_for_wib": sched["at_wib"],
+                           "command": sched["command"],
+                           "expected_api_calls": enrol["n_enrolled"],
+                           "expected_runtime": "~8 minutes"}))
+
+    agegrid_file = latest("agegrid-*.json")
+    if agegrid_file:
+        ag = load(agegrid_file)
+        raw_ag = "data/raw/" + os.path.basename(agegrid_file)
+        panels.append(panel(
+            "agegrid", "Age-grid snapshot (12 Dec 2026)",
+            "agegrid_snapshot", "collected", agegrid_file,
+            raw_ag if os.path.exists(os.path.join(REPO, raw_ag)) else None,
+            ag["generated_at"], len(ag["pools"]),
+            "CoinGecko Pro API megafilter, narrow fractional age windows "
+            "[t,t+w]h for t=0.25/0.5/1/2/4/8/16/24h, target %d/slice"
+            % ag["target_n_per_slice"],
+            "Fetch window %s to %s UTC; per-slice n=%s; slices cluster "
+            "near window young edges — label by measured median age."
+            % (ag["fetch_started_at"], ag["fetch_ended_at"],
+               "/".join(str(s["n"]) for s in ag["slices"]))))
+
+    mig_file = latest("migrated-destinations-*.json")
+    if mig_file:
+        mig = load(mig_file)
+        raw_mig = "data/raw/" + os.path.basename(mig_file)
+        ms = mig["summary"]
+        panels.append(panel(
+            "migrated-destinations", "Graduated pools' destinations",
+            "migrated_destinations", "collected", mig_file,
+            raw_mig if os.path.exists(os.path.join(REPO, raw_mig)) else None,
+            mig["generated_at"],
+            ms["n_graduated_migrated_source_pools"],
+            "CoinGecko Pro API GET /onchain/networks/solana/pools/"
+            "{destination_address} for the 22 followup-1 graduated pools",
+            "Destinations found %d/22, Active-Alive %d/22 at query time "
+            "(counts only, n<30; later horizon than followup-1)."
+            % (ms["n_destinations_found"],
+               ms["n_destinations_active_alive"])))
+
+    if os.path.exists(os.path.join(DATA, "pooled-sensitivity.json")):
+        ps = load("data/pooled-sensitivity.json")
+        panels.append(panel(
+            "pooled-sensitivity", "Pooled sensitivity + snapshot-level CI",
+            "pooled_sensitivity_analysis", "collected",
+            "data/pooled-sensitivity.json", None, ps["generated_at"], 840,
+            "Derived analysis (0 API calls) of Snapshot 1 + replication 1 "
+            "+ replication 2 per-pool rows, cross-verified vs raw",
+            "Pooled Δ1h under alternative definitions + snapshot-level "
+            "t-interval; copy-ready honest text inside the file."))
+
     fu2_file = latest("followup2-*.json")
     if fu2_file:
         fu2 = load(fu2_file)

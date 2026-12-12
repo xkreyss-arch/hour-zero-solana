@@ -1,0 +1,428 @@
+{
+ "beats": [
+  {
+   "id": "beat1",
+   "frames": 361,
+   "audioSecs": 12.043583,
+   "audio": "beat1.mp3",
+   "captions": [
+    {
+     "text": "Sixty-five hours after we measured four hundred eighty-nine new Solana pools,",
+     "start": 0,
+     "end": 132
+    },
+    {
+     "text": "we went back and checked every single one.",
+     "start": 132,
+     "end": 228
+    },
+    {
+     "text": "Only four still cleared the alive bar.",
+     "start": 228,
+     "end": 312
+    },
+    {
+     "text": "This is Hour Zero.",
+     "start": 312,
+     "end": 361
+    }
+   ],
+   "images": [
+    "v6-hero.png"
+   ],
+   "focus": [
+    32,
+    62
+   ],
+   "zoomTo": 1.07,
+   "highlight": {
+    "x": 4.5,
+    "y": 36,
+    "w": 91,
+    "h": 15,
+    "label": "4 of 489 \u00b7 \u03941h +2.86pp \u00b7 newborn 47.6% \u2192 45.0%"
+   }
+  },
+  {
+   "id": "beat2",
+   "frames": 519,
+   "audioSecs": 17.302744,
+   "audio": "beat2.mp3",
+   "captions": [
+    {
+     "text": "Hour Zero asks when new pools go quiet,",
+     "start": 0,
+     "end": 90
+    },
+    {
+     "text": "and measures it from CoinGecko onchain data.",
+     "start": 90,
+     "end": 169
+    },
+    {
+     "text": "A pool is Active-Alive with at least a thousand dollars of reserve,",
+     "start": 169,
+     "end": 304
+    },
+    {
+     "text": "ten dollars of twenty-four-hour volume, and at least two trades.",
+     "start": 304,
+     "end": 417
+    },
+    {
+     "text": "Every share carries its sample size and confidence interval.",
+     "start": 417,
+     "end": 519
+    }
+   ],
+   "images": [
+    "v6-hero.png",
+    "v6-chart.png"
+   ],
+   "focus": [
+    50,
+    42
+   ],
+   "zoomTo": 1.06,
+   "switchFrame": 260
+  },
+  {
+   "id": "beat3",
+   "frames": 571,
+   "audioSecs": 19.046304,
+   "audio": "beat3.mp3",
+   "captions": [
+    {
+     "text": "Snapshot one: five birth slices, labelled by actual age \u2014",
+     "start": 0,
+     "end": 136
+    },
+    {
+     "text": "two minutes to seven days.",
+     "start": 136,
+     "end": 204
+    },
+    {
+     "text": "Fifty-eight percent alive at two minutes, forty-six at one hour: twelve",
+     "start": 204,
+     "end": 354
+    },
+    {
+     "text": "points apart, intervals overlapping.",
+     "start": 354,
+     "end": 408
+    },
+    {
+     "text": "The rise to sixty-nine at six hours is birth-minute noise, not resurrection.",
+     "start": 408,
+     "end": 571
+    }
+   ],
+   "images": [
+    "v6-chart.png"
+   ],
+   "focus": [
+    50,
+    45
+   ],
+   "zoomTo": 1.08,
+   "highlight": {
+    "x": 8,
+    "y": 18,
+    "w": 84,
+    "h": 58,
+    "label": "five birth slices, labelled by actual age"
+   }
+  },
+  {
+   "id": "beat4",
+   "frames": 786,
+   "audioSecs": 26.215805,
+   "audio": "beat4.mp3",
+   "captions": [
+    {
+     "text": "Then the longitudinal test.",
+     "start": 0,
+     "end": 54
+    },
+    {
+     "text": "Sixty-five hours later, all four hundred eighty-nine pools were still indexed \u2014",
+     "start": 54,
+     "end": 217
+    },
+    {
+     "text": "but only four, zero point eight two percent, still met the bar.",
+     "start": 217,
+     "end": 380
+    },
+    {
+     "text": "Liquidity mostly stayed: two hundred ninety-seven pools held a thousand dollars",
+     "start": 380,
+     "end": 529
+    },
+    {
+     "text": "or more, median reserve one thousand three hundred and two dollars.",
+     "start": 529,
+     "end": 678
+    },
+    {
+     "text": "Trading stopped: median volume zero, median trades zero.",
+     "start": 678,
+     "end": 786
+    }
+   ],
+   "images": [
+    "v6-followup.png"
+   ],
+   "focus": [
+    50,
+    55
+   ],
+   "zoomTo": 1.07,
+   "highlight": {
+    "x": 8,
+    "y": 30,
+    "w": 84,
+    "h": 52,
+    "label": "same 489 pools, re-checked \u224865 h later"
+   }
+  },
+  {
+   "id": "beat5",
+   "frames": 530,
+   "audioSecs": 17.678118,
+   "audio": "beat5.mp3",
+   "captions": [
+    {
+     "text": "Then two replications: the first-hour gap was exactly zero, twice.",
+     "start": 0,
+     "end": 139
+    },
+    {
+     "text": "Pooled, two point nine points \u2014 but that pooled interval understates",
+     "start": 139,
+     "end": 292
+    },
+    {
+     "text": "calendar variance.",
+     "start": 292,
+     "end": 320
+    },
+    {
+     "text": "Snapshot by snapshot, twenty points is not excluded.",
+     "start": 320,
+     "end": 432
+    },
+    {
+     "text": "So we tested the same pools directly.",
+     "start": 432,
+     "end": 530
+    }
+   ],
+   "images": [
+    "v6-replication.png",
+    "v6-hero.png"
+   ],
+   "focus": [
+    68,
+    68
+   ],
+   "zoomTo": 1.07,
+   "highlight": {
+    "x": 50.5,
+    "y": 52,
+    "w": 42,
+    "h": 44,
+    "label": "pooled +2.86pp \u2014 snapshot-level CI does not exclude 20pp"
+   },
+   "switchFrame": 276
+  },
+  {
+   "id": "beat6",
+   "frames": 674,
+   "audioSecs": 22.480272,
+   "audio": "beat6.mp3",
+   "captions": [
+    {
+     "text": "We enrolled five hundred newborn pools, median age nine minutes: forty-seven",
+     "start": 0,
+     "end": 151
+    },
+    {
+     "text": "point six percent alive.",
+     "start": 151,
+     "end": 206
+    },
+    {
+     "text": "One hour later, the same pools: forty-five percent \u2014 paired,",
+     "start": 206,
+     "end": 344
+    },
+    {
+     "text": "minus two point six points.",
+     "start": 344,
+     "end": 413
+    },
+    {
+     "text": "No first-hour cliff.",
+     "start": 413,
+     "end": 454
+    },
+    {
+     "text": "Fourteen had graduated; five destination pools were active.",
+     "start": 454,
+     "end": 564
+    },
+    {
+     "text": "Plus twenty-four and plus seventy-two hours are scheduled.",
+     "start": 564,
+     "end": 674
+    }
+   ],
+   "images": [
+    "v6-newborn.png"
+   ],
+   "focus": [
+    50,
+    72
+   ],
+   "zoomTo": 1.08,
+   "highlight": {
+    "x": 8,
+    "y": 56,
+    "w": 84,
+    "h": 42,
+    "label": "same 500 pools: 47.6% \u2192 45.0%, paired \u22122.6pp"
+   }
+  },
+  {
+   "id": "beat7",
+   "frames": 507,
+   "audioSecs": 16.915692,
+   "audio": "beat7.mp3",
+   "captions": [
+    {
+     "text": "The age grid is flat from nineteen minutes to sixteen hours,",
+     "start": 0,
+     "end": 130
+    },
+    {
+     "text": "lower at twenty-four.",
+     "start": 130,
+     "end": 165
+    },
+    {
+     "text": "And the pooled gap depends on definition: plus nine point eight",
+     "start": 165,
+     "end": 295
+    },
+    {
+     "text": "at a two-thousand-dollar reserve bar, zero at a hundred-dollar volume floor,",
+     "start": 295,
+     "end": 425
+    },
+    {
+     "text": "minus three point one for pump.fun only.",
+     "start": 425,
+     "end": 507
+    }
+   ],
+   "images": [
+    "v6-agegrid.png",
+    "v6-sensitivity.png"
+   ],
+   "focus": [
+    50,
+    50
+   ],
+   "zoomTo": 1.07,
+   "switchFrame": 213
+  },
+  {
+   "id": "beat8",
+   "frames": 496,
+   "audioSecs": 16.543447,
+   "audio": "beat8.mp3",
+   "captions": [
+    {
+     "text": "Limits, plainly: birth-minute slices, not age ranges.",
+     "start": 0,
+     "end": 99
+    },
+    {
+     "text": "A quiet pool is not a dead token.",
+     "start": 99,
+     "end": 212
+    },
+    {
+     "text": "Every number recomputes from raw data in the repository \u2014",
+     "start": 212,
+     "end": 354
+    },
+    {
+     "text": "search the explorer, download the CSVs.",
+     "start": 354,
+     "end": 439
+    },
+    {
+     "text": "Data by CoinGecko API.",
+     "start": 439,
+     "end": 496
+    }
+   ],
+   "images": [
+    "v6-limits.png"
+   ],
+   "focus": [
+    50,
+    45
+   ],
+   "zoomTo": 1.05,
+   "sequence": [
+    "v6-interact-00.png",
+    "v6-interact-01.png",
+    "v6-interact-02.png",
+    "v6-interact-03.png",
+    "v6-interact-04.png",
+    "v6-interact-05.png",
+    "v6-interact-06.png",
+    "v6-interact-07.png",
+    "v6-interact-08.png",
+    "v6-interact-09.png"
+   ],
+   "sequenceStart": 238
+  },
+  {
+   "id": "beat9",
+   "frames": 332,
+   "audioSecs": 11.055125,
+   "audio": "beat9.mp3",
+   "captions": [
+    {
+     "text": "No first-hour cliff \u2014 cross-section, replication, and the same newborn pools.",
+     "start": 0,
+     "end": 159
+    },
+    {
+     "text": "But sixty-five hours later, almost nothing still cleared the bar.",
+     "start": 159,
+     "end": 303
+    },
+    {
+     "text": "Hour Zero.",
+     "start": 303,
+     "end": 332
+    }
+   ],
+   "images": [
+    "v6-hero.png"
+   ],
+   "focus": [
+    50,
+    40
+   ],
+   "zoomTo": 1.05
+  }
+ ],
+ "endCardFrames": 108
+}
