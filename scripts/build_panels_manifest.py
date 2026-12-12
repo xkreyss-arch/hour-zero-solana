@@ -289,6 +289,30 @@ def main(argv=None):
                    "expected_api_calls": 489,
                    "expected_runtime": "~7 minutes"}))
 
+    refresh_files = [f for f in sorted(glob.glob(os.path.join(DATA, "refresh-*.json")))
+                     if "refresh-latest" not in f]
+    if refresh_files:
+        rf = os.path.relpath(refresh_files[-1], REPO)
+        rp = load(rf)
+        raw_rf = "data/raw/" + os.path.basename(rf)
+        panels.append(panel(
+            "refresh-latest", "Latest snapshot (refresh panel)",
+            "refresh_snapshot", "collected", rf,
+            raw_rf if os.path.exists(os.path.join(REPO, raw_rf)) else None,
+            rp["generated_at"], len(rp["pools"]),
+            "CoinGecko Pro API megafilter, replication-2 method "
+            "(target %d/cohort) + 72-80h/336-360h extension slices; "
+            "refreshed about every 12h, pointer site/data/refresh-latest.json"
+            % rp["target_n_per_cohort"],
+            "Refresh #%d archived; fetch window %s to %s UTC; "
+            "per-cohort n=%s; \u03941h = %spp. Cross-sectional "
+            "indexed-only shares, not survival rates; frozen panels "
+            "unchanged."
+            % (len(refresh_files), rp["fetch_started_at"],
+               rp["fetch_ended_at"],
+               "/".join(str(c["n"]) for c in rp["cohorts"]),
+               rp.get("delta_1h_pp"))))
+
     manifest_now = datetime.now(timezone.utc)
     manifest = {
         "kind": "panels_manifest",

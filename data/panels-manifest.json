@@ -1,7 +1,7 @@
 {
   "kind": "panels_manifest",
-  "manifest_generated_at_utc": "2026-12-12T10:32:46Z",
-  "manifest_generated_at_wib": "2026-12-12T17:32:46+07:00",
+  "manifest_generated_at_utc": "2026-12-12T12:31:22Z",
+  "manifest_generated_at_wib": "2026-12-12T19:31:22+07:00",
   "liveness": "static_snapshots_not_live",
   "liveness_note": "Every panel is a point-in-time snapshot or re-check with the generated_at stamp shown. Nothing here is live/streaming data; do not label any panel LIVE.",
   "definition": "Active-Alive = reserve >= $1,000 AND volume_h24 >= $10 AND tx_count_h24 >= 2. Wilson 95% CIs; % suppressed when n<30. Cohorts are thin birth slices at the young edge of each age bin.",
@@ -279,6 +279,21 @@
       "command": "python3 scripts/followup2_recheck.py --confirm-full",
       "expected_api_calls": 489,
       "expected_runtime": "~7 minutes"
+    },
+    {
+      "id": "refresh-latest",
+      "label": "Latest snapshot (refresh panel)",
+      "kind": "refresh_snapshot",
+      "status": "collected",
+      "generated_at_utc": "2026-12-12T12:29:03Z",
+      "generated_at_wib": "2026-12-12T19:29:03+07:00",
+      "data_as_of_display": "12 Dec 2026 12:29 UTC / 12 Dec 2026 19:29 WIB",
+      "n": 1479,
+      "source": "CoinGecko Pro API megafilter, replication-2 method (target 220/cohort) + 72-80h/336-360h extension slices; refreshed about every 12h, pointer site/data/refresh-latest.json",
+      "file": "data/refresh-20261212T122903Z.json",
+      "raw_file": "data/raw/refresh-20261212T122903Z.json",
+      "note": "Refresh #1 archived; fetch window 2026-12-12T12:29:03Z to 2026-12-12T12:30:55Z UTC; per-cohort n=220/220/220/159/220/220/220; \u03941h = 0.0pp. Cross-sectional indexed-only shares, not survival rates; frozen panels unchanged.",
+      "file_sha256": "ae88f7c699cf96d27904a6abe493452ea367f5222a72419d1907a2d11edd1328"
     }
   ]
 }

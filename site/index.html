@@ -55,6 +55,7 @@
       <div class="stat"><span class="stat-value" id="stat-cohorts">loading&hellip;</span><span class="stat-label" id="stat-cohorts-label">first-hour change, pooled</span></div>
       <div class="stat"><span class="stat-value" id="stat-newborn">loading&hellip;</span><span class="stat-label" id="stat-newborn-label">alive after one hour</span></div>
     </div>
+    <p class="refresh-strip" id="refresh-strip" role="status">Loading the latest snapshot&hellip;</p>
     <div id="load-notice" class="notice hidden" role="status"></div>
     <div class="hero-visual" id="hero-visual">
       <figure class="hero-chart-card" id="funnel-card">
@@ -79,6 +80,7 @@
     <a href="#followup">65h later</a>
     <a href="#newborn">Newborn</a>
     <a href="#replication">Replication</a>
+    <a href="#latest">Latest</a>
     <a href="#decay">Curve</a>
     <a href="#methodology">Method</a>
     <a href="#appendix">Appendix</a>
@@ -264,6 +266,30 @@
       </div>
       <p class="chart-note" id="pooled-sensitivity-note"></p>
       </details>
+    </div>
+  </section>
+
+  <section id="latest" aria-labelledby="latest-heading">
+    <div class="wrap">
+      <h2 id="latest-heading" tabindex="-1">Latest snapshot, refreshed about every 12 hours</h2>
+      <p class="attribution">Market data powered by CoinGecko API</p>
+      <p class="section-intro" id="latest-intro">Loading the latest snapshot&hellip;</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Latest snapshot by birth slice — scrollable table">
+        <table class="table--compact prio-latest">
+          <caption>Same collector and Active-Alive bar as replication 2, plus
+          &asymp;3-day and &asymp;14-day extension slices. Thin birth slices at the young
+          edge of each query window, labelled by measured median age. Cross-sectional
+          shares among pools CoinGecko still indexes &mdash; not survival rates.
+          % need n&ge;30, Wilson 95% CIs.</caption>
+          <thead>
+            <tr><th scope="col">Birth slice (median age)</th><th scope="col">Pools (n)</th>
+            <th scope="col">Active-Alive</th><th scope="col">Wilson 95% CI</th>
+            <th scope="col">Median reserve</th><th scope="col">Reserve &ge; $1k</th></tr>
+          </thead>
+          <tbody id="latest-table-body"></tbody>
+        </table>
+      </div>
+      <p class="chart-note" id="latest-note"></p>
     </div>
   </section>
 
@@ -699,7 +725,8 @@
         <a href="data/pools-newborn-1h.csv" download>Newborn W1 +1 h (500)</a> &middot;
         <a href="data/pools-newborn2-enrol.csv" download>Newborn W2 enrolment (500)</a> &middot;
         <a href="data/pools-newborn2-1h.csv" download>Newborn W2 +1 h (500)</a> &middot;
-        <a href="data/pools-agegrid.csv" download>Age grid (960)</a></p>
+        <a href="data/pools-agegrid.csv" download>Age grid (960)</a> &middot;
+        <a href="data/pools-refresh-latest.csv" download id="csv-refresh-link">Latest snapshot</a></p>
       <div class="controls">
         <label>Search pool / token / address
           <input type="search" id="pool-search" placeholder="e.g. CLAV or 9UywzG&hellip;" autocomplete="off">

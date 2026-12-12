@@ -159,3 +159,40 @@ Same derive/verify/mirror/QA/deploy chain, plus:
   (sha256 `59aeac03…`); collectors are additive-only and refuse
   overwrites. A failed/partial run is reported as failed/partial —
   never back-filled, back-dated, or silently dropped from the manifest.
+
+## 5. Latest-snapshot refresh (added 12 Dec 2026, competitive part 1)
+
+Separate labelled panel; frozen panels/video numbers never move.
+Pre-commitment: `skill-reviews/refresh-precommit-2026-12-12.md`.
+First refresh landed 12 Dec 12:29 UTC (n=1,479, 80 calls, Δ1h 0.0pp,
+pooled 4-snapshot Δ1h +1.88pp, t-interval df=3 −6.55 to +12.55pp).
+
+Cadence: about every 12h (cron `hour-zero-refresh-12h`, ~01:17/13:17
+UTC) through judging (~22 Dec). Mechanical chain per run, abort =
+leave previous pointer live and report, never back-fill:
+
+```bash
+cd ~/workspace/long-tail-hackathon && git pull --ff-only
+python3 scripts/refresh_snapshot.py --confirm-full   # ~80 calls, ~2 min
+python3 scripts/build_panels_manifest.py
+cp data/panels-manifest.json site/data/panels-manifest.json
+python3 scripts/export_csvs.py
+python3 scripts/verify_refresh.py   # must print RESULT: ALL OK
+# then commit/push main + gh-pages + live byte-check exactly as §2.6-2.7
+# (files: data/refresh-*.json, data/raw/refresh-*.json,
+#  data/panels-manifest.json, site/data/refresh-latest.json,
+#  site/data/panels-manifest.json, site/data/pools-refresh-latest.csv)
+```
+
+Guards (skip the occurrence, do not queue a catch-up):
+- Skip if a newborn/followup2 scheduled run is integrating within
+  ±2h of the refresh time — those runs win, always.
+- Skip 15 Dec 12:00–23:59 UTC (submit freeze); resume 16 Dec.
+- Collector itself refuses if previous refresh <3h old (double-fire)
+  and refuses to overwrite archives; `data/latest.json` sha checked.
+- After 22 Dec 12:00 UTC: stop refreshing, remove the cron job, and
+  leave the last verified pointer live with its exact stamp.
+- Page copy needs no edits per run: strip/table/pooled note render
+  from `site/data/refresh-latest.json`. If Δ1h ever reads ≥10pp, the
+  run report must flag it plainly (pre-commitment) — do not drop or
+  delay the panel because it complicates the story.

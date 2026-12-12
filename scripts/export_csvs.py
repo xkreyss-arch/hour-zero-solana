@@ -35,6 +35,7 @@ PANELS = [
     ("pools-newborn2-24h.csv", "newborn2-requery-24h-*.json"),
     ("pools-newborn2-72h.csv", "newborn2-requery-72h-*.json"),
     ("pools-agegrid.csv", "agegrid-*.json"),
+    ("pools-refresh-latest.csv", "refresh-*.json"),
 ]
 
 BASE = ["address", "name", "symbol", "base_token_id", "dex",

@@ -9,7 +9,7 @@ Demo: https://xkreyss-arch.github.io/hour-zero-solana/ · Repo: https://github.c
 
 Hour Zero measures the share of Solana pools clearing an Active-Alive bar by birth-slice age (CoinGecko API × Superteam "Long Tail" Hackathon, Analytics, Data & Media, 1–15 Dec 2026) — pool by pool, then back ≈65 hours later to re-check the same pools.
 
-**Honest framing, up front:** Snapshot 1's five cohorts are five *birth-minute slices* — pools born ≈2 min, ≈1 h, ≈6 h, ≈24 h and ≈7 days before it — not five age ranges. Bin labels (0-1h … 7-30d) are query windows only; newest-first fetching makes each cohort the youngest minutes of its bin (spans 0.7–3.3 min); labels lead with actual age. Across three snapshots: 2,036 distinct pools (489 + 467 + 1,080, zero overlap), plus the 489 re-checked, two 500-pool newborn cohorts (enrolment → +1 h) and an eight-slice age grid. A second re-check (~14 Dec) and newborn +24 h/+72 h are scheduled, not collected. The re-check is pool status at re-check time, not token survival.
+**Honest framing, up front:** Snapshot 1's five cohorts are five *birth-minute slices* — pools born ≈2 min, ≈1 h, ≈6 h, ≈24 h and ≈7 days before it — not five age ranges. Bin labels (0-1h … 7-30d) are query windows only; newest-first fetching makes each cohort the youngest minutes of its bin (spans 0.7–3.3 min); labels lead with actual age. Across three snapshots: 2,036 distinct pools (489 + 467 + 1,080, zero overlap), plus the 489 re-checked, two 500-pool newborn cohorts (enrolment → +1 h) and an eight-slice age grid. A second re-check (~14 Dec) and newborn +24 h/+72 h are scheduled, not collected. **Latest snapshot** refreshes ~12-hourly. The re-check is pool status at re-check time, not token survival.
 
 ## What we found
 
@@ -37,7 +37,11 @@ Window 2, ~2 h later (08:36:00 UTC, median 11.3 min, zero overlap): **251/500 = 
 
 An eight-slice **age grid** at one moment (12 Dec 06:30 UTC, n=120/slice, measured median ages) reads flat 40–51% from ~19 min to ~16 h, then 36.7% at ~24 h, intervals overlapping neighbours. Cross-sectional — the 16 h→24 h step compares different birth cohorts, not a decay rate — and the ~19-min slice shares 110/120 pools with newborn enrolment.
 
-Data as of: Snapshot 1 09 Dec 01:19 UTC (n=489) · re-check + replication 1 11 Dec 18:22 (467) · replication 2 12 Dec 05:41 (1,080) · newborn W1/W2 12 Dec 06:29/08:36 enrolment, +1 h re-queries (500 each) · age grid 12 Dec 06:30 (960) · migrated destinations 12 Dec 06:31 (22) · venue split derived (1,000). Pending: +24 h/+72 h, second re-check ~14 Dec. All frozen snapshots, not live data (`data/panels-manifest.json`, 17 panels).
+### Latest snapshot
+
+12 Dec 12:29 UTC: 1,479 pools, Δ1h **0.0pp** (101/220 vs 101/220); pooled **+1.88pp**, t-interval **−6.55 to +12.55pp** excludes 20pp. ≈14d 10.91% > ≈7d 0.45%: index forgetting, not revival (playbook §5).
+
+Data as of: Snapshot 1 09 Dec 01:19 UTC (n=489) · re-check + replication 1 11 Dec 18:22 (467) · replication 2 12 Dec 05:41 (1,080) · newborn W1/W2 12 Dec 06:29/08:36 enrolment, +1 h re-queries (500 each) · age grid 12 Dec 06:30 (960) · migrated destinations 12 Dec 06:31 (22) · venue split derived (1,000). Pending: +24 h/+72 h, re-check ~14 Dec.
 
 ### Sensitivity and Solana depth
 
@@ -114,6 +118,7 @@ python3 scripts/verify_fix3.py     # recount newborn/age-grid/destinations -> RE
 python3 scripts/verify_fix4.py     # recount window 2 + venue split -> RESULT: ALL OK
 python3 scripts/verify_fix5.py     # recount pumpswap mechanism + share pack -> RESULT: ALL OK
 python3 scripts/verify_fix6.py     # qualifier surfaces + share/decay/table hooks -> RESULT: ALL OK
+python3 scripts/refresh_snapshot.py --confirm-full && python3 scripts/verify_refresh.py
 ```
 
 Collectors read `COINGECKO_API_KEY` from env (`x-cg-pro-api-key`), else the author's Secure Vault surrogate (lazy import — `--help`/dry-runs work in a fresh clone with neither). Re-collections are guarded (`--confirm-full`), additive-only, never overwriting `latest.json`. Never commit a real `.env`.
