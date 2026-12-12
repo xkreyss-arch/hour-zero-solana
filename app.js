@@ -62,6 +62,7 @@
   var NEWBORN2_ENROL_URL = "data/newborn2-enrol-20261212T083600Z.json";
   var NEWBORN2_1H_URL = "data/newborn2-requery-1h-20261212T093608Z.json";
   var VENUE_SPLIT_URL = "data/newborn-venue-split.json";
+  var REFRESH_URL = "data/refresh-latest.json";
 
   /* ------------------------------------------------------------------ */
   /* Canonical constants                                                 */
@@ -471,7 +472,7 @@
                         optional(NEWBORN_ENROL_URL), optional(NEWBORN_1H_URL),
                         optional(AGEGRID_URL), optional(MIGRATED_URL),
                         optional(NEWBORN2_ENROL_URL), optional(NEWBORN2_1H_URL),
-                        optional(VENUE_SPLIT_URL)])
+                        optional(VENUE_SPLIT_URL), optional(REFRESH_URL)])
       .then(function (parts) {
         return { latest: parts[0], followup: parts[1].data, followupError: parts[1].error,
                  replication: parts[2].data, replicationError: parts[2].error,
@@ -483,7 +484,8 @@
                  migrated: parts[8].data, migratedError: parts[8].error,
                  newborn2Enrol: parts[9].data, newborn2EnrolError: parts[9].error,
                  newborn2_1h: parts[10].data, newborn2_1hError: parts[10].error,
-                 venueSplit: parts[11].data, venueSplitError: parts[11].error };
+                 venueSplit: parts[11].data, venueSplitError: parts[11].error,
+                 refresh: parts[12].data, refreshError: parts[12].error };
       })
       .catch(function (err) {
         if (window.location.protocol === "file:") {
@@ -2932,6 +2934,105 @@
     });
   })();
 
+
+  /* Latest-snapshot refresh panel: every number recomputed here from
+   * data/refresh-latest.json per-pool rows; the file is replaced about
+   * every 12h by scripts/refresh_snapshot.py. Frozen panels above/below
+   * never move. Failure degrades to an honest unavailable note. */
+  function renderRefresh(bundle) {
+    var strip = el("refresh-strip");
+    var r = bundle.refresh;
+    if (!r || !Array.isArray(r.cohorts) || !Array.isArray(r.pools)) {
+      if (strip) strip.textContent = "Latest snapshot unavailable right now \u2014 " +
+        "the frozen panels below are unaffected.";
+      setText("latest-intro", "The latest-snapshot file (data/refresh-latest.json) " +
+        "could not be loaded" + (bundle.refreshError ? " (" + bundle.refreshError + ")" : "") +
+        ". No figures are shown for it; Hour Zero never invents numbers.");
+      return;
+    }
+    var stamp = fmtSnapshotStamp(r.generated_at).replace(/^Snapshot /, "");
+    var ageH = (Date.now() - new Date(r.generated_at).getTime()) / 3600000;
+    var ageTxt = ageH < 1 ? Math.max(1, Math.round(ageH * 60)) + " min ago"
+      : ageH < 48 ? (Math.round(ageH * 10) / 10) + " h ago"
+      : Math.round(ageH / 24) + " days ago";
+    var rowsBy = {};
+    r.pools.forEach(function (p) {
+      (rowsBy[p.cohort_id] = rowsBy[p.cohort_id] || []).push(p);
+    });
+    function kn(cid) {
+      var rows = rowsBy[cid] || [];
+      return { k: rows.filter(isActiveAlive).length, n: rows.length };
+    }
+    var a = kn("0-1h"), b = kn("1-6h");
+    var delta = (a.n && b.n) ? 100 * a.k / a.n - 100 * b.k / b.n : null;
+    if (strip) {
+      strip.innerHTML = "<strong>Latest snapshot:</strong> data as of " + esc(stamp) +
+        " (" + esc(ageTxt) + ") \u00b7 " + r.pools.length.toLocaleString("en-US") +
+        " pools \u00b7 first-hour change " + (delta === null ? "not measured" : fmtPp(delta, 1)) +
+        " \u00b7 refreshed about every 12 hours; frozen panels unchanged. " +
+        "Same-pool evidence: 489 rechecked at 65 h \u00b7 1,000 newborn paired \u00b7 " +
+        "venue split \u00b7 <a href=\"#latest\">latest table</a> \u00b7 " +
+        "<a href=\"#share\">CSV + embed</a>.";
+    }
+    var pooled = r.pooled_delta_1h || {};
+    var c7 = r.cohorts.filter(function (c) { return c.id === "168-720h"; })[0];
+    var c14 = r.cohorts.filter(function (c) { return c.id === "336-360h"; })[0];
+    var indexNote = "";
+    if (c7 && c14 && c14.pct_active_alive !== null && c7.pct_active_alive !== null &&
+        c14.pct_active_alive > c7.pct_active_alive) {
+      indexNote = " The \u224814-day slice reading higher (" + c14.pct_active_alive.toFixed(1) +
+        "%) than the \u22487-day slice (" + c7.pct_active_alive.toFixed(1) +
+        "%) is the index forgetting dead pools, not pools reviving \u2014 older slices " +
+        "only contain pools CoinGecko still indexes.";
+    }
+    el("latest-intro").innerHTML =
+      "A fresh same-method snapshot (data as of " + esc(stamp) + ", " + esc(ageTxt) +
+      "), refreshed about every 12 hours through judging. It is a separate labelled " +
+      "panel: Snapshot 1, the 65 h re-check, replications and newborn cohorts stay " +
+      "frozen, so no quoted number moves under the video. First-hour change here: <strong>" +
+      (delta === null ? "not measured" : fmtPp(delta, 1)) + "</strong> (" + a.k + "/" + a.n +
+      " at minutes old vs " + b.k + "/" + b.n + " at \u22481 h)." + esc(indexNote);
+    var sorted = r.cohorts.slice().sort(function (x, y) {
+      return x.median_age_hours - y.median_age_hours;
+    });
+    el("latest-table-body").innerHTML = sorted.map(function (c) {
+      var cell = kn(c.id);
+      var pct = cell.n >= 30 ? (100 * cell.k / cell.n) : null;
+      var ci = cell.n >= 30 ? wilson(cell.k, cell.n) : null;
+      var rows = rowsBy[c.id] || [];
+      var medRes = median(rows.map(function (p) { return p.reserve_in_usd; })
+        .filter(function (v) { return typeof v === "number" && !isNaN(v); }));
+      var ge1k = rows.filter(function (p) { return p.reserve_in_usd >= 1000; }).length;
+      return '<tr><th scope="row">' + esc(fmtActualAge(c.median_age_hours, true)) +
+        "<small>query window " + esc(c.id) + (c.extension_slice ? " \u00b7 extension" : "") +
+        "</small></th><td>" + cell.n + "</td><td>" +
+        (pct === null ? "n=" + cell.n + " \u00b7 % withheld"
+          : "<strong>" + pct.toFixed(1) + "%</strong><small>" + cell.k + "/" + cell.n + "</small>") +
+        "</td><td>" + (ci ? fmtCI(ci) : "\u2014") + "</td><td>" + fmtUSD(medRes) +
+        "</td><td>" + ge1k + "/" + cell.n + "</td></tr>";
+    }).join("");
+    var deltas = (pooled.per_snapshot || []).map(function (s) {
+      return s.delta_1h_pp === null ? "n/a" : fmtPp(s.delta_1h_pp, 1);
+    }).join(" / ");
+    var tInt = pooled.snapshot_level_t_interval_pp;
+    setText("latest-note",
+      "Pooled first-hour change across Snapshot 1 + replication 1 + replication 2 + " +
+      "this snapshot: " + fmtPp(pooled.delta_1h_pp, 2) + " (" +
+      pooled.cohort_0_1h_kn[0] + "/" + pooled.cohort_0_1h_kn[1] + " vs " +
+      pooled.cohort_1_6h_kn[0] + "/" + pooled.cohort_1_6h_kn[1] +
+      "; descriptive pooling of different birth slices). Per-snapshot \u03941h: " +
+      deltas + "; snapshot-level t-interval (df=" + pooled.snapshot_level_df + "): " +
+      (tInt ? fmtPp(tInt[0], 1) + " to " + fmtPp(tInt[1], 1) : "n/a") +
+      " \u2014 the honest calendar-variance interval. Address overlap with prior " +
+      "snapshots: " + Object.keys(pooled.address_overlap_with_prior_snapshots || {})
+        .map(function (k) { return pooled.address_overlap_with_prior_snapshots[k]; })
+        .join(" / ") + ". Source: data/refresh-latest.json, recomputed from per-pool " +
+      "rows; raw pages archived in the repo. Data by CoinGecko API.");
+    var csvLink = el("csv-refresh-link");
+    if (csvLink) csvLink.textContent = "Latest snapshot (" +
+      r.pools.length.toLocaleString("en-US") + ", " + stamp + ")";
+  }
+
   loadData().then(function (bundle) {
     if (!bundle) return; // Error already shown; render nothing.
     var data = bundle.latest;
@@ -2940,6 +3041,7 @@
     renderHero(model, extra);
     renderHeroVisuals(model, extra);
     renderPanels(model, extra);
+    renderRefresh(bundle);
     renderFix3(model, extra);
     renderProvenance(model, extra);
     try {
