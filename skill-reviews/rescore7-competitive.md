@@ -1,5 +1,10 @@
 # Hour Zero — Strict Re-Score 7, Competitive Critic (12 Dec 2026, part 1)
 
+> **Numbers superseded:** pooled 4-snapshot +1.88pp and the 12h cadence
+> below were current at writing; as of 13 Dec six snapshots pool to
+> Δ1h +4.91pp at ~3h cadence (README "Latest snapshot"). Dated report,
+> otherwise unedited.
+
 Attack executed, not just evaluated: latest-snapshot refresh panel
 built, collected, verified, deployed, scheduled. Nothing submitted;
 scheduled newborn/followup2 runs untouched. Baseline rescore6 7.9.

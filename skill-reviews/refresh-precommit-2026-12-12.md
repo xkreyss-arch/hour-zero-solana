@@ -1,5 +1,10 @@
 # Hour Zero — refresh-panel pre-commitment (12 Dec 2026, ~12:28 UTC)
 
+> **Cadence superseded:** the 12h cadence below was later tightened to
+> ~3-hourly; current numbers (six snapshots pooled Δ1h +4.91pp) are in
+> README "Latest snapshot". Text below is the original pre-commitment,
+> unedited.
+
 Written BEFORE the first refresh collection. Competitive attack, part 1:
 honest liveness + scale for a static GitHub Pages site. No score claim
 is pre-committed; interpretation rules below bind whatever comes back.

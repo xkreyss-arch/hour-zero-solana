@@ -164,11 +164,16 @@ Same derive/verify/mirror/QA/deploy chain, plus:
 
 Separate labelled panel; frozen panels/video numbers never move.
 Pre-commitment: `skill-reviews/refresh-precommit-2026-12-12.md`.
-First refresh landed 12 Dec 12:29 UTC (n=1,479, 80 calls, Δ1h 0.0pp,
-pooled 4-snapshot Δ1h +1.88pp, t-interval df=3 −6.55 to +12.55pp).
+First refresh landed 12 Dec 12:29 UTC (n=1,479, 80 calls, Δ1h 0.0pp).
+Refreshes since: 12 Dec 15:44 UTC (n=1,410, Δ1h +20.45pp) and
+19:55 UTC (n=1,380, Δ1h −1.82pp); pooled across all six same-method
+snapshots +4.91pp (565/1,080 vs 512/1,080), t-interval df=5
+−4.39 to +14.60pp. (Earlier pooled figures in dated reports —
+4-snapshot +1.88pp — are superseded; README "Latest snapshot" is
+the current record.)
 
-Cadence: about every 12h (cron `hour-zero-refresh-12h`, ~01:17/13:17
-UTC) through judging (~22 Dec). Mechanical chain per run, abort =
+Cadence: about every 3h through judging (~22 Dec), superseding the
+original 12h plan in the pre-commitment. Mechanical chain per run, abort =
 leave previous pointer live and report, never back-fill:
 
 ```bash
