@@ -33,7 +33,7 @@ The youngest 500 deduped Solana pools enrolled 12 Dec 2026 06:29:41 UTC (median 
 
 Window 2, same method ~2 h later (enrolled 12 Dec 08:36:00 UTC, median age 11.3 min, range 0.05–17.6 min, zero address overlap with window 1): **251/500 = 50.2% (45.8–54.6%) at enrolment → 230/500 = 46.0% (41.7–50.4%) at +1 h, paired −4.20pp (95% CI −6.42 to −1.98; 27 active→inactive vs 6 reverse)**; 21/500 graduated, 3/21 destinations Active-Alive. **Pooled over the two windows: 489→455/1,000 = 48.9% → 45.5%, paired −3.40pp (95% CI −4.85 to −1.95)** — same sign in both windows, neither anywhere near a 10pp fall or 20pp cliff. Caveat, next to the pooled number: two windows ~2 h apart on one morning (12 Dec), not different days; the pooled CI is a within-window interval and does not capture calendar/day variance (effective n < 1,000). Per-window deltas are the primary evidence; no multi-day replication is claimed.
 
-**Venue split — the headline must be venue-qualified** (`data/newborn-venue-split.json`, recomputed from per-pool rows, split by enrolment DEX, not launchpad proof): pooled pump-fun **425→425/838 = +0.00pp (95% CI −0.94 to +0.94)** vs non-pump.fun **64→30/162 = −20.99pp (−27.93 to −14.05)**, pumpswap alone 48→19/77 = −37.66pp. It replicated per window — window 1: pump-fun 203→204/426 (+0.23pp), non-pump 35→21/74 (−18.92pp), pumpswap 24→13/38; window 2: pump-fun 222→221/412 (−0.24pp), non-pump 29→9/88 (−22.73pp), pumpswap 24→6/39. The flat first hour is a dominant-venue (pump.fun) result; minority venues show a cliff-sized first-hour drop in both windows and are disclosed, not averaged away. Non-pump n is small (74/88, pooled 162) — counts first, not a precise rate or a venue ranking; venue mix and graduation are confounders.
+**Venue split — the headline must be venue-qualified** (`data/newborn-venue-split.json`, recomputed from per-pool rows, split by enrolment DEX, not launchpad proof): pooled pump-fun **425→425/838 = +0.00pp (95% CI −0.94 to +0.94)** vs non-pump.fun **64→30/162 = −20.99pp (−27.93 to −14.05)**, pumpswap alone 48→19/77 = −37.66pp. It replicated per window — window 1: pump-fun 203→204/426 (+0.23pp), non-pump 35→21/74 (−18.92pp), pumpswap 24→13/38; window 2: pump-fun 222→221/412 (−0.24pp), non-pump 29→9/88 (−22.73pp), pumpswap 24→6/39. The flat first hour is a dominant-venue (pump.fun) result, and the non-pump drop is **pumpswap-driven, not a minority-venue cliff**: non-pump excluding pumpswap fell only 16→11/85 = −5.88pp pooled (discordant 8/3; W1 11→8/36, W2 5→3/49), while pumpswap supplies 29 of the 37 non-pump down-transitions. Characterising that drop from the per-pool rows (`pumpswap_mechanism` in `data/newborn-venue-split.json`): pumpswap pools enrolled unlike pump.fun newborns — median reserve $11,297 pooled at enrolment ($10,864 W1, $12,495 W2; pump-fun median ≈$1,285) with 48/77 already Active-Alive — and the median reserve collapsed to $0.01 at +1 h ($3.28 W1, $0.01 W2). All 29 down-transition pools lost the ≥$1,000 reserve bar (21 fell below $1; their median reserve went $21,185 → $0.01) while still passing the volume and trade bars, and **none of the 29 — indeed none of the 77 pumpswap pools — was graduation-flagged**, so no migrated destination was ascertained or queried for them. The −20.99pp is therefore a birth-address reserve-collapse endpoint under venue-dependent destination ascertainment, not demonstrated liquidity death; active-anywhere is unknown exactly where the drop is. Non-pump n is small (74/88, pooled 162) — counts first, not a precise rate or a venue ranking; venue mix and graduation are confounders.
 
 **Scheduled, not collected:** window 1 +24 h 13 Dec 06:29:41 UTC and +72 h 15 Dec 06:29:41 UTC (`python3 scripts/newborn_requery.py --at 24h|72h --prefix newborn --enrol data/newborn-enrol-20261212T062941Z.json`); window 2 +24 h 13 Dec 08:36:00 UTC and +72 h 15 Dec 08:36:00 UTC (`--prefix newborn2 --enrol data/newborn2-enrol-20261212T083600Z.json`). No half-life will be fitted.
 
@@ -102,7 +102,7 @@ Pools are Solana DEX pools; tokens are SPL tokens, mostly launchpad-born. Liquid
 - **Survivorship bias.** "% alive" is a cross-sectional share among pools CoinGecko still indexes — not S(t). Delisted (disproportionately dead) pools are missing, so it overstates aliveness.
 - **Pool death ≠ token death.** Migration/graduation leaves a dead birth pool; volume can be washed; the $10/2-trade bar filters dust, not fraud. (Any volume threshold in ($9.96, $10.35] gives the identical headline.)
 
-Per-token context: 222 of 473 tokens alive on their largest-reserve pool (46.9%, 95% CI 42.5–51.4%). Sharing card: `site/og-card.png` (1200×630, 4-of-489 + pooled Δ1h + newborn two-window/venue-qualified figure) wired as OG/Twitter image.
+Per-token context: 222 of 473 tokens alive on their largest-reserve pool (46.9%, 95% CI 42.5–51.4%). Sharing: `site/og-card.png` (1200×630) wired as OG/Twitter image, plus standalone chart PNGs `site/chart-funnel.png` / `site/chart-forest.png` / `site/chart-agegrid.png` (qualifiers + source on each card, linked from the site's Share section with a copyable embed snippet) and an X thread draft at `share/x-thread.md` (draft only — posted by the author, never auto-posted).
 
 ## Collect fresh data / verify
 
@@ -114,6 +114,7 @@ python3 scripts/verify_fix136.py   # recount re-check/replication/sensitivity fr
 python3 scripts/verify_fix2.py     # recount replication 2 + pooled Δ1h -> RESULT: ALL OK
 python3 scripts/verify_fix3.py     # recount newborn/age-grid/destinations/sensitivity -> RESULT: ALL OK
 python3 scripts/verify_fix4.py     # recount window 2 + venue split + pooled -> RESULT: ALL OK
+python3 scripts/verify_fix5.py     # recount pumpswap mechanism + ex-pumpswap + share pack -> RESULT: ALL OK
 python3 scripts/newborn_requery.py --at 24h --prefix newborn --enrol data/newborn-enrol-20261212T062941Z.json    # 13 Dec 06:29:41 UTC
 python3 scripts/newborn_requery.py --at 24h --prefix newborn2 --enrol data/newborn2-enrol-20261212T083600Z.json  # 13 Dec 08:36:00 UTC
 python3 scripts/newborn_requery.py --at 72h --prefix newborn --enrol data/newborn-enrol-20261212T062941Z.json    # 15 Dec 06:29:41 UTC
@@ -125,7 +126,8 @@ Collectors read the key from `COINGECKO_API_KEY` env when set (`x-cg-pro-api-key
 ## Files
 
 ```
-site/            the product: index.html, app.js, style.css, og-card.png, data/ (JSON + CSV mirrors)
+site/            the product: index.html, app.js, style.css, og-card.png, chart-*.png, data/ (JSON + CSV mirrors)
+share/           x-thread.md draft (author posts; never auto-posted)
 data/            frozen snapshots (latest, followup, replication, replication2, newborn W1+W2 enrol/+1h, newborn-venue-split, agegrid, migrated-destinations, pooled-sensitivity, panels-manifest), raw/ responses, snapshots/, README.md
 scripts/         collectors + verify_fix136.py / verify_fix2.py / verify_fix3.py / verify_fix4.py recounts (stdlib only)
 screenshots/     current-build screenshots (desktop/mobile)

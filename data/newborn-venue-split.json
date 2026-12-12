@@ -1,7 +1,7 @@
 {
   "kind": "newborn_venue_split_disclosure",
-  "generated_at": "2026-12-12T09:42:52Z",
-  "generated_at_wib": "2026-12-12T16:42:52+07:00",
+  "generated_at": "2026-12-12T10:32:45Z",
+  "generated_at_wib": "2026-12-12T17:32:45+07:00",
   "api_calls_this_run": 0,
   "liveness": "derived_analysis_of_static_snapshots_not_live",
   "definition": "Active-Alive = reserve >= $1,000 AND volume_h24 >= $10 AND tx_count_h24 >= 2, recomputed from per-pool numeric fields at enrolment and +1h re-query; split by enrolment dex (migrated pools stay in enrolment-venue stratum; destination activity is secondary and not in this split). Paired Wald 95% CI from discordant pairs; exact McNemar p. % suppressed when n<30.",
@@ -162,6 +162,55 @@
           "mcnemar_exact_p": 0.0009765625,
           "pct_suppressed_n_lt_30": false
         },
+        "non_pump_ex_pumpswap": {
+          "n": 36,
+          "n_active_enrolment": 11,
+          "n_active_requery": 8,
+          "pct_enrolment": 30.56,
+          "pct_requery": 22.22,
+          "wilson95_pct_enrolment": [
+            18.0,
+            46.86
+          ],
+          "wilson95_pct_requery": [
+            11.72,
+            38.09
+          ],
+          "delta_pp": -8.33,
+          "paired_wald95_ci_pp": [
+            -20.2,
+            3.54
+          ],
+          "paired_se_pp": 6.054,
+          "transitions": {
+            "stayed_active": 7,
+            "active_to_inactive": 4,
+            "inactive_to_active": 1,
+            "stayed_inactive": 24
+          },
+          "mcnemar_exact_p": 0.375,
+          "pct_suppressed_n_lt_30": false
+        },
+        "pumpswap_mechanism": {
+          "n": 38,
+          "median_reserve_enrolment_usd": 10864.28,
+          "median_reserve_requery_usd": 3.28,
+          "n_reserve_ge_1000_enrolment": 24,
+          "n_reserve_ge_1000_requery": 13,
+          "n_volume_ge_10_enrolment": 37,
+          "n_volume_ge_10_requery": 37,
+          "n_tx_ge_2_enrolment": 38,
+          "n_tx_ge_2_requery": 38,
+          "down_transitions": 11,
+          "down_median_reserve_enrolment_usd": 17178.24,
+          "down_median_reserve_requery_usd": 1.29,
+          "down_n_reserve_lt_1_requery": 5,
+          "down_n_volume_ge_10_requery": 11,
+          "down_n_tx_ge_2_requery": 11,
+          "down_n_graduated_flag_requery": 0,
+          "n_graduated_flag_requery": 0,
+          "note": "Birth-address endpoint. No graduation flag means no migrated destination was ascertained/queried for that pool, so active-anywhere is unknown for it."
+        },
         "by_dex": {
           "pump-fun": {
             "n": 426,
@@ -313,29 +362,6 @@
             "mcnemar_exact_p": 1.0,
             "pct_suppressed_n_lt_30": true
           },
-          "raydium": {
-            "n": 1,
-            "n_active_enrolment": 0,
-            "n_active_requery": 0,
-            "pct_enrolment": null,
-            "pct_requery": null,
-            "wilson95_pct_enrolment": null,
-            "wilson95_pct_requery": null,
-            "delta_pp": 0.0,
-            "paired_wald95_ci_pp": [
-              0.0,
-              0.0
-            ],
-            "paired_se_pp": 0.0,
-            "transitions": {
-              "stayed_active": 0,
-              "active_to_inactive": 0,
-              "inactive_to_active": 0,
-              "stayed_inactive": 1
-            },
-            "mcnemar_exact_p": 1.0,
-            "pct_suppressed_n_lt_30": true
-          },
           "stonkfun": {
             "n": 1,
             "n_active_enrolment": 1,
@@ -378,6 +404,29 @@
               "active_to_inactive": 0,
               "inactive_to_active": 1,
               "stayed_inactive": 0
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": true
+          },
+          "raydium": {
+            "n": 1,
+            "n_active_enrolment": 0,
+            "n_active_requery": 0,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": 0.0,
+            "paired_wald95_ci_pp": [
+              0.0,
+              0.0
+            ],
+            "paired_se_pp": 0.0,
+            "transitions": {
+              "stayed_active": 0,
+              "active_to_inactive": 0,
+              "inactive_to_active": 0,
+              "stayed_inactive": 1
             },
             "mcnemar_exact_p": 1.0,
             "pct_suppressed_n_lt_30": true
@@ -659,6 +708,55 @@
           "mcnemar_exact_p": 7.62939453125e-06,
           "pct_suppressed_n_lt_30": false
         },
+        "non_pump_ex_pumpswap": {
+          "n": 49,
+          "n_active_enrolment": 5,
+          "n_active_requery": 3,
+          "pct_enrolment": 10.2,
+          "pct_requery": 6.12,
+          "wilson95_pct_enrolment": [
+            4.44,
+            21.76
+          ],
+          "wilson95_pct_requery": [
+            2.1,
+            16.52
+          ],
+          "delta_pp": -4.08,
+          "paired_wald95_ci_pp": [
+            -13.81,
+            5.65
+          ],
+          "paired_se_pp": 4.965,
+          "transitions": {
+            "stayed_active": 1,
+            "active_to_inactive": 4,
+            "inactive_to_active": 2,
+            "stayed_inactive": 42
+          },
+          "mcnemar_exact_p": 0.6875,
+          "pct_suppressed_n_lt_30": false
+        },
+        "pumpswap_mechanism": {
+          "n": 39,
+          "median_reserve_enrolment_usd": 12494.99,
+          "median_reserve_requery_usd": 0.01,
+          "n_reserve_ge_1000_enrolment": 24,
+          "n_reserve_ge_1000_requery": 6,
+          "n_volume_ge_10_enrolment": 39,
+          "n_volume_ge_10_requery": 39,
+          "n_tx_ge_2_enrolment": 39,
+          "n_tx_ge_2_requery": 39,
+          "down_transitions": 18,
+          "down_median_reserve_enrolment_usd": 23645.21,
+          "down_median_reserve_requery_usd": 0.01,
+          "down_n_reserve_lt_1_requery": 16,
+          "down_n_volume_ge_10_requery": 18,
+          "down_n_tx_ge_2_requery": 18,
+          "down_n_graduated_flag_requery": 0,
+          "n_graduated_flag_requery": 0,
+          "note": "Birth-address endpoint. No graduation flag means no migrated destination was ascertained/queried for that pool, so active-anywhere is unknown for it."
+        },
         "by_dex": {
           "pump-fun": {
             "n": 412,
@@ -810,6 +908,29 @@
             "mcnemar_exact_p": 1.0,
             "pct_suppressed_n_lt_30": true
           },
+          "orca": {
+            "n": 1,
+            "n_active_enrolment": 0,
+            "n_active_requery": 1,
+            "pct_enrolment": null,
+            "pct_requery": null,
+            "wilson95_pct_enrolment": null,
+            "wilson95_pct_requery": null,
+            "delta_pp": 100.0,
+            "paired_wald95_ci_pp": [
+              100.0,
+              100.0
+            ],
+            "paired_se_pp": 0.0,
+            "transitions": {
+              "stayed_active": 0,
+              "active_to_inactive": 0,
+              "inactive_to_active": 1,
+              "stayed_inactive": 0
+            },
+            "mcnemar_exact_p": 1.0,
+            "pct_suppressed_n_lt_30": true
+          },
           "raydium": {
             "n": 1,
             "n_active_enrolment": 0,
@@ -852,29 +973,6 @@
               "active_to_inactive": 0,
               "inactive_to_active": 0,
               "stayed_inactive": 1
-            },
-            "mcnemar_exact_p": 1.0,
-            "pct_suppressed_n_lt_30": true
-          },
-          "orca": {
-            "n": 1,
-            "n_active_enrolment": 0,
-            "n_active_requery": 1,
-            "pct_enrolment": null,
-            "pct_requery": null,
-            "wilson95_pct_enrolment": null,
-            "wilson95_pct_requery": null,
-            "delta_pp": 100.0,
-            "paired_wald95_ci_pp": [
-              100.0,
-              100.0
-            ],
-            "paired_se_pp": 0.0,
-            "transitions": {
-              "stayed_active": 0,
-              "active_to_inactive": 0,
-              "inactive_to_active": 1,
-              "stayed_inactive": 0
             },
             "mcnemar_exact_p": 1.0,
             "pct_suppressed_n_lt_30": true
@@ -1129,8 +1227,58 @@
       "mcnemar_exact_p": 3.725290298461914e-09,
       "pct_suppressed_n_lt_30": false
     },
+    "non_pump_ex_pumpswap": {
+      "n": 85,
+      "n_active_enrolment": 16,
+      "n_active_requery": 11,
+      "pct_enrolment": 18.82,
+      "pct_requery": 12.94,
+      "wilson95_pct_enrolment": [
+        11.93,
+        28.41
+      ],
+      "wilson95_pct_requery": [
+        7.38,
+        21.7
+      ],
+      "delta_pp": -5.88,
+      "paired_wald95_ci_pp": [
+        -13.42,
+        1.66
+      ],
+      "paired_se_pp": 3.849,
+      "transitions": {
+        "stayed_active": 8,
+        "active_to_inactive": 8,
+        "inactive_to_active": 3,
+        "stayed_inactive": 66
+      },
+      "mcnemar_exact_p": 0.2265625,
+      "pct_suppressed_n_lt_30": false
+    },
+    "pumpswap_mechanism": {
+      "n": 77,
+      "median_reserve_enrolment_usd": 11296.52,
+      "median_reserve_requery_usd": 0.01,
+      "n_reserve_ge_1000_enrolment": 48,
+      "n_reserve_ge_1000_requery": 19,
+      "n_volume_ge_10_enrolment": 76,
+      "n_volume_ge_10_requery": 76,
+      "n_tx_ge_2_enrolment": 77,
+      "n_tx_ge_2_requery": 77,
+      "down_transitions": 29,
+      "down_median_reserve_enrolment_usd": 21185.01,
+      "down_median_reserve_requery_usd": 0.01,
+      "down_n_reserve_lt_1_requery": 21,
+      "down_n_volume_ge_10_requery": 29,
+      "down_n_tx_ge_2_requery": 29,
+      "down_n_graduated_flag_requery": 0,
+      "n_graduated_flag_requery": 0,
+      "note": "Birth-address endpoint. No graduation flag means no migrated destination was ascertained/queried for that pool, so active-anywhere is unknown for it."
+    },
+    "non_pump_down_transitions": 37,
     "window_level_caveat": "Pooled CI is a within-window interval over n=2 enrolment windows ~2h apart on one morning (12 Dec 2026); it does not capture calendar/day variance and effective n < 1000 (same-minute births, duplicate base tokens, common market hours). Always show per-window deltas alongside."
   },
-  "copy_ready_text": "Window 1 (enrolled 2026-12-12T06:29:41Z, n=500): paired +1h change 238\u2192225/500 (-2.60pp, discordant 18/5) overall; by enrolment venue, pump.fun 203\u2192204/426 (+0.23pp, discordant 3/4), non-pump.fun 35\u219221/74 (-18.92pp, discordant 15/1), pumpswap alone 24\u219213/38 (-28.95pp, discordant 11/0) (small-n: counts, not a precise rate). The pooled first-hour change is therefore a dominant-venue (pump.fun) result; minority venues moved differently and are disclosed, not averaged away. Window 2 (enrolled 2026-12-12T08:36:00Z, n=500): paired +1h change 251\u2192230/500 (-4.20pp, discordant 27/6) overall; by enrolment venue, pump.fun 222\u2192221/412 (-0.24pp, discordant 5/4), non-pump.fun 29\u21929/88 (-22.73pp, discordant 22/2), pumpswap alone 24\u21926/39 (-46.15pp, discordant 18/0) (small-n: counts, not a precise rate). The pooled first-hour change is therefore a dominant-venue (pump.fun) result; minority venues moved differently and are disclosed, not averaged away. Pooled over the two windows (n=1000, address overlap 0): 489\u2192455/1000 (-3.40pp, discordant 45/11) overall, pump.fun 425\u2192425/838 (+0.00pp, discordant 8/8), non-pump.fun 64\u219230/162 (-20.99pp, discordant 37/3). Caveat: two enrolment windows ~2h apart on one morning (12 Dec 2026) \u2014 the pooled CI is a within-window interval and does not capture day-to-day calendar variance; per-window deltas above are the primary evidence.",
+  "copy_ready_text": "Window 1 (enrolled 2026-12-12T06:29:41Z, n=500): paired +1h change 238\u2192225/500 (-2.60pp, discordant 18/5) overall; by enrolment venue, pump.fun 203\u2192204/426 (+0.23pp, discordant 3/4), non-pump.fun 35\u219221/74 (-18.92pp, discordant 15/1), pumpswap alone 24\u219213/38 (-28.95pp, discordant 11/0) (small-n: counts, not a precise rate). The pooled first-hour change is therefore a dominant-venue (pump.fun) result, and the non-pump drop is pumpswap-driven: non-pump excluding pumpswap 11\u21928/36 (-8.33pp, discordant 4/1). Window 2 (enrolled 2026-12-12T08:36:00Z, n=500): paired +1h change 251\u2192230/500 (-4.20pp, discordant 27/6) overall; by enrolment venue, pump.fun 222\u2192221/412 (-0.24pp, discordant 5/4), non-pump.fun 29\u21929/88 (-22.73pp, discordant 22/2), pumpswap alone 24\u21926/39 (-46.15pp, discordant 18/0) (small-n: counts, not a precise rate). The pooled first-hour change is therefore a dominant-venue (pump.fun) result, and the non-pump drop is pumpswap-driven: non-pump excluding pumpswap 5\u21923/49 (-4.08pp, discordant 4/2). Pooled over the two windows (n=1000, address overlap 0): 489\u2192455/1000 (-3.40pp, discordant 45/11) overall, pump.fun 425\u2192425/838 (+0.00pp, discordant 8/8), non-pump.fun 64\u219230/162 (-20.99pp, discordant 37/3) \u2014 driven by pumpswap 48\u219219/77 (-37.66pp, discordant 29/0); non-pump excluding pumpswap 16\u219211/85 (-5.88pp, discordant 8/3). Pumpswap median reserve $11,297 at enrolment to $0.01 at +1h; 29 of 37 non-pump down-transitions are pumpswap, none graduation-flagged, so no destination was ascertained for them. Caveat: two enrolment windows ~2h apart on one morning (12 Dec 2026) \u2014 the pooled CI is a within-window interval and does not capture day-to-day calendar variance; per-window deltas above are the primary evidence.",
   "original_snapshot_sha256": "59aeac036e94132c3e6fd04d462d466aa358501469aa9d17371905cbca5dcf87"
 }

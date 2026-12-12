@@ -17,6 +17,7 @@ import glob
 import json
 import math
 import os
+import statistics
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -82,6 +83,47 @@ def load_latest(pattern):
         return os.path.relpath(files[-1], fc.REPO), json.load(f)
 
 
+def mechanism(rows):
+    """Characterise a subset's paired change: reserve medians, which bar
+    component moved, and graduation-flag ascertainment. Counts first."""
+    def med(vals):
+        vals = [v for v in vals if isinstance(v, (int, float))]
+        return round(statistics.median(vals), 2) if vals else None
+    down = [r for r in rows if r["a0"] and not r["a1"]]
+    return {
+        "n": len(rows),
+        "median_reserve_enrolment_usd": med([r["reserve0"] for r in rows]),
+        "median_reserve_requery_usd": med([r["reserve1"] for r in rows]),
+        "n_reserve_ge_1000_enrolment": sum(
+            1 for r in rows if (r["reserve0"] or 0) >= 1000),
+        "n_reserve_ge_1000_requery": sum(
+            1 for r in rows if (r["reserve1"] or 0) >= 1000),
+        "n_volume_ge_10_enrolment": sum(
+            1 for r in rows if (r["volume0"] or 0) >= 10),
+        "n_volume_ge_10_requery": sum(
+            1 for r in rows if (r["volume1"] or 0) >= 10),
+        "n_tx_ge_2_enrolment": sum(1 for r in rows if (r["tx0"] or 0) >= 2),
+        "n_tx_ge_2_requery": sum(1 for r in rows if (r["tx1"] or 0) >= 2),
+        "down_transitions": len(down),
+        "down_median_reserve_enrolment_usd": med(
+            [r["reserve0"] for r in down]),
+        "down_median_reserve_requery_usd": med(
+            [r["reserve1"] for r in down]),
+        "down_n_reserve_lt_1_requery": sum(
+            1 for r in down if (r["reserve1"] or 0) < 1),
+        "down_n_volume_ge_10_requery": sum(
+            1 for r in down if (r["volume1"] or 0) >= 10),
+        "down_n_tx_ge_2_requery": sum(
+            1 for r in down if (r["tx1"] or 0) >= 2),
+        "down_n_graduated_flag_requery": sum(
+            1 for r in down if r["graduated1"]),
+        "n_graduated_flag_requery": sum(1 for r in rows if r["graduated1"]),
+        "note": "Birth-address endpoint. No graduation flag means no "
+                "migrated destination was ascertained/queried for that "
+                "pool, so active-anywhere is unknown for it.",
+    }
+
+
 def window(prefix):
     enrol_file, enrol = load_latest(f"{prefix}-enrol-*.json")
     if not enrol:
@@ -117,7 +159,13 @@ def window(prefix):
         if a0 != e["active_alive"] or a1 != r["active_alive"]:
             mismatches += 1
         rows.append({"address": r["address"], "dex": e.get("dex") or "unknown",
-                     "a0": a0, "a1": a1, "found": r.get("found")})
+                     "a0": a0, "a1": a1, "found": r.get("found"),
+                     "reserve0": e.get("reserve_in_usd"),
+                     "reserve1": r.get("reserve_in_usd"),
+                     "volume0": e.get("volume_h24_usd"),
+                     "volume1": r.get("volume_h24_usd"),
+                     "tx0": e.get("tx_count_h24"), "tx1": r.get("tx_count_h24"),
+                     "graduated1": r.get("launchpad_completed") is True})
     assert len(rows) == len(enrol["pools"])
     def sub(pred):
         return paired([(r["a0"], r["a1"]) for r in rows if pred(r)])
@@ -134,6 +182,10 @@ def window(prefix):
         "pump_fun": sub(lambda r: r["dex"] == "pump-fun"),
         "non_pump": sub(lambda r: r["dex"] != "pump-fun"),
         "pumpswap": sub(lambda r: r["dex"] == "pumpswap"),
+        "non_pump_ex_pumpswap": sub(
+            lambda r: r["dex"] not in ("pump-fun", "pumpswap")),
+        "pumpswap_mechanism": mechanism(
+            [r for r in rows if r["dex"] == "pumpswap"]),
         "by_dex": by_dex,
         "threshold_sensitivity_all": {
             label: paired([(active(enrol_by[r["address"]], **kw),
@@ -177,6 +229,13 @@ def main(argv=None):
             "pump_fun": sub(lambda r: r["dex"] == "pump-fun"),
             "non_pump": sub(lambda r: r["dex"] != "pump-fun"),
             "pumpswap": sub(lambda r: r["dex"] == "pumpswap"),
+            "non_pump_ex_pumpswap": sub(
+                lambda r: r["dex"] not in ("pump-fun", "pumpswap")),
+            "pumpswap_mechanism": mechanism(
+                [r for r in rows if r["dex"] == "pumpswap"]),
+            "non_pump_down_transitions": sum(
+                1 for r in rows if r["dex"] != "pump-fun"
+                and r["a0"] and not r["a1"]),
             "window_level_caveat": (
                 "Pooled CI is a within-window interval over n=2 enrolment "
                 "windows ~2h apart on one morning (12 Dec 2026); it does "
@@ -203,14 +262,24 @@ def main(argv=None):
                 f"{fmt(q['non_pump'])}, pumpswap alone {fmt(q['pumpswap'])} "
                 f"(small-n: counts, not a precise rate). The pooled "
                 f"first-hour change is therefore a dominant-venue "
-                f"(pump.fun) result; minority venues moved differently "
-                f"and are disclosed, not averaged away.")
+                f"(pump.fun) result, and the non-pump drop is "
+                f"pumpswap-driven: non-pump excluding pumpswap "
+                f"{fmt(q['non_pump_ex_pumpswap'])}.")
     if pooled:
         lines.append(
             f"Pooled over the two windows (n=1000, address overlap "
             f"{overlap}): {fmt(pooled['all'])} overall, pump.fun "
             f"{fmt(pooled['pump_fun'])}, non-pump.fun "
-            f"{fmt(pooled['non_pump'])}. Caveat: two enrolment windows "
+            f"{fmt(pooled['non_pump'])} — driven by pumpswap "
+            f"{fmt(pooled['pumpswap'])}; non-pump excluding pumpswap "
+            f"{fmt(pooled['non_pump_ex_pumpswap'])}. Pumpswap median "
+            f"reserve ${pooled['pumpswap_mechanism']['median_reserve_enrolment_usd']:,.0f} "
+            f"at enrolment to "
+            f"${pooled['pumpswap_mechanism']['median_reserve_requery_usd']:,.2f} "
+            f"at +1h; {pooled['pumpswap_mechanism']['down_transitions']} of "
+            f"{pooled['non_pump_down_transitions']} non-pump down-transitions "
+            f"are pumpswap, none graduation-flagged, so no destination was "
+            f"ascertained for them. Caveat: two enrolment windows "
             f"~2h apart on one morning (12 Dec 2026) — the pooled CI is "
             f"a within-window interval and does not capture day-to-day "
             f"calendar variance; per-window deltas above are the primary "
