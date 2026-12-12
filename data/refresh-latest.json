@@ -5,7 +5,7 @@
   "fetch_started_at": "2026-12-12T19:55:24Z",
   "fetch_ended_at": "2026-12-12T19:57:12Z",
   "liveness": "static_snapshot_not_live",
-  "refresh_cadence": "about every 12 hours through judging (~22 Dec 2026); exact stamp above, never LIVE",
+  "refresh_cadence": "about every 3 hours through judging (~22 Dec 2026); exact stamp above, never LIVE",
   "definition": "Active-Alive = reserve >= $1,000 AND volume_h24 >= $10 AND tx_count_h24 >= 2. Wilson 95% CIs; % suppressed when n<30.",
   "method_note": "Same method as replication 2 (megafilter pool_created_at_desc, adaptive pages to target 220/cohort, dedupe keep-last before cap) for the five standard cohorts, plus extension slices 72-80h and 336-360h. Cohorts are thin birth slices at the young edge of each window; label by measured median age. Cross-sectional shares among pools CoinGecko still indexes at fetch time \u2014 NOT survival rates; delisted pools are missing so shares overstate aliveness, more so at older slices. Pre-commitment: skill-reviews/refresh-precommit-2026-12-12.md.",
   "endpoint": "GET /onchain/pools/megafilter?networks=solana&sort=pool_created_at_desc&include=base_token,dex&pool_created_hour_min=<lo>&pool_created_hour_max=<hi>&page=N",
