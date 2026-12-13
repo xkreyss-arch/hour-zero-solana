@@ -195,8 +195,8 @@ def main(argv=None):
         with open(prev[-1]) as f:
             prev_at = fc.parse_iso(json.load(f)["generated_at"])
         age_h = (fc.now() - prev_at).total_seconds() / 3600.0
-        if age_h < 3:
-            print("refusing: previous refresh %s is %.2fh old (<3h guard); "
+        if age_h < 1.5:
+            print("refusing: previous refresh %s is %.2fh old (<1.5h guard); "
                   "--force to override" % (os.path.basename(prev[-1]), age_h))
             return 2
 
@@ -385,7 +385,7 @@ def main(argv=None):
         "fetch_started_at": fc.iso(start),
         "fetch_ended_at": fc.iso(end),
         "liveness": "static_snapshot_not_live",
-        "refresh_cadence": "about every 3 hours through judging "
+        "refresh_cadence": "about every 2 hours through judging "
                            "(~22 Dec 2026); exact stamp above, never LIVE",
         "definition": "Active-Alive = reserve >= $1,000 AND volume_h24 "
                       ">= $10 AND tx_count_h24 >= 2. Wilson 95% CIs; "

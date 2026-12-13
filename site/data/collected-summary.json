@@ -1,14 +1,14 @@
 {
  "kind": "collected_summary",
- "generated_at": "2026-12-13T06:38:52Z",
- "derived_at_utc": "2026-12-13T06:38:52Z",
+ "generated_at": "2026-12-13T07:04:49Z",
+ "derived_at_utc": "2026-12-13T07:04:49Z",
  "liveness": "derived_from_static_snapshots_not_live",
  "definition": "Active-Alive = reserve >= $1,000 AND volume_h24 >= $10 AND tx_count_h24 >= 2, recomputed from per-pool rows (stored flags/summaries ignored).",
  "note": "Distinct pools = distinct pool addresses across every collected panel below (re-queried pools counted once); observation rows count repeats. Cross-sectional distinct = Snapshot 1 + replications + refreshes only. Venue = CoinGecko dex id where a pool trades, not a launchpad and not a Solana program id (program ids are not in the collected data). The searchable index covers only these collected pools at their last observation; it is not a live checker.",
  "totals": {
   "distinct_pools": 10751,
   "distinct_base_tokens": 10277,
-  "observation_rows": 13405,
+  "observation_rows": 13546,
   "cross_sectional_distinct_pools": 9098,
   "n_venues": 17,
   "n_graduated_distinct": 58
@@ -248,6 +248,11 @@
    "file": "data/newborn2-requery-1h-20261212T093608Z.json",
    "generated_at": "2026-12-12T09:42:43Z",
    "n_rows": 521
+  },
+  {
+   "file": "data/pumpswap-fate.json",
+   "generated_at": "2026-12-13T07:04:16Z",
+   "n_rows": 141
   },
   {
    "file": "data/refresh-20261212T122903Z.json",
