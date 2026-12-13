@@ -57,6 +57,7 @@
   var MANIFEST_URL = "data/panels-manifest.json";
   var NEWBORN_ENROL_URL = "data/newborn-enrol-20261212T062941Z.json";
   var NEWBORN_1H_URL = "data/newborn-requery-1h-20261212T072943Z.json";
+  var NEWBORN_24H_URL = "data/newborn-requery-24h-20261213T063000Z.json";
   var AGEGRID_URL = "data/agegrid-20261212T063044Z.json";
   var MIGRATED_URL = "data/migrated-destinations-20261212T063151Z.json";
   var NEWBORN2_ENROL_URL = "data/newborn2-enrol-20261212T083600Z.json";
@@ -475,7 +476,8 @@
                         optional(AGEGRID_URL), optional(MIGRATED_URL),
                         optional(NEWBORN2_ENROL_URL), optional(NEWBORN2_1H_URL),
                         optional(VENUE_SPLIT_URL), optional(REFRESH_URL),
-                        optional(COLLECTED_SUMMARY_URL)])
+                        optional(COLLECTED_SUMMARY_URL),
+                        optional(NEWBORN_24H_URL)])
       .then(function (parts) {
         return { latest: parts[0], followup: parts[1].data, followupError: parts[1].error,
                  replication: parts[2].data, replicationError: parts[2].error,
@@ -489,7 +491,8 @@
                  newborn2_1h: parts[10].data, newborn2_1hError: parts[10].error,
                  venueSplit: parts[11].data, venueSplitError: parts[11].error,
                  refresh: parts[12].data, refreshError: parts[12].error,
-                 collected: parts[13].data, collectedError: parts[13].error };
+                 collected: parts[13].data, collectedError: parts[13].error,
+                 newborn24h: parts[14].data, newborn24hError: parts[14].error };
       })
       .catch(function (err) {
         if (window.location.protocol === "file:") {
@@ -994,6 +997,10 @@
              manifest: bundle.manifest, manifestError: bundle.manifestError,
              newborn: newbornStats(bundle.newbornEnrol, bundle.newborn1h),
              newbornError: bundle.newbornEnrolError || bundle.newborn1hError,
+             newborn24h: (function () {
+               var st = newbornStats(bundle.newbornEnrol, bundle.newborn24h);
+               return st ? st.requery : null; })(),
+             newborn24hError: bundle.newborn24hError,
              newborn2: newbornStats(bundle.newborn2Enrol, bundle.newborn2_1h),
              newborn2Error: bundle.newborn2EnrolError || bundle.newborn2_1hError,
              venueSplit: bundle.venueSplit, venueSplitError: bundle.venueSplitError,
@@ -1497,7 +1504,19 @@
         poolQ + "/" + poolN.toLocaleString("en-US") + ", <strong>paired " + fmtPp(poolDiff) +
         " (" + fmtPp(poolDiff - 1.96 * poolSe, 2) + " to " +
         fmtPp(poolDiff + 1.96 * poolSe, 2) + ")</strong> — the flat result is " +
-        "venue-specific (below). Caveat: two windows one morning; pooled CI is " +
+        "venue-specific (below)." +
+        (extra.newborn24h
+          ? " <strong>Window 1 at +24 h (13 Dec): " + nb.enrolK + "/" + nb.n +
+            " (" + ((nb.enrolK / nb.n) * 100).toFixed(1) + "%) → " +
+            extra.newborn24h.k + "/" + extra.newborn24h.n + " (" +
+            ((extra.newborn24h.k / extra.newborn24h.n) * 100).toFixed(1) +
+            "%), paired " + fmtPp(extra.newborn24h.diff) + " (" +
+            fmtPp(extra.newborn24h.diffCI[0], 2) + " to " +
+            fmtPp(extra.newborn24h.diffCI[1], 2) + ")</strong> — the first-day " +
+            "share holds in window 1 (window 2 +24 h due 13 Dec 08:36 UTC); " +
+            "the decline stays venue-specific (below)."
+          : "") +
+        " Caveat: two windows one morning; pooled CI is " +
         "within-window only, effective n &lt; 1,000.";
       function enrolRow(w, label, when, sort) {
         return '<tr><th scope="row" data-sort="' + sort + '">' + label +
@@ -1507,9 +1526,9 @@
           cohortPctCell2(w.enrolK, w.n) +
           '<td data-sort="-1">— (baseline)</td><td data-sort="0">0</td></tr>';
       }
-      function qRow(w, qq, label, when, sort) {
+      function qRow(w, qq, label, when, sort, horizon) {
         return '<tr><th scope="row" data-sort="' + sort + '">' + label +
-          ' +1 hour<small>median age ' + qq.medianAgeHours.toFixed(2) + ' h</small></th>' +
+          ' +' + (horizon || "1 hour") + '<small>median age ' + qq.medianAgeHours.toFixed(2) + ' h</small></th>' +
           '<td data-sort="' + sort + '">' + when + '</td>' +
           '<td data-sort="' + qq.found + '">' + qq.found + " / " + qq.n + "</td>" +
           cohortPctCell2(qq.k, qq.n) +
@@ -1534,9 +1553,14 @@
         '<td data-sort="' + (q.grad + q2.grad) + '">' + (q.grad + q2.grad) + "<small>" +
         (q.destActive + q2.destActive) + "/" + (q.destN + q2.destN) +
         " destinations Active-Alive</small></td></tr>" +
-        '<tr><th scope="row" data-sort="5">+24 hours (both windows)</th>' +
-        '<td data-sort="5">13 Dec 06:29:41 / 08:36:00</td>' +
-        '<td colspan="4"><span class="pill pill--muted">scheduled — not yet collected</span></td></tr>' +
+        (extra.newborn24h
+          ? qRow(nb, extra.newborn24h, "Window 1", "13 Dec 06:29:41", 5, "24 hours") +
+            '<tr><th scope="row" data-sort="5.5">Window 2 +24 hours</th>' +
+            '<td data-sort="5.5">13 Dec 08:36:00</td>' +
+            '<td colspan="4"><span class="pill pill--muted">scheduled — not yet collected</span></td></tr>'
+          : '<tr><th scope="row" data-sort="5">+24 hours (both windows)</th>' +
+            '<td data-sort="5">13 Dec 06:29:41 / 08:36:00</td>' +
+            '<td colspan="4"><span class="pill pill--muted">scheduled — not yet collected</span></td></tr>') +
         '<tr><th scope="row" data-sort="6">+72 hours (both windows)</th>' +
         '<td data-sort="6">15 Dec 06:29:41 / 08:36:00</td>' +
         '<td colspan="4"><span class="pill pill--muted">scheduled — not yet collected</span></td></tr>';
@@ -1544,7 +1568,10 @@
       setText("newborn-table-hint", ((nb.enrolK / nb.n) * 100).toFixed(1) + "% → " +
         ((q.k / q.n) * 100).toFixed(1) + "% · " + ((nb2.enrolK / nb2.n) * 100).toFixed(1) +
         "% → " + ((q2.k / q2.n) * 100).toFixed(1) + "% · pooled " + fmtPp(poolDiff) +
-        " · +24 h/+72 h scheduled");
+        (extra.newborn24h
+          ? " · W1 +24 h " + ((extra.newborn24h.k / extra.newborn24h.n) * 100).toFixed(1) +
+            "% (" + fmtPp(extra.newborn24h.diff) + ") · W2 +24 h/+72 h scheduled"
+          : " · +24 h/+72 h scheduled"));
       makeSortable(el("newborn-table-body").closest("table"));
       /* Venue split (fix4 integration): rendered from the shipped
          data/newborn-venue-split.json (recomputed from per-pool rows by
@@ -1600,7 +1627,26 @@
               "ascertained for them and active-anywhere is unknown exactly where " +
               "the drop is. This is a birth-address reserve collapse, not " +
               "demonstrated liquidity death."
-            : "Venue detail is in data/newborn-venue-split.json.");
+            : "Venue detail is in data/newborn-venue-split.json.") +
+          (vs.windows[0] && vs.windows[0].paired_24h
+            ? " <strong>At +24 h (window 1 only; window 2 due 13 Dec 08:36 UTC):</strong> " +
+              seg(vs.windows[0].paired_24h.pump_fun, "pump-fun") + " vs " +
+              seg(vs.windows[0].paired_24h.non_pump, "non-pump.fun") +
+              " (pumpswap alone " +
+              vs.windows[0].paired_24h.pumpswap.n_active_enrolment + "→" +
+              vs.windows[0].paired_24h.pumpswap.n_active_requery + "/" +
+              vs.windows[0].paired_24h.pumpswap.n + ", " +
+              fmtPp(vs.windows[0].paired_24h.pumpswap.delta_pp, 2) +
+              "; non-pump excluding pumpswap " +
+              vs.windows[0].paired_24h.non_pump_ex_pumpswap.n_active_enrolment + "→" +
+              vs.windows[0].paired_24h.non_pump_ex_pumpswap.n_active_requery + "/" +
+              vs.windows[0].paired_24h.non_pump_ex_pumpswap.n + "). Pumpswap median " +
+              "reserve $" + vs.windows[0].paired_24h.pumpswap_mechanism.median_reserve_requery_usd.toFixed(2) +
+              " at +24 h, " + vs.windows[0].paired_24h.pumpswap_mechanism.n_graduated_flag_requery +
+              " of " + vs.windows[0].paired_24h.pumpswap_mechanism.n +
+              " graduation-flagged — the pumpswap collapse holds at one day, " +
+              "pump.fun stays flat."
+            : "");
       })();
       setText("newborn-note",
         "Active-anywhere (separate from the primary endpoint): window 1 " +
@@ -1608,7 +1654,14 @@
         " at +1 h (" + q.grad + " + " + q2.grad + " graduated; destinations " +
         q.destActive + "/" + q.destFound + " and " + q2.destActive + "/" + q2.destFound +
         " alive). Read the paired changes, not either level (enrolment is " +
-        "exposure-limited). +24 h/+72 h scheduled for both windows; no half-life " +
+        "exposure-limited). " +
+        (extra.newborn24h
+          ? "Window 1 +24 h active-anywhere " + extra.newborn24h.activeAnywhere +
+            "/" + extra.newborn24h.n + " (" + extra.newborn24h.grad +
+            " graduated, destinations " + extra.newborn24h.destActive + "/" +
+            extra.newborn24h.destFound + " alive). Window 2 +24 h and both " +
+            "+72 h scheduled; no half-life "
+          : "+24 h/+72 h scheduled for both windows; no half-life ") +
         "fitted. Recomputed from per-pool rows.");
     }
 
@@ -1777,7 +1830,7 @@
         (extra && extra.replication ? " · replication 11 Dec 2026" : "") +
         (extra && extra.replication2 ? " · replication 2 (1,080 pools) 12 Dec 2026" : "") +
         (extra && extra.newborn && extra.newborn.requery
-          ? " · newborn cohorts (2×500 pools) enrolment → +1 h, 12 Dec 2026" : "") +
+          ? " · newborn cohorts (2×500 pools) enrolment → +1 h, 12 Dec 2026 · W1 +24 h 13 Dec 2026" : "") +
         " · Data by CoinGecko API";
     ["sample-badge-hero", "video-lower-third"].forEach(function (id) {
       var node = el(id);
