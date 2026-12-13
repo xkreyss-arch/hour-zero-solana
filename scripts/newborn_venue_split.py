@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Venue heterogeneity disclosure for newborn paired +1h change (0 API calls).
+"""Venue heterogeneity disclosure for newborn paired changes (0 API calls).
 
 Recomputes Active-Alive from per-pool numeric fields (stored flags only
 cross-checked) for window 1 (data/newborn-enrol-*.json +
-data/newborn-requery-1h-*.json) and, if present, window 2
+data/newborn-requery-{1h,24h,72h}-*.json) and, if present, window 2
 (data/newborn2-*), split by enrolment dex: pump-fun / non-pump /
-pumpswap alone / each dex. Also pooled two-window paired delta when
-both windows exist. Writes data/newborn-venue-split.json (overwrite:
+pumpswap alone / each dex, paired vs enrolment at each collected
+horizon. Also pooled two-window paired delta per horizon when both
+windows have it. Writes data/newborn-venue-split.json (overwrite:
 derived analysis, regenerated as horizons land). See
 skill-reviews/fix4-precommit.md for the locked interpretation.
 
@@ -128,7 +129,6 @@ def window(prefix):
     enrol_file, enrol = load_latest(f"{prefix}-enrol-*.json")
     if not enrol:
         return None
-    rq_file, rq = load_latest(f"{prefix}-requery-1h-*.json")
     out = {
         "prefix": prefix, "enrolment_file": enrol_file,
         "enrolment_t0_utc": enrol["fetch_started_at"],
@@ -138,8 +138,6 @@ def window(prefix):
         "by_dex_enrolment": enrol["by_dex"],
         "enrolment_summary_recomputed": paired(
             [(active(r), active(r)) for r in enrol["pools"]]) | {},
-        "requery_1h_file": rq_file,
-        "paired_1h": None,
     }
     # enrolment-only counts (paired() with identical sides gives k0=k1)
     s = out["enrolment_summary_recomputed"]
@@ -147,59 +145,69 @@ def window(prefix):
                         "pct": s["pct_enrolment"],
                         "wilson95_pct": s["wilson95_pct_enrolment"]}
     del out["enrolment_summary_recomputed"]
-    if not rq:
-        out["paired_1h_status"] = "pending_not_collected"
-        return out
     enrol_by = {r["address"]: r for r in enrol["pools"]}
     assert len(enrol_by) == len(enrol["pools"])
-    rows, mismatches = [], 0
-    for r in rq["pools"]:
-        e = enrol_by[r["address"]]
-        a0, a1 = active(e), active(r)
-        if a0 != e["active_alive"] or a1 != r["active_alive"]:
-            mismatches += 1
-        rows.append({"address": r["address"], "dex": e.get("dex") or "unknown",
-                     "a0": a0, "a1": a1, "found": r.get("found"),
-                     "reserve0": e.get("reserve_in_usd"),
-                     "reserve1": r.get("reserve_in_usd"),
-                     "volume0": e.get("volume_h24_usd"),
-                     "volume1": r.get("volume_h24_usd"),
-                     "tx0": e.get("tx_count_h24"), "tx1": r.get("tx_count_h24"),
-                     "graduated1": r.get("launchpad_completed") is True})
-    assert len(rows) == len(enrol["pools"])
-    def sub(pred):
-        return paired([(r["a0"], r["a1"]) for r in rows if pred(r)])
-    by_dex = {}
-    for dex in sorted({r["dex"] for r in rows},
-                      key=lambda d: -sum(1 for r in rows if r["dex"] == d)):
-        by_dex[dex] = sub(lambda r, d=dex: r["dex"] == d)
-    out["paired_1h"] = {
-        "requery_fetch_started_at": rq["fetch_started_at"],
-        "requery_fetch_ended_at": rq["fetch_ended_at"],
-        "n_found": sum(1 for r in rows if r["found"]),
-        "stored_flag_mismatches_vs_recomputed": mismatches,
-        "all": sub(lambda r: True),
-        "pump_fun": sub(lambda r: r["dex"] == "pump-fun"),
-        "non_pump": sub(lambda r: r["dex"] != "pump-fun"),
-        "pumpswap": sub(lambda r: r["dex"] == "pumpswap"),
-        "non_pump_ex_pumpswap": sub(
-            lambda r: r["dex"] not in ("pump-fun", "pumpswap")),
-        "pumpswap_mechanism": mechanism(
-            [r for r in rows if r["dex"] == "pumpswap"]),
-        "by_dex": by_dex,
-        "threshold_sensitivity_all": {
-            label: paired([(active(enrol_by[r["address"]], **kw),
-                            active(next(q for q in rq["pools"]
-                                        if q["address"] == r["address"]), **kw))
-                           for r in rows])
-            for label, kw in [
-                ("reserve_ge_500", {"reserve_min": 500.0}),
-                ("reserve_ge_2000", {"reserve_min": 2000.0}),
-                ("volume_ge_100", {"volume_min": 100.0}),
-                ("volume_ge_500", {"volume_min": 500.0}),
-            ]},
-    }
-    out["_rows"] = rows
+    def build_block(rq):
+        rows, mismatches = [], 0
+        for r in rq["pools"]:
+            e = enrol_by[r["address"]]
+            a0, a1 = active(e), active(r)
+            if a0 != e["active_alive"] or a1 != r["active_alive"]:
+                mismatches += 1
+            rows.append({"address": r["address"], "dex": e.get("dex") or "unknown",
+                         "a0": a0, "a1": a1, "found": r.get("found"),
+                         "reserve0": e.get("reserve_in_usd"),
+                         "reserve1": r.get("reserve_in_usd"),
+                         "volume0": e.get("volume_h24_usd"),
+                         "volume1": r.get("volume_h24_usd"),
+                         "tx0": e.get("tx_count_h24"), "tx1": r.get("tx_count_h24"),
+                         "graduated1": r.get("launchpad_completed") is True})
+        assert len(rows) == len(enrol["pools"])
+        def sub(pred):
+            return paired([(r["a0"], r["a1"]) for r in rows if pred(r)])
+        by_dex = {}
+        for dex in sorted({r["dex"] for r in rows},
+                          key=lambda d: -sum(1 for r in rows if r["dex"] == d)):
+            by_dex[dex] = sub(lambda r, d=dex: r["dex"] == d)
+        block = {
+            "requery_fetch_started_at": rq["fetch_started_at"],
+            "requery_fetch_ended_at": rq["fetch_ended_at"],
+            "n_found": sum(1 for r in rows if r["found"]),
+            "stored_flag_mismatches_vs_recomputed": mismatches,
+            "all": sub(lambda r: True),
+            "pump_fun": sub(lambda r: r["dex"] == "pump-fun"),
+            "non_pump": sub(lambda r: r["dex"] != "pump-fun"),
+            "pumpswap": sub(lambda r: r["dex"] == "pumpswap"),
+            "non_pump_ex_pumpswap": sub(
+                lambda r: r["dex"] not in ("pump-fun", "pumpswap")),
+            "pumpswap_mechanism": mechanism(
+                [r for r in rows if r["dex"] == "pumpswap"]),
+            "by_dex": by_dex,
+            "threshold_sensitivity_all": {
+                label: paired([(active(enrol_by[r["address"]], **kw),
+                                active(next(q for q in rq["pools"]
+                                            if q["address"] == r["address"]), **kw))
+                               for r in rows])
+                for label, kw in [
+                    ("reserve_ge_500", {"reserve_min": 500.0}),
+                    ("reserve_ge_2000", {"reserve_min": 2000.0}),
+                    ("volume_ge_100", {"volume_min": 100.0}),
+                    ("volume_ge_500", {"volume_min": 500.0}),
+                ]},
+        }
+        return block, rows
+
+    for horizon in ("1h", "24h", "72h"):
+        rq_file, rq = load_latest(f"{prefix}-requery-{horizon}-*.json")
+        out[f"requery_{horizon}_file"] = rq_file
+        out[f"paired_{horizon}"] = None
+        if not rq:
+            out[f"paired_{horizon}_status"] = "pending_not_collected"
+            continue
+        block, rows = build_block(rq)
+        out[f"paired_{horizon}"] = block
+        out[f"_rows_{horizon}"] = rows
+    out["_rows"] = out.get("_rows_1h")
     return out
 
 
@@ -219,11 +227,14 @@ def main(argv=None):
         a2 = {r["address"] for r in json.load(open(
             os.path.join(fc.REPO, w2["enrolment_file"])))["pools"]}
         overlap = len(a1 & a2)
-    if w1 and w2 and w1.get("_rows") and w2.get("_rows"):
-        rows = w1["_rows"] + w2["_rows"]
+    def pooled_for(horizon):
+        if not (w1 and w2 and w1.get(f"_rows_{horizon}")
+                and w2.get(f"_rows_{horizon}")):
+            return None
+        rows = w1[f"_rows_{horizon}"] + w2[f"_rows_{horizon}"]
         def sub(pred):
             return paired([(r["a0"], r["a1"]) for r in rows if pred(r)])
-        pooled = {
+        return {
             "n_windows": 2, "address_overlap_between_windows": overlap,
             "all": sub(lambda r: True),
             "pump_fun": sub(lambda r: r["dex"] == "pump-fun"),
@@ -243,8 +254,13 @@ def main(argv=None):
                 "1000 (same-minute births, duplicate base tokens, common "
                 "market hours). Always show per-window deltas alongside."),
         }
+    pooled_by_horizon = {h: pooled_for(h)
+                         for h in ("1h", "24h", "72h")}
+    pooled = pooled_by_horizon["1h"]
     for w in windows:
         w.pop("_rows", None)
+        for h in ("1h", "24h", "72h"):
+            w.pop(f"_rows_{h}", None)
 
     def fmt(p):
         return (f"{p['n_active_enrolment']}→{p['n_active_requery']}/{p['n']} "
@@ -284,6 +300,31 @@ def main(argv=None):
             f"a within-window interval and does not capture day-to-day "
             f"calendar variance; per-window deltas above are the primary "
             f"evidence.")
+    for horizon in ("24h", "72h"):
+        for i, w in enumerate(windows, 1):
+            q = w.get(f"paired_{horizon}")
+            if q:
+                lines.append(
+                    f"Window {i} paired +{horizon} change vs enrolment "
+                    f"{fmt(q['all'])} overall; pump.fun {fmt(q['pump_fun'])}, "
+                    f"non-pump.fun {fmt(q['non_pump'])}, pumpswap alone "
+                    f"{fmt(q['pumpswap'])}; non-pump excluding pumpswap "
+                    f"{fmt(q['non_pump_ex_pumpswap'])}. Pumpswap median reserve "
+                    f"${q['pumpswap_mechanism']['median_reserve_enrolment_usd']:,.0f} "
+                    f"at enrolment to "
+                    f"${q['pumpswap_mechanism']['median_reserve_requery_usd']:,.2f} "
+                    f"at +{horizon}; graduation-flagged at +{horizon}: "
+                    f"{q['pumpswap_mechanism']['n_graduated_flag_requery']} of "
+                    f"{q['pumpswap_mechanism']['n']} pumpswap pools.")
+        pq = pooled_by_horizon[horizon]
+        if pq:
+            lines.append(
+                f"Pooled +{horizon} over the two windows (n=1000): "
+                f"{fmt(pq['all'])} overall, pump.fun {fmt(pq['pump_fun'])}, "
+                f"non-pump.fun {fmt(pq['non_pump'])}; pumpswap "
+                f"{fmt(pq['pumpswap'])}; non-pump excluding pumpswap "
+                f"{fmt(pq['non_pump_ex_pumpswap'])}. Same one-morning caveat "
+                f"as +1h; per-window deltas are primary.")
     now = fc.now()
     out = {
         "kind": "newborn_venue_split_disclosure",
@@ -293,7 +334,8 @@ def main(argv=None):
         "liveness": "derived_analysis_of_static_snapshots_not_live",
         "definition": "Active-Alive = reserve >= $1,000 AND volume_h24 >= $10 "
                       "AND tx_count_h24 >= 2, recomputed from per-pool numeric "
-                      "fields at enrolment and +1h re-query; split by "
+                      "fields at enrolment and each collected re-query horizon "
+                      "(+1h/+24h/+72h, paired vs enrolment); split by "
                       "enrolment dex (migrated pools stay in enrolment-venue "
                       "stratum; destination activity is secondary and not "
                       "in this split). Paired Wald 95% CI from discordant "
@@ -310,6 +352,8 @@ def main(argv=None):
         "address_overlap_between_windows": overlap,
         "windows": windows,
         "pooled_two_window_paired_1h": pooled,
+        "pooled_two_window_paired_24h": pooled_by_horizon["24h"],
+        "pooled_two_window_paired_72h": pooled_by_horizon["72h"],
         "copy_ready_text": " ".join(lines),
         "original_snapshot_sha256": sha,
     }

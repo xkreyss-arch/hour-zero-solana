@@ -35,7 +35,11 @@ death. We print that, not bury it.
 
 **6/** By age at one moment (8 slices, n=120 each): flat 40–51% from ~19min
 to ~16h, 36.7% at ~24h, intervals overlapping. Cross-sectional — different
-pools per slice, not a survival curve. +24h/+72h re-queries are scheduled.
+pools per slice, not a survival curve. Window 1 +24h landed 13 Dec:
+219/500 (43.8%), paired −3.80pp vs enrolment — pump.fun 203→205/426
+(+0.47pp), pumpswap 24→5/38 (−50pp, median reserve $0.01, 0/38
+graduation-flagged). First-day share holds in window 1; window 2 +24h
+and both +72h still scheduled.
 [attach: chart-agegrid.png]
 
 **7/** Everything recomputes from frozen per-pool rows: site, CSVs, verify

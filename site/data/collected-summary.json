@@ -1,17 +1,17 @@
 {
  "kind": "collected_summary",
- "generated_at": "2026-12-13T03:47:09Z",
- "derived_at_utc": "2026-12-13T03:47:09Z",
+ "generated_at": "2026-12-13T06:38:52Z",
+ "derived_at_utc": "2026-12-13T06:38:52Z",
  "liveness": "derived_from_static_snapshots_not_live",
  "definition": "Active-Alive = reserve >= $1,000 AND volume_h24 >= $10 AND tx_count_h24 >= 2, recomputed from per-pool rows (stored flags/summaries ignored).",
  "note": "Distinct pools = distinct pool addresses across every collected panel below (re-queried pools counted once); observation rows count repeats. Cross-sectional distinct = Snapshot 1 + replications + refreshes only. Venue = CoinGecko dex id where a pool trades, not a launchpad and not a Solana program id (program ids are not in the collected data). The searchable index covers only these collected pools at their last observation; it is not a live checker.",
  "totals": {
-  "distinct_pools": 10750,
+  "distinct_pools": 10751,
   "distinct_base_tokens": 10277,
-  "observation_rows": 12890,
+  "observation_rows": 13405,
   "cross_sectional_distinct_pools": 9098,
   "n_venues": 17,
-  "n_graduated_distinct": 57
+  "n_graduated_distinct": 58
  },
  "venues": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "dex": "pumpswap",
-   "distinct_pools": 858
+   "distinct_pools": 859
   },
   {
    "dex": "meteora-damm-v2",
@@ -84,10 +84,10 @@
   }
  ],
  "migration": {
-  "n_birth_pools_with_destination": 57,
-  "n_destinations_found_at_query": 57,
+  "n_birth_pools_with_destination": 58,
+  "n_destinations_found_at_query": 58,
   "n_destinations_active_alive_at_query": 9,
-  "median_destination_reserve_usd": 0.594,
+  "median_destination_reserve_usd": 0.7264,
   "routes": [
    {
     "birth_dex": "meteora-dbc",
@@ -97,7 +97,7 @@
    {
     "birth_dex": "pump-fun",
     "destination_dex": "pumpswap",
-    "n_birth_pools": 22
+    "n_birth_pools": 23
    },
    {
     "birth_dex": "bags-fm",
@@ -105,7 +105,7 @@
     "n_birth_pools": 3
    }
   ],
-  "horizon_note": "Destination status at destination-query time, mixed horizons (newborn +1h destinations; 22 followup destinations queried 12 Dec). Counts only."
+  "horizon_note": "Destination status at destination-query time, mixed horizons (newborn +1h/+24h destinations; 22 followup destinations queried 12 Dec). Counts only."
  },
  "snapshot_history": [
   {
@@ -233,6 +233,11 @@
    "file": "data/newborn-requery-1h-20261212T072943Z.json",
    "generated_at": "2026-12-12T07:36:13Z",
    "n_rows": 514
+  },
+  {
+   "file": "data/newborn-requery-24h-20261213T063000Z.json",
+   "generated_at": "2026-12-13T06:36:38Z",
+   "n_rows": 515
   },
   {
    "file": "data/newborn2-enrol-20261212T083600Z.json",
