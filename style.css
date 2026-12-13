@@ -1310,10 +1310,17 @@ caption {
 
 /* Collected-so-far panel + checker */
 .checker-controls { align-items: end; }
+.checker-controls label { flex: 1 1 320px; min-width: 0; }
+.checker-controls input[type="search"] { width: 100%; min-width: 0; }
 .checker-controls button { font: inherit; font-weight: 700; padding: 8px 14px;
+  min-height: 44px;
   border: 1px solid var(--text); background: var(--panel);
   color: var(--text); cursor: pointer; border-radius: var(--radius); }
+@media (max-width: 720px) {
+  .checker-controls button { flex: 1 1 100%; }
+}
 .checker-result { border-top: 1px solid var(--border); padding: 10px 0; }
 .checker-result h4 { margin: 0 0 4px; overflow-wrap: anywhere; }
-.checker-result p { margin: 4px 0; line-height: 1.45; }
+.checker-result p { margin: 4px 0; line-height: 1.45; overflow-wrap: anywhere; }
+.checker-result .pill { white-space: normal; }
 .checker-addr code { overflow-wrap: anywhere; word-break: break-all; font-size: 0.82rem; }

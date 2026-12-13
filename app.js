@@ -66,6 +66,9 @@
   var REFRESH_URL = "data/refresh-latest.json";
   var COLLECTED_SUMMARY_URL = "data/collected-summary.json";
   var COLLECTED_INDEX_URL = "data/collected-index.json";
+  /* Trimmed search copy (scripts/build_collected_search.py); the UI falls
+   * back to the full index above if this file is missing. */
+  var COLLECTED_SEARCH_URL = "data/collected-search.json";
 
   /* ------------------------------------------------------------------ */
   /* Canonical constants                                                 */
@@ -3026,7 +3029,7 @@
       strip.innerHTML = "<strong>Latest snapshot:</strong> data as of " + esc(stamp) +
         " (" + esc(ageTxt) + ") \u00b7 " + r.pools.length.toLocaleString("en-US") +
         " pools \u00b7 first-hour change " + (delta === null ? "not measured" : fmtPp(delta, 1)) +
-        " \u00b7 refreshed about every 3 hours; frozen panels unchanged. " +
+        " \u00b7 refreshed about every 2 hours; frozen panels unchanged. " +
         "Same-pool evidence: 489 rechecked at 65 h \u00b7 1,000 newborn paired \u00b7 " +
         "venue split \u00b7 <a href=\"#latest\">latest table</a> \u00b7 " +
         "<a href=\"#share\">CSV + embed</a>.";
@@ -3044,7 +3047,7 @@
     }
     el("latest-intro").innerHTML =
       "A fresh same-method snapshot (data as of " + esc(stamp) + ", " + esc(ageTxt) +
-      "), refreshed about every 3 hours through judging. It is a separate labelled " +
+      "), refreshed about every 2 hours through judging. It is a separate labelled " +
       "panel: Snapshot 1, the 65 h re-check, replications and newborn cohorts stay " +
       "frozen, so no quoted number moves under the video. First-hour change here: <strong>" +
       (delta === null ? "not measured" : fmtPp(delta, 1)) + "</strong> (" + a.k + "/" + a.n +
@@ -3155,7 +3158,7 @@
     setText("history-note", intervals.length
       ? "Refresh-to-refresh gaps so far: " + intervals.map(function (h) {
           return h.toFixed(2) + " h"; }).join(", ") +
-        " -- about every 3 hours, not exactly; the next refresh replaces only the " +
+        " -- about every 2 hours, not exactly; the next refresh replaces only the " +
         "Latest panel and this history. Frozen panels never move. Data by CoinGecko API."
       : "No second refresh yet, so no refresh-to-refresh gap can be shown.");
     var mig = c.migration || {};
@@ -3177,76 +3180,120 @@
     setText("venues-note", "Distinct pools by venue (DEX id), top venues: " + venues +
       ". A pool seen on two venues counts under both. Venue is where a pool trades, " +
       "not launchpad proof. Each pool below links to Solscan (pool account and token mint).");
-    wireChecker(t);
+    wireChecker(t, c.derived_at_utc);
   }
 
-  function wireChecker(totals) {
+  function wireChecker(totals, summaryDerivedAt) {
     var input = el("checker-input"), button = el("checker-button");
     var status = el("checker-status"), results = el("checker-results");
     if (!input || !button || !status || !results) return;
-    var indexPromise = null;
+    var indexPromise = null, prepared = null, querySeq = 0, debounce = null;
     function loadIndex() {
       if (!indexPromise) {
-        status.textContent = "Loading the collected-pool index (" +
+        status.textContent = "Loading the collected-pool search index (" +
           Number(totals.distinct_pools).toLocaleString("en-US") + " pools)…";
-        indexPromise = fetchJson(COLLECTED_INDEX_URL).catch(function (err) {
+        indexPromise = fetchJson(COLLECTED_SEARCH_URL).then(function (index) {
+          /* Never serve a trim older than the summary on this page: if the
+           * refresh pipeline rebuilt the full index but not the trim yet,
+           * fall through to the full index. */
+          if (summaryDerivedAt && index.generated_at &&
+              index.generated_at < summaryDerivedAt) {
+            return fetchJson(COLLECTED_INDEX_URL);
+          }
+          return index;
+        }).catch(function () {
+          return fetchJson(COLLECTED_INDEX_URL);
+        }).then(function (index) {
+          var cols = {};
+          index.columns.forEach(function (name, i) { cols[name] = i; });
+          /* Precompute lowercase haystacks once so each keystroke is a
+           * plain substring scan over ~11k short strings. */
+          prepared = index.pools.map(function (row) {
+            var sym = row[cols.symbol] || "";
+            var name = row[cols.name] || (sym ? sym + " / SOL" : "");
+            return { row: row, cols: cols, name: name,
+              addr: row[cols.address] || "",
+              mint: row[cols.base_token_id] || "",
+              symL: sym.toLowerCase(), nameL: name.toLowerCase(),
+              reserve: Number(row[cols.reserve_in_usd]) || 0 };
+          });
+          return prepared;
+        }).catch(function (err) {
           indexPromise = null;
           throw err;
         });
       }
       return indexPromise;
     }
+    function stampOf(v) {
+      if (v === null || v === undefined) return "unknown";
+      var iso = typeof v === "number"
+        ? new Date(v * 1000).toISOString().replace(/\.\d+Z$/, "Z") : v;
+      return fmtSnapshotStamp(iso).replace(/^Snapshot /, "");
+    }
+    function isOn(v) { return v === true || v === 1; }
+    function isOff(v) { return v === false || v === 0; }
     function search() {
       var q = input.value.trim();
+      var seq = ++querySeq;
       if (q.length < 2) {
-        status.textContent = "Type at least 2 characters: a pool address, mint, symbol or name.";
+        status.textContent = q.length
+          ? "Type at least 2 characters: a pool address, mint, symbol or name."
+          : "";
         results.innerHTML = "";
         return;
       }
-      loadIndex().then(function (index) {
-        var cols = {};
-        index.columns.forEach(function (name, i) { cols[name] = i; });
+      loadIndex().then(function (pools) {
+        if (seq !== querySeq) return; /* a newer keystroke superseded us */
         var ql = q.toLowerCase();
-        var exact = [], prefix = [], substr = [];
-        index.pools.forEach(function (row) {
-          var addr = row[cols.address] || "", mint = row[cols.base_token_id] || "";
-          var sym = (row[cols.symbol] || "").toLowerCase();
-          var name = (row[cols.name] || "").toLowerCase();
-          if (addr === q || mint === q || sym === ql) exact.push(row);
-          else if (addr.indexOf(q) === 0 || mint.indexOf(q) === 0) prefix.push(row);
-          else if (sym.indexOf(ql) !== -1 || name.indexOf(ql) !== -1) substr.push(row);
+        /* Tiers: exact address/mint/symbol, symbol/name prefix, address
+         * or mint substring, symbol/name substring. Within a tier, the
+         * largest last-observed reserve first, so a common symbol's
+         * capped list shows its biggest collected pools. */
+        var tiers = [[], [], [], []];
+        pools.forEach(function (p) {
+          if (p.addr === q || p.mint === q || p.symL === ql) tiers[0].push(p);
+          else if (p.symL.indexOf(ql) === 0 || p.nameL.indexOf(ql) === 0) tiers[1].push(p);
+          else if (p.addr.indexOf(q) !== -1 || p.mint.indexOf(q) !== -1) tiers[2].push(p);
+          else if (p.symL.indexOf(ql) !== -1 || p.nameL.indexOf(ql) !== -1) tiers[3].push(p);
         });
-        var matches = exact.concat(prefix, substr);
+        var matches = [];
+        tiers.forEach(function (tier) {
+          tier.sort(function (a, b) { return b.reserve - a.reserve; });
+          matches = matches.concat(tier);
+        });
         if (!matches.length) {
           status.textContent = "No collected pool matches “" + q + "”. That only means " +
             "it was not in Hour Zero's collected slices -- not that the pool does not " +
-            "exist or is dead. This index is not live and not all of Solana.";
+            "exist or is dead. This index is collected data, not live and not all of Solana.";
           results.innerHTML = "";
           return;
         }
         status.textContent = matches.length.toLocaleString("en-US") +
-          " collected pool(s) match" + (matches.length > 20 ? "; showing first 20" : "") +
+          " collected pool(s) match" + (matches.length > 20
+            ? "; showing 20, exact matches first, then largest last-observed reserve" : "") +
           ". Status is each pool's last observation, not its status now.";
-        results.innerHTML = matches.slice(0, 20).map(function (row) {
+        results.innerHTML = matches.slice(0, 20).map(function (p) {
+          var row = p.row, cols = p.cols;
           function v(name) { return row[cols[name]]; }
           var alive = v("active_alive_last");
-          var statusTxt = v("found_last") === false ? "not found at last query"
-            : alive === true ? "Active-Alive at last observation"
-            : alive === false ? "not Active-Alive at last observation"
+          var statusTxt = isOff(v("found_last")) ? "not found at last query"
+            : isOn(alive) ? "Active-Alive at last observation"
+            : isOff(alive) ? "not Active-Alive at last observation"
             : "status not measurable at last observation";
-          var stamp = v("last_seen_at")
-            ? fmtSnapshotStamp(v("last_seen_at")).replace(/^Snapshot /, "") : "unknown";
+          var pill = isOn(alive) && !isOff(v("found_last")) ? "pill--ok" : "pill--muted";
           var html = '<article class="checker-result"><h4>' +
             esc(v("symbol") || "(no symbol)") +
-            (v("name") ? " — " + esc(v("name")) : "") + "</h4>" +
-            "<p><strong>" + esc(statusTxt) + "</strong> · venue <code>" +
-            esc(v("last_dex") || "unknown") + "</code> · last seen " + esc(stamp) +
+            (p.name ? " — " + esc(p.name) : "") + "</h4>" +
+            '<p><span class="pill ' + pill + '">' + esc(statusTxt) + "</span>" +
+            " · venue <code>" + esc(v("last_dex") || "unknown") + "</code>" +
+            " · reserve " + fmtUSD2(v("reserve_in_usd")) +
+            " · 24h volume " + fmtUSD2(v("volume_h24_usd")) +
+            " · trades " + (v("tx_count_h24") === null || v("tx_count_h24") === undefined
+              ? "unknown" : v("tx_count_h24")) + " (at last observation)" +
+            "<br>Last seen " + esc(stampOf(v("last_seen_at"))) +
             " · seen " + v("observations") + " time(s), first " +
-            esc(v("first_seen_at") ? fmtSnapshotStamp(v("first_seen_at")).replace(/^Snapshot /, "") : "unknown") +
-            "<br>Reserve " + fmtUSD2(v("reserve_in_usd")) + " · 24h volume " +
-            fmtUSD2(v("volume_h24_usd")) + " · trades " +
-            (v("tx_count_h24") === null ? "unknown" : v("tx_count_h24")) +
-            " (at last observation)</p>" +
+            esc(stampOf(v("first_seen_at"))) + "</p>" +
             '<p class="checker-addr">Pool <code>' + esc(v("address")) + '</code> · ' +
             '<a href="https://solscan.io/account/' + encodeURIComponent(v("address")) +
             '" target="_blank" rel="noopener">Solscan pool</a>';
@@ -3255,7 +3302,7 @@
               '<a href="https://solscan.io/token/' + encodeURIComponent(v("base_token_id")) +
               '" target="_blank" rel="noopener">Solscan token</a>';
           }
-          if (v("graduated")) {
+          if (isOn(v("graduated"))) {
             html += "<br>Graduated/migrated in our follow-up";
             if (v("destination_address")) {
               html += " → destination venue <code>" +
@@ -3269,12 +3316,17 @@
           return html + "</p></article>";
         }).join("");
       }).catch(function (err) {
+        if (seq !== querySeq) return;
         status.textContent = "The collected-pool index could not be loaded (" +
           err.message + "). No result is shown rather than an invented one.";
         results.innerHTML = "";
       });
     }
     button.addEventListener("click", search);
+    input.addEventListener("input", function () {
+      window.clearTimeout(debounce);
+      debounce = window.setTimeout(search, 180);
+    });
     input.addEventListener("keydown", function (ev) {
       if (ev.key === "Enter") { ev.preventDefault(); search(); }
     });

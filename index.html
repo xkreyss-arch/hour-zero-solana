@@ -164,6 +164,17 @@
            enrolment_dex) in app.js; integration may replace/augment with
            data/newborn-venue-split.json (window 2) here. -->
       <p class="chart-note" id="newborn-venue-split"></p>
+      <h3>What happened to the collapsed PumpSwap pools?</h3>
+      <p class="section-intro">Fate of PumpSwap pools that enrolled with reserve &ge;$1,000 and fell below $1,000, classified from collected data only (0 new API calls; <code>scripts/pumpswap_fate.py</code>, <code>data/pumpswap-fate.json</code>). &ldquo;Strong LP-withdrawal pattern&rdquo; = reserve &ge;$1,000 &rarr; &lt;$1, still indexed, no destination found, FDV preserved (consistent with proportional LP removal; not an on-chain-proven rug &mdash; who removed liquidity is not ascertained without transaction tracing).</p>
+      <div class="table-wrap"><table>
+        <caption>PumpSwap collapse fate by panel. 0 recorded migration destinations and 0 de-indexed in every panel; &ldquo;0 graduation-flagged&rdquo; is structural (launchpad_details is null for every PumpSwap pool &mdash; destination venue, not a launchpad), and a same-token search over all collected pools finds no destination holding &ge;$1,000.</caption>
+        <thead><tr><th scope="col">Panel</th><th scope="col">Collapsed</th><th scope="col">Strong LP-withdrawal pattern</th><th scope="col">Near-zero, no signature</th><th scope="col">Still indexed $1&ndash;$999</th><th scope="col">Destination / de-indexed</th></tr></thead>
+        <tbody>
+          <tr><td>Newborn pooled, +1h</td><td>29 of 48 at risk</td><td>8</td><td>13</td><td>8</td><td>0 / 0</td></tr>
+          <tr><td>Window 1, +24h</td><td>19 of 24 at risk</td><td>7</td><td>7</td><td>5</td><td>0 / 0</td></tr>
+          <tr><td>Snapshot 1 &rarr; ~65h</td><td>4 of 7 at risk</td><td>2</td><td>2</td><td>0</td><td>0 / 0</td></tr>
+        </tbody></table></div>
+      <p class="chart-note">Example strong pattern: <a href="https://solscan.io/account/CpgssX2QPFNydyFPYssAW83g6iAPnp2EWJ7AUDAATUZx">$86,306 &rarr; $0.01 reserve, FDV ratio 1.19</a>. Sensitivity (pooled, 21 pools to &lt;$1): FDV-ratio threshold 0.1/0.5/0.9 &rarr; 11/8/7 strong-pattern; 10 crashed with price (sell-off-consistent).</p>
 
       <h3 id="agegrid-heading">Eight ages at one moment</h3>
       <p class="section-intro" id="agegrid-intro">Loading the age grid&hellip;</p>
@@ -273,7 +284,7 @@
 
   <section id="latest" aria-labelledby="latest-heading">
     <div class="wrap">
-      <h2 id="latest-heading" tabindex="-1">Latest snapshot, refreshed about every 3 hours</h2>
+      <h2 id="latest-heading" tabindex="-1">Latest snapshot, refreshed about every 2 hours</h2>
       <p class="attribution">Market data powered by CoinGecko API</p>
       <p class="section-intro" id="latest-intro">Loading the latest snapshot&hellip;</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Latest snapshot by birth slice — scrollable table">
@@ -304,7 +315,7 @@
 
       <h3>Refresh history &mdash; cadence you can check</h3>
       <p class="section-intro">Every same-method snapshot, oldest first. The refresh panel
-        re-collects about every 3 hours through judging; the stamps below are the proof,
+        re-collects about every 2 hours through judging; the stamps below are the proof,
         including the gaps. Point-in-time snapshots, never labelled live.</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Snapshot and refresh history — scrollable table">
         <table class="table--compact prio-history">
@@ -337,14 +348,15 @@
       </div>
       <p class="chart-note" id="venues-note"></p>
 
-      <h3>Check a collected pool</h3>
+      <h3>Search collected pools &mdash; collected data, not a live checker</h3>
       <p class="section-intro" id="checker-intro">Search the pools Hour Zero already collected
-        by pool address, token mint, symbol or name. This is a precomputed index of our
+        by pool address, token mint, symbol or name &mdash; results update as you type.
+        This is a precomputed index of our
         collected slices at each pool&rsquo;s <em>last observation</em> &mdash; not a live checker,
         and not coverage of every Solana pool. A pool that is not here was not in our
         slices; that absence proves nothing about the pool. No API key is used or exposed:
-        the index is a static file derived from the panels above (about 2.1 MB, loaded
-        only when you search).</p>
+        search loads a trimmed static copy of the index (about 1.9 MB, only when you
+        search); the full index is <a href="data/collected-index.json">data/collected-index.json</a>.</p>
       <div class="controls checker-controls">
         <label>Pool address, mint, symbol or name
           <input type="search" id="checker-input" placeholder="e.g. paste a pool address or a symbol" autocomplete="off">
