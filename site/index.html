@@ -192,7 +192,7 @@
       <p class="chart-note" id="newborn-venue-split"></p>
       <h3>What happened to the collapsed PumpSwap pools?</h3>
       <p class="section-intro">Fate of PumpSwap pools that enrolled with reserve &ge;$1,000 and fell below $1,000, classified from collected data only (0 new API calls; <code>scripts/pumpswap_fate.py</code>, <code>data/pumpswap-fate.json</code>). &ldquo;Strong LP-withdrawal pattern&rdquo; = reserve &ge;$1,000 &rarr; &lt;$1, still indexed, no destination found, FDV preserved (consistent with proportional LP removal; not an on-chain-proven rug &mdash; who removed liquidity is not ascertained without transaction tracing).</p>
-      <div class="table-wrap"><table>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="PumpSwap collapse fate by panel — scrollable table"><table>
         <caption>PumpSwap collapse fate by panel. 0 recorded migration destinations and 0 de-indexed in every panel; &ldquo;0 graduation-flagged&rdquo; is structural (launchpad_details is null for every PumpSwap pool &mdash; destination venue, not a launchpad), and a same-token search over all collected pools finds no destination holding &ge;$1,000.</caption>
         <thead><tr><th scope="col">Panel</th><th scope="col">Collapsed</th><th scope="col">Strong LP-withdrawal pattern</th><th scope="col">Near-zero, no signature</th><th scope="col">Still indexed $1&ndash;$999</th><th scope="col">Destination / de-indexed</th></tr></thead>
         <tbody>
