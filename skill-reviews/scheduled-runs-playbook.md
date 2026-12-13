@@ -90,6 +90,13 @@ Dry-runs (0 calls, safe any time before the run):
      measured row(s) per window + pooled; keep per-window primary and
      the one-morning/within-window CI caveat. Same for +72h. Update the
      collapsed-table summary hint (JS-filled) and intro.
+   - Longitudinal step chart (`#newborn-step`, rendered in `app.js`
+     `renderStepChart` from the same per-pool stats): at +72h, wire the
+     +72h stats in as a fourth point per window, remove/move the
+     "+72 h scheduled — not yet collected" zone annotation, update the
+     end labels/aria/source/note and regenerate `site/chart-step.png`
+     + newborn screenshots. Never draw a future point before collection;
+     pooled stays unplotted, descriptive only.
    - If the share is still ≈40–50% at +24h: "the first-day share holds;
      the collapse to ≈0 is a days-2–3 phenomenon in these cohorts" —
      only if both windows agree in direction.

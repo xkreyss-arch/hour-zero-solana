@@ -1490,6 +1490,10 @@
         "), so no newborn figures are shown. Hour Zero never invents numbers.");
       el("newborn-table-body").innerHTML =
         '<tr><td colspan="6" class="missing">Newborn data not loaded.</td></tr>';
+      el("newborn-step-chart").innerHTML =
+        '<p class="chart-note">Newborn data could not be loaded; no step chart is shown.</p>';
+      el("newborn-step-chart").setAttribute("aria-label",
+        "Longitudinal step chart unavailable: newborn data could not be loaded.");
     } else {
       var q = nb.requery, q2 = nb2.requery;
       var poolN = nb.n + nb2.n, poolE = nb.enrolK + nb2.enrolK, poolQ = q.k + q2.k;
@@ -1764,6 +1768,210 @@
             "no half-life "
           : "+24 h/+72 h scheduled for both windows; no half-life ") +
         "fitted. Recomputed from per-pool rows.");
+
+      /* Longitudinal step chart: enrolment -> +1 h -> +24 h per window,
+         two series, never pooled. Every point recomputed above from
+         per-pool rows (newbornStats); Wilson 95% whiskers per point.
+         The +72 h zone is an annotation only — no future point is drawn.
+         When +72 h lands, wire its stats in here and move the zone. */
+      (function renderStepChart() {
+        var host = el("newborn-step-chart");
+        if (!host) return;
+        var mob = chartMobile();
+        function mkSeries(w, qq, qq24, label, when, color, dashed, square) {
+          var pts = [{ k: w.enrolK, n: w.n },
+                     { k: qq.k, n: qq.n, diff: qq.diff, diffCI: qq.diffCI }];
+          if (qq24) pts.push({ k: qq24.k, n: qq24.n, diff: qq24.diff,
+                                diffCI: qq24.diffCI });
+          pts.forEach(function (p) {
+            p.pct = p.k / p.n * 100;
+            p.ci = wilson(p.k, p.n).map(function (v) { return v * 100; });
+          });
+          return { label: label, when: when, color: color, dashed: dashed,
+                   square: square, pts: pts };
+        }
+        var series = [
+          mkSeries(nb, q, extra.newborn24h, "Window 1", "06:29 UTC",
+                   "#14509e", false, false),
+          mkSeries(nb2, q2, extra.newborn2_24h, "Window 2", "08:36 UTC",
+                   "#b3261e", true, true)
+        ];
+        var nPts = series[0].pts.length;
+        var horizons = [{ t: "Enrolment", s: "12 Dec" },
+                        { t: "+1 h", s: "12 Dec" },
+                        { t: "+24 h", s: "13 Dec" }].slice(0, nPts);
+        var zoneLines = nPts === 3
+          ? (mob ? ["+72 h", "scheduled", "15 Dec", "not yet", "collected"]
+                 : ["+72 h", "scheduled 15 Dec", "not yet collected"])
+          : ["+24 h / +72 h", "scheduled", "not yet collected"];
+        var W = mob ? 340 : 720, H = mob ? 316 : 348;
+        var x0 = mob ? 34 : 46, x1 = mob ? 334 : 706;
+        var y0 = mob ? 52 : 40, y1 = mob ? 258 : 294;
+        var fracs = nPts === 3 ? [0.07, 0.38, 0.69] : [0.10, 0.45];
+        var catX = fracs.map(function (f) { return x0 + f * (x1 - x0); });
+        var zoneX = x0 + 0.90 * (x1 - x0);
+        var Y = function (pct) { return y1 - (pct / 60) * (y1 - y0); };
+        var svg = '<svg viewBox="0 0 ' + W + " " + H +
+          '" role="presentation" aria-hidden="true">';
+        /* Scheduled zone: shaded, dashed edge, no data drawn in it. */
+        svg += '<rect x="' + (zoneX - (mob ? 34 : 58)) + '" y="' + (y0 - 8) +
+          '" width="' + (x1 - zoneX + (mob ? 34 : 58)) + '" height="' +
+          (y1 - y0 + 8) + '" fill="#e8edf2"></rect>' +
+          '<line x1="' + zoneX + '" y1="' + (y0 - 8) + '" x2="' + zoneX +
+          '" y2="' + y1 + '" stroke="#46525e" stroke-width="1.4" ' +
+          'stroke-dasharray="5 4"></line>';
+        /* Zone annotation sits in the empty lower band, clear of the
+           end labels at the top of the plot. */
+        zoneLines.forEach(function (line, i) {
+          svg += '<text x="' + zoneX + '" y="' +
+            (Y(16) + i * 16).toFixed(1) +
+            '" text-anchor="middle" font-size="' + (mob ? 11 : 12) +
+            '" fill="#46525e">' + esc(line) + "</text>";
+        });
+        [0, 20, 40, 60].forEach(function (g) {
+          svg += '<line x1="' + x0 + '" y1="' + Y(g) + '" x2="' + x1 +
+            '" y2="' + Y(g) + '" stroke="' + (g === 0 ? "#46525e" : "#cfd8e0") +
+            '" stroke-width="1"></line>' +
+            '<text x="' + (x0 - 6) + '" y="' + (Y(g) + 4) +
+            '" text-anchor="end" font-size="12" fill="#46525e">' + g +
+            "%</text>";
+        });
+        horizons.forEach(function (hz, i) {
+          svg += '<text x="' + catX[i] + '" y="' + (y1 + 20) +
+            '" text-anchor="middle" font-size="' + (mob ? 12 : 13) +
+            '" font-weight="700" fill="#131a21">' + esc(hz.t) + "</text>" +
+            '<text x="' + catX[i] + '" y="' + (y1 + 36) +
+            '" text-anchor="middle" font-size="11.5" fill="#46525e">' +
+            esc(hz.s) + "</text>";
+        });
+        /* Legend: colour + dash + marker shape, never colour alone. */
+        series.forEach(function (sr, si) {
+          var lx = mob ? x0 : x0 + si * 340;
+          var ly = mob ? 14 + si * 20 : 18;
+          svg += '<line x1="' + lx + '" y1="' + ly + '" x2="' + (lx + 30) +
+            '" y2="' + ly + '" stroke="' + sr.color + '" stroke-width="3"' +
+            (sr.dashed ? ' stroke-dasharray="7 4"' : "") + '></line>' +
+            (sr.square
+              ? '<rect x="' + (lx + 10) + '" y="' + (ly - 5) +
+                '" width="10" height="10" fill="' + sr.color + '"></rect>'
+              : '<circle cx="' + (lx + 15) + '" cy="' + ly +
+                '" r="5.5" fill="' + sr.color + '"></circle>') +
+            '<text x="' + (lx + 38) + '" y="' + (ly + 4) + '" font-size="' +
+            (mob ? 12.5 : 13.5) + '" font-weight="700" fill="' + sr.color +
+            '">' + esc(sr.label + (mob ? " · " : " — enrolled 12 Dec ") +
+            sr.when) + "</text>";
+        });
+        series.forEach(function (sr, si) {
+          var d = "M " + catX[0].toFixed(1) + " " + Y(sr.pts[0].pct).toFixed(1);
+          for (var i = 1; i < sr.pts.length; i++) {
+            d += " H " + catX[i].toFixed(1) +
+                 " V " + Y(sr.pts[i].pct).toFixed(1);
+          }
+          svg += '<path d="' + d + '" fill="none" stroke="' + sr.color +
+            '" stroke-width="3"' +
+            (sr.dashed ? ' stroke-dasharray="7 4"' : "") + '></path>';
+          sr.pts.forEach(function (p, i) {
+            var cx = catX[i], cy = Y(p.pct);
+            svg += '<line x1="' + cx + '" y1="' + Y(p.ci[1]).toFixed(1) +
+              '" x2="' + cx + '" y2="' + Y(p.ci[0]).toFixed(1) +
+              '" stroke="' + sr.color + '" stroke-width="1.6" opacity="0.55"></line>' +
+              '<line x1="' + (cx - 4) + '" y1="' + Y(p.ci[1]).toFixed(1) +
+              '" x2="' + (cx + 4) + '" y2="' + Y(p.ci[1]).toFixed(1) +
+              '" stroke="' + sr.color + '" stroke-width="1.6" opacity="0.55"></line>' +
+              '<line x1="' + (cx - 4) + '" y1="' + Y(p.ci[0]).toFixed(1) +
+              '" x2="' + (cx + 4) + '" y2="' + Y(p.ci[0]).toFixed(1) +
+              '" stroke="' + sr.color + '" stroke-width="1.6" opacity="0.55"></line>' +
+              (sr.square
+                ? '<rect x="' + (cx - 5) + '" y="' + (cy - 5) +
+                  '" width="10" height="10" fill="' + sr.color +
+                  '" stroke="#ffffff" stroke-width="1.5"></rect>'
+                : '<circle cx="' + cx + '" cy="' + cy + '" r="5.5" fill="' +
+                  sr.color + '" stroke="#ffffff" stroke-width="1.5"></circle>');
+            var last = i === sr.pts.length - 1 && nPts === 3;
+            if (last) {
+              var endTxt = p.pct.toFixed(1) + "% (" + p.k + "/" + p.n + ")";
+              var pairTxt = "paired " + fmtPp(p.diff, 2) +
+                (mob ? "" : " vs enrolment");
+              if (mob) {
+                var ey = si === 0 ? cy - 42 : cy + 22;
+                svg += '<text x="' + (cx - 14) + '" y="' + ey +
+                  '" text-anchor="middle" font-size="12" font-weight="800" fill="' +
+                  sr.color + '">' + esc(endTxt) + "</text>" +
+                  '<text x="' + (cx - 14) + '" y="' + (ey + 15) +
+                  '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' +
+                  sr.color + '">' + esc(pairTxt) + "</text>";
+              } else {
+                svg += '<text x="' + (W - 6) + '" y="' +
+                  (si === 0 ? cy - 14 : cy + 24) +
+                  '" text-anchor="end" font-size="13.5" font-weight="800" fill="' +
+                  sr.color + '">' + esc(endTxt + " · " + pairTxt) + "</text>";
+              }
+            } else {
+              svg += '<text x="' + cx + '" y="' +
+                (si === 0 ? cy + 22 : cy - 18) +
+                '" text-anchor="middle" font-size="' + (mob ? 12 : 13) +
+                '" font-weight="800" fill="' + sr.color + '">' +
+                p.pct.toFixed(1) + "%</text>";
+            }
+          });
+        });
+        svg += "</svg>";
+        host.innerHTML = svg;
+        host.setAttribute("aria-label",
+          "Longitudinal step chart, share Active-Alive, two newborn windows " +
+          "plotted separately. " + series.map(function (sr) {
+            return sr.label + " (enrolled 12 Dec " + sr.when + "): " +
+              sr.pts.map(function (p, i) {
+                return horizons[i].t + " " + p.k + "/" + p.n + " (" +
+                  p.pct.toFixed(1) + "%, Wilson 95% CI " + p.ci[0].toFixed(1) +
+                  "–" + p.ci[1].toFixed(1) + "%)" +
+                  (p.diff != null ? ", paired " + fmtPp(p.diff, 2) +
+                    " vs enrolment (95% CI " + fmtPp(p.diffCI[0], 2) + " to " +
+                    fmtPp(p.diffCI[1], 2) + ")" : "");
+              }).join("; ");
+          }).join(". ") + ". " + zoneLines.join(", ") +
+          " — no future point is drawn. Exact values are in the table below.");
+        setText("newborn-step-source",
+          "Same 500 addresses per window re-queried at each horizon; whiskers " +
+          "= Wilson 95% CIs (within-window). " +
+          (nPts === 3
+            ? "Pooled +24 h " + (extra.newborn24h.k + extra.newborn2_24h.k) +
+              "/" + (extra.newborn24h.n + extra.newborn2_24h.n) + " (" +
+              ((extra.newborn24h.k + extra.newborn2_24h.k) /
+               (extra.newborn24h.n + extra.newborn2_24h.n) * 100).toFixed(1) +
+              "%) is descriptive only and is not plotted. "
+            : "") +
+          "Exact values in the table below. Data by CoinGecko API.");
+        var note = el("newborn-step-note");
+        if (note && nPts === 3) {
+          function countBar(rows, field, thr) {
+            return rows.filter(function (r) {
+              return r.found !== false && r[field] >= thr;
+            }).length;
+          }
+          var e2 = nb2.enrol.pools, h2 = extra.newborn2_24h.data.pools;
+          note.innerHTML =
+            "<strong>24-hour survival depends on the birth window.</strong> " +
+            "Window 1 holds (" + fmtPp(extra.newborn24h.diff, 2) +
+            " paired vs enrolment); window 2 falls hard (" +
+            fmtPp(extra.newborn2_24h.diff, 2) + "). Window 2's fall is " +
+            "activity-driven, with reserves broadly intact: pools clearing " +
+            "the reserve bar went " + countBar(e2, "reserve_in_usd", 1000) +
+            " → " + countBar(h2, "reserve_in_usd", 1000) +
+            " from enrolment to +24 h, while volume ≥ $10 fell " +
+            countBar(e2, "volume_h24_usd", 10) + " → " +
+            countBar(h2, "volume_h24_usd", 10) + " and ≥ 2 trades fell " +
+            countBar(e2, "tx_count_h24", 2) + " → " +
+            countBar(h2, "tx_count_h24", 2) +
+            " (recomputed from per-pool rows). &ldquo;No first-hour " +
+            "cliff&rdquo; is a first-hour, pump.fun statement — it does not " +
+            "claim day one is safe. Two windows, one morning; why they " +
+            "diverge is not ascertained from these panels.";
+        } else if (note) {
+          note.textContent = "Later horizons are scheduled, not yet " +
+            "collected; no future point is drawn.";
+        }
+      })();
     }
 
     /* Age grid chart: log-age x, % alive y, Wilson whiskers. */

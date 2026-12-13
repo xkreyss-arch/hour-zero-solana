@@ -2,6 +2,7 @@
 
 Draft only. Post manually, attach the named chart PNG to each post
 (`site/chart-funnel.png`, `site/chart-forest.png`, `site/chart-agegrid.png`,
+`site/chart-step.png`,
 `site/og-card.png` in the repo / Share section of the site). Update every
 number if +24h/+72h/followup2 results land before posting — do not post
 stale figures. Alive = reserve ≥$1,000, 24h volume ≥$10, ≥2 trades.
@@ -23,6 +24,7 @@ snapshot-level interval (−4.4 to +14.6pp) excludes 20pp but is fragile.
 **3/** So we followed the same pools: 1,000 newborn pools, two windows on
 12 Dec, enrolment → +1h: 47.6%→45.0% and 50.2%→46.0% (paired −2.6/−4.2pp,
 pooled −3.4pp). Two windows one morning — per-window deltas are primary.
+First hour only: day one diverges (6/).
 
 **4/** The flat first hour is a pump.fun result: 425→425/838 (+0.00pp).
 Off pump.fun: 64→30/162 (−21pp) — but that's pumpswap-driven, not a
@@ -40,8 +42,8 @@ windows diverge: window 1 219/500 (43.8%), paired −3.80pp (pump.fun flat,
 +0.47pp); window 2 131/500 (26.2%), paired −24.00pp (pump.fun −23.30pp,
 activity-driven, reserves broadly intact). Pooled 350/1,000 (35.0%),
 −13.90pp descriptive only — per-window primary, no uniform first-day
-pattern. Both +72h still scheduled.
-[attach: chart-agegrid.png]
+pattern. Both +72h still scheduled (15 Dec, not yet collected).
+[attach: chart-step.png — longitudinal step chart, windows separate, pooled not plotted]
 
 **7/** Everything recomputes from frozen per-pool rows: site, CSVs, verify
 scripts, limitations included. Frozen panels plus a ~3-hourly latest-snapshot refresh.

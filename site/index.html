@@ -65,8 +65,9 @@
         <p class="chart-source" id="funnel-source"></p>
       </figure>
       <figure class="hero-chart-card" id="forest-card">
-        <figcaption><strong>No first-hour cliff on pump.fun.</strong>
-          <span>Alive at about 2 minutes, minus about 1 hour.</span></figcaption>
+        <figcaption><strong>No first-hour cliff on pump.fun &mdash; first hour only.</strong>
+          <span>Alive at about 2 minutes, minus about 1 hour. At +24 h the two
+          newborn windows diverge (see <a href="#newborn-step">Newborn panel</a>).</span></figcaption>
         <div id="forest-chart" role="img" aria-label="Loading pooled delta forest plot"></div>
         <p class="chart-source" id="forest-source"></p>
       </figure>
@@ -167,6 +168,14 @@
       <h2 id="newborn-heading" tabindex="-1">1,000 newborn pools, one hour and one day on</h2>
       <p class="attribution">Market data powered by CoinGecko API</p>
       <p class="section-intro" id="newborn-intro">Loading the newborn cohort&hellip;</p>
+      <figure class="hero-chart-card step-card" id="newborn-step">
+        <figcaption><strong>Same pools, one day on: the windows diverge.</strong>
+          <span>Share Active-Alive at enrolment, +1 h and +24 h &mdash; two birth
+          windows, 500 pools each, plotted separately, never pooled.</span></figcaption>
+        <div id="newborn-step-chart" role="img" aria-label="Loading longitudinal step chart"></div>
+        <p class="chart-source" id="newborn-step-source"></p>
+      </figure>
+      <p class="chart-note" id="newborn-step-note"></p>
       <details class="appendix-details">
         <summary><span class="appendix-title">Exact values</span><span class="appendix-hint" id="newborn-table-hint">per-window + pooled table, both windows +24 h collected</span></summary>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Newborn cohort enrolment and re-queries — scrollable table">
@@ -465,6 +474,7 @@
         <a href="chart-funnel.png" download>funnel</a> &middot;
         <a href="chart-forest.png" download>forest</a> &middot;
         <a href="chart-agegrid.png" download>age grid</a> &middot;
+        <a href="chart-step.png" download>longitudinal step chart</a> &middot;
         <a href="og-card.png" download>OG card</a> &middot;
         X thread draft (post it yourself):
         <a href="https://github.com/xkreyss-arch/hour-zero-solana/blob/main/share/x-thread.md">share/x-thread.md</a></p>
@@ -472,6 +482,7 @@
         <figure><a href="chart-funnel.png" download><img src="chart-funnel.png" width="1100" height="746" loading="lazy" alt="Funnel chart PNG: 489 pools re-checked about 65 hours later, 297 held at least $1,000 reserve, 5 had at least $10 of 24h volume, 4 cleared the full alive bar"></a><figcaption>Re-check funnel</figcaption></figure>
         <figure><a href="chart-forest.png" download><img src="chart-forest.png" width="1100" height="746" loading="lazy" alt="Forest plot PNG (three-snapshot panel; current pooled across all snapshots is in the Latest snapshot section): pooled first-hour delta +2.86pp across three snapshots; no first-hour cliff on pump.fun, non-pump down 21pp pooled, pumpswap-driven"></a><figcaption>First-hour change</figcaption></figure>
         <figure><a href="chart-agegrid.png" download><img src="chart-agegrid.png" width="1632" height="948" loading="lazy" alt="Age-grid chart PNG: eight age slices at one moment, flat about 40 to 51 percent through 16 hours, 36.7 percent at about 24 hours"></a><figcaption>Age grid</figcaption></figure>
+        <figure><a href="chart-step.png" download><img src="chart-step.png" width="1560" height="1016" loading="lazy" alt="Longitudinal step chart PNG: two newborn windows plotted separately, enrolment to +1 hour to +24 hours; window 1 47.6% to 45.0% to 43.8% (219/500, paired -3.80pp), window 2 50.2% to 46.0% to 26.2% (131/500, paired -24.00pp); +72 hours scheduled 15 Dec, not yet collected, no future point drawn; pooled not plotted"></a><figcaption>One day on: windows diverge</figcaption></figure>
         <figure><a href="og-card.png" download><img src="og-card.png" width="1200" height="630" loading="lazy" alt="OG card PNG: 65 hours later only 4 of 489 pools still clear the alive bar; pump.fun flat pooled, non-pump down 21pp pooled, pumpswap-driven"></a><figcaption>Share card</figcaption></figure>
       </div>
       <details class="appendix-details share-embed">

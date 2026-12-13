@@ -63,12 +63,13 @@ check("no unqualified minority-cliff claim",
       "minority venues show a cliff" not in (index + app + readme).lower()
       and "minority-venue cliff" in (index + app + readme).lower())  # negated form only
 
-# 2. Share thumbnails: 4 preview images, download links, qualified alt.
+# 2. Share thumbnails: 5 preview images (chart-step added 13 Dec),
+# download links, qualified alt.
 thumbs = re.findall(r'class="share-thumbs".*?</div>', index, re.S)
 check("share-thumbs block present", len(thumbs) == 1)
 if thumbs:
     imgs = re.findall(r'<img src="([^"]+)"[^>]*alt="([^"]+)"', thumbs[0])
-    check("share thumbnails = 4", len(imgs) == 4, str([i[0] for i in imgs]))
+    check("share thumbnails = 5", len(imgs) == 5, str([i[0] for i in imgs]))
     for src, alt in imgs:
         check(f"thumbnail file exists {src}",
               os.path.exists(os.path.join(REPO, "site", src)))
@@ -77,6 +78,17 @@ if thumbs:
     og_alt = dict(imgs).get("og-card.png", "")
     check("forest/OG thumbnail alt pumpswap-qualified",
           "pumpswap-driven" in forest_alt and "pumpswap-driven" in og_alt)
+
+# 2b. Longitudinal step chart (13 Dec): visible in newborn panel, two
+# series never pooled, +72h zone annotated, no future point, PNG shipped.
+check("step chart figure in index", 'id="newborn-step"' in index
+      and 'id="newborn-step-chart"' in index)
+check("step chart renderer in app.js", "renderStepChart" in app
+      and "not yet collected" in app and "is not plotted" in app)
+check("step chart first-hour qualifier", "first hour only" in index
+      and "does not " in app and "claim day one is safe" in app)
+check("chart-step.png exists",
+      os.path.exists(os.path.join(REPO, "site", "chart-step.png")))
 
 # 3. Decay tap/focus exact values (age-grid pattern).
 check("decay readout element", 'id="decay-readout"' in index and "aria-live" in index)
