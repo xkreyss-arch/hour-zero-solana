@@ -22,8 +22,8 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAIL = []
 EXCLUDE = {"panels-manifest.json", "pooled-sensitivity.json",
-           "newborn-venue-split.json", "collected-summary.json",
-           "collected-index.json"}
+           "newborn-venue-split.json", "pumpswap-fate.json",
+           "collected-summary.json", "collected-index.json"}
 
 
 def check(name, cond, detail=""):

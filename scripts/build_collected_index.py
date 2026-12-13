@@ -41,8 +41,8 @@ SITE_DATA = os.path.join(REPO, "site", "data")
 
 # Derived/analysis files with no per-pool observation rows of their own.
 EXCLUDE = {"panels-manifest.json", "pooled-sensitivity.json",
-           "newborn-venue-split.json", "collected-summary.json",
-           "collected-index.json"}
+           "newborn-venue-split.json", "pumpswap-fate.json",
+           "collected-summary.json", "collected-index.json"}
 
 
 def active_alive(row):
