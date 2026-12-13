@@ -2,7 +2,7 @@
 """PumpSwap fate table: where did the reserve go? (0 API calls.)
 
 Classifies every PumpSwap pool in the already-collected panels --
-newborn window 1 (enrol +1h/+24h), newborn window 2 (enrol +1h),
+newborn window 1 (enrol +1h/+24h), newborn window 2 (enrol +1h/+24h),
 the two windows pooled at +1h, and Snapshot 1 -> followup -- into
 mutually exclusive fate classes from the collected per-pool fields
 plus the raw re-query attributes (fdv, locked_liquidity_percentage,
@@ -522,6 +522,9 @@ def main():
         ("newborn_w2_1h", "data/newborn2-enrol-20261212T083600Z.json",
          "data/newborn2-requery-1h-20261212T093608Z.json",
          "data/raw/newborn2-requery-1h-20261212T093608Z.json"),
+        ("newborn_w2_24h", "data/newborn2-enrol-20261212T083600Z.json",
+         "data/newborn2-requery-24h-20261213T083630Z.json",
+         "data/raw/newborn2-requery-24h-20261213T083630Z.json"),
     ]
     for panel_id, enrol_rel, requery_rel, raw_rel in specs:
         meta, records = newborn_panel(panel_id, enrol_rel, requery_rel,
@@ -553,8 +556,10 @@ def main():
     pooled_at_risk = panels["newborn_pooled_1h"][
         "fate_baseline_reserve_ge_1000usd"]
     w1_24_collapse = panels["newborn_w1_24h"]["fate_collapse_subset"]
+    w2_24_collapse = panels["newborn_w2_24h"]["fate_collapse_subset"]
     pc = pooled_collapse["classes"]
     wc = w1_24_collapse["classes"]
+    w2c = w2_24_collapse["classes"]
     copy_ready = (
         f"PumpSwap fate table (existing collected data only, 0 new API "
         f"calls). Pooled newborn windows at +1h: "
@@ -580,6 +585,13 @@ def main():
         f"{wc['still_indexed_near_zero_reserve_lt_1usd']['n']} "
         f"near-zero without it, "
         f"{wc['still_indexed_reserve_1_to_999usd']['n']} at $1-$999, "
+        f"0 destination, 0 de-indexed. Window 2 at +24h: "
+        f"{w2_24_collapse['denominator']} collapsed, "
+        f"{w2c['lp_withdrawn_rug_like_strong_pattern']['n']} strong "
+        f"pattern, "
+        f"{w2c['still_indexed_near_zero_reserve_lt_1usd']['n']} "
+        f"near-zero without it, "
+        f"{w2c['still_indexed_reserve_1_to_999usd']['n']} at $1-$999, "
         f"0 destination, 0 de-indexed. '0 graduation-flagged' is "
         f"structural: launchpad_details is null for every PumpSwap "
         f"pool in the raw data (destination venue, not a launchpad), "
@@ -623,6 +635,9 @@ def main():
         "same_token_destination_search_w1_24h":
             same_token_destination_search(
                 records_by_panel["newborn_w1_24h"]),
+        "same_token_destination_search_w2_24h":
+            same_token_destination_search(
+                records_by_panel["newborn_w2_24h"]),
         "migrated_destination_context": migrated_destination_context(),
         "caveats": [
             "No on-chain transaction tracing in the collected data: "
@@ -649,6 +664,7 @@ def main():
         "original_snapshot_sha256": sha,
         "pools": [r for panel_id in (
             "newborn_w1_1h", "newborn_w1_24h", "newborn_w2_1h",
+            "newborn_w2_24h",
             "snapshot1_followup") for r in records_by_panel[panel_id]],
     }
 
