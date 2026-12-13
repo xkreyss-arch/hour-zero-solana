@@ -1324,3 +1324,35 @@ caption {
 .checker-result p { margin: 4px 0; line-height: 1.45; overflow-wrap: anywhere; }
 .checker-result .pill { white-space: normal; }
 .checker-addr code { overflow-wrap: anywhere; word-break: break-all; font-size: 0.82rem; }
+
+/* ---------- Live pool checker (keyless, browser-side) ---------- */
+.live-panel { background: var(--panel); border: 1px solid var(--border);
+  border-left: 4px solid var(--accent); border-radius: var(--radius);
+  padding: 14px 16px; margin: 14px 0 4px; }
+.live-panel h2 { margin-top: 0; }
+.live-controls { align-items: end; }
+.live-controls label { flex: 1 1 320px; min-width: 0; }
+.live-controls input[type="search"] { width: 100%; min-width: 0; }
+.live-controls button { font: inherit; font-weight: 700; padding: 8px 14px;
+  background: var(--accent); color: #ffffff; border: 1px solid var(--accent);
+  border-radius: var(--radius); cursor: pointer; }
+.live-controls button:disabled { opacity: 0.55; cursor: wait; }
+.live-controls .live-example-btn { background: var(--panel); color: var(--accent-3);
+  border-color: var(--border); font-weight: 600; }
+@media (max-width: 560px) { .live-controls button { flex: 1 1 100%; } }
+.live-card { border-top: 1px solid var(--border); padding: 10px 0 2px; }
+.live-card h3 { margin: 0 0 4px; overflow-wrap: anywhere; }
+.live-verdict { font-weight: 800; margin: 4px 0; }
+.live-verdict--alive { color: var(--accent); }
+.live-verdict--dead { color: var(--danger); }
+.live-bars { list-style: none; margin: 6px 0; padding: 0; }
+.live-bar { display: flex; gap: 8px; align-items: baseline; padding: 2px 0;
+  overflow-wrap: anywhere; }
+.live-bar-mark { font-weight: 800; font-size: 0.78rem; letter-spacing: 0.04em;
+  min-width: 3.2em; }
+.live-bar--pass .live-bar-mark { color: var(--accent); }
+.live-bar--fail .live-bar-mark { color: var(--danger); }
+.live-bar--unknown .live-bar-mark { color: var(--warn-text); }
+.live-meta, .live-compare { color: var(--muted); font-size: 0.92rem; margin: 6px 0; }
+.live-addr { margin: 6px 0; overflow-wrap: anywhere; }
+.live-addr code { overflow-wrap: anywhere; word-break: break-all; font-size: 0.82rem; }

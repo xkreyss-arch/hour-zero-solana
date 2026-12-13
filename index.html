@@ -75,8 +75,34 @@
   </div>
 </header>
 
+<section id="live-check" aria-labelledby="live-check-heading">
+  <div class="wrap">
+    <div class="live-panel">
+      <h2 id="live-check-heading" tabindex="-1">Live pool checker &mdash; is this pool alive <em>now</em>?</h2>
+      <p class="section-intro">Paste any Solana <strong>pool address</strong> (or token mint).
+        Your browser queries the keyless <strong>GeckoTerminal public API</strong> directly
+        (DexScreener public API as fallback) &mdash; no API key, nothing sent to Hour Zero.
+        The verdict uses the same frozen <strong>Active-Alive</strong> bar as every panel below:
+        reserve &ge; $1,000, 24h volume &ge; $10, &ge; 2 trades in 24h. The panels themselves stay
+        frozen CoinGecko-API snapshots; this checker is the one live thing on the page, and it
+        labels its source and fetch time on every result.</p>
+      <div class="controls live-controls">
+        <label>Pool address or token mint
+          <input type="search" id="live-input" placeholder="e.g. 5YKGbzxj6pu3tvoFXi4hvNfA8hNWKhq7ruFqvsco5kh4" autocomplete="off" spellcheck="false">
+        </label>
+        <button type="button" id="live-button">Check live</button>
+        <button type="button" id="live-example" class="live-example-btn">Try a collected pool</button>
+      </div>
+      <p class="pool-count" id="live-status" role="status"></p>
+      <div id="live-result" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+
 <nav class="sticky-nav" aria-label="Page sections">
   <div class="wrap">
+    <a href="#live-check">Live check</a>
     <a href="#followup">65h later</a>
     <a href="#newborn">Newborn</a>
     <a href="#replication">Replication</a>
@@ -916,7 +942,7 @@
   <div class="wrap">
     <p>Market data powered by CoinGecko API &mdash; every figure is computed from the
       frozen per-pool JSON in <code>data/</code> (file list under Methodology &rarr; Cite
-      this). Point-in-time snapshots, not live data; no numbers invented; empty cohorts
+      this). Point-in-time snapshots, not live data (the one exception is the live pool checker above, which queries GeckoTerminal/DexScreener public APIs from your browser and labels its source); no numbers invented; empty cohorts
       show &ldquo;not measured&rdquo;. Scores/labels are Hour Zero&rsquo;s, not CoinGecko fields.</p>
     <p>Hour Zero &mdash; CoinGecko API &times; Superteam &ldquo;Long Tail&rdquo; Hackathon.
       Source and setup: <a href="https://github.com/xkreyss-arch/hour-zero-solana">github.com/xkreyss-arch/hour-zero-solana</a> (README).</p>
@@ -927,5 +953,6 @@
      Opened via file:// it shows an error instead of figures, by design. -->
 
 <script src="app.js"></script>
+<script src="live-checker.js"></script>
 </body>
 </html>
