@@ -16,7 +16,8 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORE = ["verify_fix136", "verify_fix2", "verify_fix3", "verify_fix4",
-        "verify_fix5", "verify_methodology", "verify_refresh"]
+        "verify_fix5", "verify_methodology", "verify_refresh",
+        "verify_collected", "verify_newborn_horizons", "verify_followup2"]
 # Documented superseded fix6 checks (README "Collect fresh data /
 # verify"): hero label, eyebrow span, README <2,200 words era checks.
 KNOWN_SUPERSEDED_MARKERS = ("hero stat label", "eyebrow", "README <")

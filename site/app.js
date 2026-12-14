@@ -52,6 +52,7 @@
 
   var DATA_URL = "data/latest.json";
   var FOLLOWUP_URL = "data/followup-20261211T181545Z.json";
+  var FOLLOWUP2_URL = "data/followup2-20261214T015713Z.json";
   var REPLICATION_URL = "data/replication-20261211T182212Z.json";
   var REPLICATION2_URL = "data/replication2-20261212T054112Z.json";
   var MANIFEST_URL = "data/panels-manifest.json";
@@ -482,7 +483,8 @@
                         optional(VENUE_SPLIT_URL), optional(REFRESH_URL),
                         optional(COLLECTED_SUMMARY_URL),
                         optional(NEWBORN_24H_URL),
-                        optional(NEWBORN2_24H_URL)])
+                        optional(NEWBORN2_24H_URL),
+                        optional(FOLLOWUP2_URL)])
       .then(function (parts) {
         return { latest: parts[0], followup: parts[1].data, followupError: parts[1].error,
                  replication: parts[2].data, replicationError: parts[2].error,
@@ -498,7 +500,8 @@
                  refresh: parts[12].data, refreshError: parts[12].error,
                  collected: parts[13].data, collectedError: parts[13].error,
                  newborn24h: parts[14].data, newborn24hError: parts[14].error,
-                 newborn2_24h: parts[15].data, newborn2_24hError: parts[15].error };
+                 newborn2_24h: parts[15].data, newborn2_24hError: parts[15].error,
+                 followup2: parts[16].data, followup2Error: parts[16].error };
       })
       .catch(function (err) {
         if (window.location.protocol === "file:") {
@@ -996,6 +999,8 @@
   function buildExtra(model, bundle) {
     return { followup: followupStats(bundle.followup),
              followupError: bundle.followupError,
+             followup2: followupStats(bundle.followup2),
+             followup2Error: bundle.followup2Error,
              replication: replicationStats(model, bundle.replication),
              replicationError: bundle.replicationError,
              replication2: replication2Stats(model, bundle.replication, bundle.replication2),
@@ -1242,6 +1247,97 @@
         "Source: data/followup-20261211T181545Z.json, recomputed from per-pool rows.");
     }
 
+    /* --- Panel A2: second longitudinal re-check (~121h, 14 Dec) ---
+       Additive second status point; the 65h headline above is unchanged.
+       Every figure recomputed from per-pool rows; destinations counted
+       separately, never merged into the primary endpoint. */
+    var fu2 = extra.followup2;
+    if (!fu2) {
+      setText("followup2-intro", "The second re-check file " +
+        "(data/followup2-20261214T015713Z.json) could not be loaded (" +
+        (extra.followup2Error || "unknown error") +
+        "), so no second re-check figures are shown. Hour Zero never invents numbers.");
+      el("followup2-table-body").innerHTML =
+        '<tr><td colspan="7" class="missing">Second re-check data not loaded.</td></tr>';
+      setText("followup2-note", "");
+    } else {
+      var o2 = fu2.overall;
+      var pct2 = (o2.k / o2.n) * 100;
+      var ages2 = fu2.data.pools.map(function (r) { return r.age_days_at_recheck; })
+        .filter(function (a) { return typeof a === "number"; });
+      var ageLo = Math.min.apply(null, ages2), ageHi = Math.max.apply(null, ages2);
+      var dests = Array.isArray(fu2.data.migrated_destinations)
+        ? fu2.data.migrated_destinations : [];
+      var destAlive = dests.filter(function (d) {
+        return d.found && d.reserve_in_usd >= 1000 &&
+          d.volume_h24_usd >= 10 && d.tx_count_h24 >= 2;
+      }).length;
+      var stillFrom65 = "";
+      if (fu) {
+        var alive65 = {};
+        fu.data.pools.forEach(function (r) {
+          if (r.found && r.reserve_in_usd >= 1000 &&
+              r.volume_h24_usd >= 10 && r.tx_count_h24 >= 2) {
+            alive65[r.address] = true;
+          }
+        });
+        var n65 = Object.keys(alive65).length;
+        var still65 = fu2.data.pools.filter(function (r) {
+          return alive65[r.address] && r.found &&
+            r.reserve_in_usd >= 1000 && r.volume_h24_usd >= 10 &&
+            r.tx_count_h24 >= 2;
+        }).length;
+        stillFrom65 = " " + still65 + " of the " + n65 +
+          " Active-Alive at ~65 h still were.";
+      }
+      el("followup2-intro").innerHTML =
+        "On 14 Dec 2026 (01:57–02:03 UTC), about " + Math.round(fu2.hours) +
+        " hours after Snapshot 1, we re-queried the same " + o2.n +
+        " pool addresses one by one again (CoinGecko onchain API; pools then " +
+        ageLo.toFixed(1) + "–" + ageHi.toFixed(1) + " days old). " +
+        (o2.nNotFound === 0
+          ? "All " + o2.nFound + " were still indexed (not found: 0). "
+          : o2.nFound + " were still indexed; " + o2.nNotFound +
+            " not found stay in the denominator. ") +
+        "<strong>Still ≈0: only " + o2.k + " of " + o2.n + " (" +
+        pct2.toFixed(2) + "%, 95% CI " + fmtCI2(wilson(o2.k, o2.n)) +
+        ") cleared the bar.</strong> The liquidity/activity split is as " +
+        "before — " + o2.nReserve1k + "/" + o2.n + " held ≥$1,000 (median " +
+        "reserve " + fmtUSDExact(o2.medianReserve) + ") — but activity " +
+        "stayed stopped: median 24h volume " + fmtUSDExact(o2.medianVol) +
+        ", median trades " + o2.medianTx + ", only " + o2.nVol10 +
+        " pools had ≥$10 volume and " + o2.nTx2 + " had ≥2 trades. Of " +
+        fu2.wasAliveN + " alive on 9 Dec, " + fu2.wasAliveK + " still were." +
+        stillFrom65;
+      el("followup2-table-body").innerHTML = fu2.byCohort.map(function (c, i) {
+        var snap = model.cohorts[i];
+        return '<tr><th scope="row" data-sort="' + i + '">' + esc(snap.ageLabel) +
+          "<small>query bin " + esc(c.label) + " · n=" + c.n + "</small></th>" +
+          '<td data-sort="' + c.medianAgeDays + '">≈' + c.medianAgeDays.toFixed(1) + " days</td>" +
+          '<td data-sort="' + c.nFound + '">' + c.nFound + " / " + c.nNotFound + "</td>" +
+          cohortPctCell2(c.k, c.n) +
+          '<td data-sort="' + c.medianReserve + '">' + fmtUSDExact(c.medianReserve) + "</td>" +
+          cohortPctCell(c.nReserve1k, c.n) +
+          medianPairCell(c.medianVol, c.medianTx, c.nFound) + "</tr>";
+      }).join("") +
+        '<tr><th scope="row" data-sort="5"><strong>Overall</strong><small>all five original cohorts</small></th>' +
+        '<td data-sort="-1">' + ageLo.toFixed(1) + "–" + ageHi.toFixed(1) + " days</td>" +
+        '<td data-sort="' + o2.nFound + '"><strong>' + o2.nFound + " / " + o2.nNotFound + "</strong></td>" +
+        cohortPctCell2(o2.k, o2.n) +
+        '<td data-sort="' + o2.medianReserve + '"><strong>' + fmtUSDExact(o2.medianReserve) + "</strong></td>" +
+        cohortPctCell(o2.nReserve1k, o2.n) +
+        medianPairCell(o2.medianVol, o2.medianTx, o2.nFound) + "</tr>";
+      makeSortable(el("followup2-table-body").closest("table"));
+      setText("followup2-note",
+        "Status at re-check time, not a survival rate: the days in between were not " +
+        "observed, " + o2.nGraduated + "/" + o2.n + " pools had graduated/migrated " +
+        "(their token may trade elsewhere), and ages at re-check mix " +
+        ageLo.toFixed(1) + "–" + ageHi.toFixed(1) + " days. Migrated destinations " +
+        "re-queried in the same run: " + destAlive + "/" + dests.length +
+        " Active-Alive — counts only, never merged into the " + o2.k + "/" + o2.n +
+        " above. Source: data/followup2-20261214T015713Z.json, recomputed from per-pool rows.");
+    }
+
     /* --- Panel B: replication 1 + replication 2 + pooled Δ1h ---
        Headline = pooled Δ1h across the three snapshots; replication 2
        table visible, replication 1 detail collapsed in the HTML. */
@@ -1297,8 +1393,8 @@
         "birth-minute step is the moment pools die. Source: " +
         "data/replication2-20261212T054112Z.json, recomputed from per-pool rows.");
     }
-    /* Data-as-of stamps, verbatim from the panels manifest. The pending
-       second re-check is rendered as planned, never as measured. */
+    /* Data-as-of stamps, verbatim from the panels manifest. Pending
+       panels render as scheduled, never as measured. */
     (function renderStamps() {
       var node = el("panels-stamp");
       if (!node) return;
@@ -2396,6 +2492,11 @@
         note += " Re-check (11 Dec 2026 18:15–18:22 UTC): 489 per-pool calls to " +
           "GET /onchain/networks/solana/pools/{address} — data/followup-20261211T181545Z.json.";
       }
+      if (extra && extra.followup2) {
+        note += " Second re-check (14 Dec 2026 01:57–02:03 UTC, ~121 h after " +
+          "Snapshot 1): 489 per-pool calls + 22 destination calls — " +
+          "data/followup2-20261214T015713Z.json.";
+      }
       if (extra && extra.replication) {
         note += " Replication 1 (11 Dec 2026 18:22 UTC): 30 megafilter calls, identical " +
           "collector logic — data/replication-20261211T182212Z.json.";
@@ -2404,7 +2505,7 @@
         note += " Replication 2 (12 Dec 2026 05:41 UTC): 60 megafilter calls, same logic, " +
           "adaptive pages to 220/cohort (6–24h ceilinged at 200) — " +
           "data/replication2-20261212T054112Z.json. Stamps for every panel: " +
-          "data/panels-manifest.json; second re-check planned ~14 Dec, not yet collected.";
+          "data/panels-manifest.json.";
       }
       setText("snapshot-note", note);
     }

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hour Zero — Only 4 of 489 pools stayed alive</title>
-<meta name="description" content="Hour Zero re-checked the same 489 Solana pools about 65 hours after Snapshot 1: only 4 of 489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades; 18 pools had ≥2 trades, 5 had ≥$10 volume), though most kept their liquidity. Pools were 2.7-9.7 days old at re-check. No first-hour cliff on pump.fun: pooled Δ1h across six snapshots +4.91pp as of 13 Dec (per-snapshot +12.0/0.0/0.0/0.0/+20.45/−1.82pp; one refresh hit +20.45pp — birth-slice noise is real; live panel recomputes on every refresh), and two newborn cohorts (500 pools each, 12 Dec) moved 47.6% → 45.0% (paired −2.6pp) and 50.2% → 46.0% (paired −4.2pp) in their first hour (pooled −3.4pp, 95% CI −4.85 to −1.95; two windows one morning). The flat first hour is a pump.fun result (425→425/838, +0.00pp pooled); non-pump.fun pools fell 64→30/162 (−20.99pp pooled, pumpswap-driven; non-pump ex-pumpswap −5.88pp, n=85). Pool status at re-check time, not token survival. Data by CoinGecko API. At +24h the windows diverge: window 1 219/500 (43.8%), paired -3.80pp vs enrolment (pump.fun 203 to 205/426, +0.47pp); window 2 131/500 (26.2%), paired -24.00pp (pump.fun 222 to 126/412, -23.30pp; activity-driven, reserves broadly intact). Pooled +24h 489 to 350/1,000 (35.0%), paired -13.90pp, descriptive only; per-window primary. Pumpswap pooled 48 to 7/77 (-53.25pp).">
+<meta name="description" content="Hour Zero re-checked the same 489 Solana pools about 65 hours after Snapshot 1: only 4 of 489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades; 18 pools had ≥2 trades, 5 had ≥$10 volume), though most kept their liquidity. Pools were 2.7-9.7 days old at re-check. No first-hour cliff on pump.fun: pooled Δ1h across six snapshots +4.91pp as of 13 Dec (per-snapshot +12.0/0.0/0.0/0.0/+20.45/−1.82pp; one refresh hit +20.45pp — birth-slice noise is real; live panel recomputes on every refresh), and two newborn cohorts (500 pools each, 12 Dec) moved 47.6% → 45.0% (paired −2.6pp) and 50.2% → 46.0% (paired −4.2pp) in their first hour (pooled −3.4pp, 95% CI −4.85 to −1.95; two windows one morning). The flat first hour is a pump.fun result (425→425/838, +0.00pp pooled); non-pump.fun pools fell 64→30/162 (−20.99pp pooled, pumpswap-driven; non-pump ex-pumpswap −5.88pp, n=85). Pool status at re-check time, not token survival. Data by CoinGecko API. At +24h the windows diverge: window 1 219/500 (43.8%), paired -3.80pp vs enrolment (pump.fun 203 to 205/426, +0.47pp); window 2 131/500 (26.2%), paired -24.00pp (pump.fun 222 to 126/412, -23.30pp; activity-driven, reserves broadly intact). Pooled +24h 489 to 350/1,000 (35.0%), paired -13.90pp, descriptive only; per-window primary. Pumpswap pooled 48 to 7/77 (-53.25pp) Second re-check 14 Dec (~121h after Snapshot 1; pools 5.0-12.0 days old): still ~0 - 3/489 (0.61%, 95% CI 0.21-1.79%) Active-Alive, 297 held >=$1,000 reserve (median $1,302.20), only 4 had >=$10 volume; migrated destinations 1/22 Active-Alive, counts only.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hour Zero — Only 4 of 489 pools stayed alive">
-<meta property="og:description" content="Re-checking the same 489 Solana pools ≈65 hours later: 4/489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades). No first-hour cliff on pump.fun: pooled Δ1h across six snapshots +4.91pp as of 13 Dec (one refresh hit +20.45pp — birth-slice noise is real); two newborn cohorts 47.6% → 45.0% and 50.2% → 46.0% after 1h (pooled paired −3.4pp); flat first hour is pump.fun-only (425→425/838), non-pump fell −21pp pooled (64→30/162, pumpswap-driven; ex-pumpswap −5.88pp). Data by CoinGecko API. At +24h windows diverge: W1 219/500 (43.8%, paired -3.80pp, pump.fun flat) vs W2 131/500 (26.2%, paired -24.00pp, pump.fun -23.30pp, activity-driven); pooled 350/1,000 (35.0%), paired -13.90pp descriptive. Pumpswap pooled 48 to 7/77.">
+<meta property="og:description" content="Re-checking the same 489 Solana pools ≈65 hours later: 4/489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades). No first-hour cliff on pump.fun: pooled Δ1h across six snapshots +4.91pp as of 13 Dec (one refresh hit +20.45pp — birth-slice noise is real); two newborn cohorts 47.6% → 45.0% and 50.2% → 46.0% after 1h (pooled paired −3.4pp); flat first hour is pump.fun-only (425→425/838), non-pump fell −21pp pooled (64→30/162, pumpswap-driven; ex-pumpswap −5.88pp). Data by CoinGecko API. At +24h windows diverge: W1 219/500 (43.8%, paired -3.80pp, pump.fun flat) vs W2 131/500 (26.2%, paired -24.00pp, pump.fun -23.30pp, activity-driven); pooled 350/1,000 (35.0%), paired -13.90pp descriptive. Pumpswap pooled 48 to 7/77 Second re-check 14 Dec (~121h after Snapshot 1; pools 5.0-12.0 days old): still ~0 - 3/489 (0.61%, 95% CI 0.21-1.79%) Active-Alive, 297 held >=$1,000 reserve (median $1,302.20), only 4 had >=$10 volume; migrated destinations 1/22 Active-Alive, counts only.">
 <meta property="og:url" content="https://xkreyss-arch.github.io/hour-zero-solana/">
 <meta property="og:image" content="https://xkreyss-arch.github.io/hour-zero-solana/og-card.png">
 <meta property="og:image:width" content="1200">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="Hour Zero: 65 hours later only 4 of 489 Solana pools still clear the alive bar (297 held at least $1,000 reserve, 5 had at least $10 of 24h volume); pooled first-hour delta +4.91pp across six snapshots as of 13 Dec (per-snapshot +12.0/0.0/0.0/0.0/+20.45/−1.82pp; one refresh hit +20.45pp); newborn cohorts 47.6% to 45.0% and 50.2% to 46.0% in one hour (pooled paired minus 3.4pp); pump.fun flat pooled, non-pump.fun down 21pp pooled, pumpswap-driven (ex-pumpswap down 5.88pp).">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Hour Zero — Only 4 of 489 pools stayed alive">
-<meta name="twitter:description" content="Re-checking the same 489 Solana pools ≈65 hours later: 4/489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades). No first-hour cliff on pump.fun: pooled Δ1h across six snapshots +4.91pp as of 13 Dec (one refresh hit +20.45pp — birth-slice noise is real); two newborn cohorts 47.6% → 45.0% and 50.2% → 46.0% after 1h (pooled −3.4pp); flat first hour is pump.fun-only, non-pump −21pp pooled (pumpswap-driven). Data by CoinGecko API. +24h windows diverge: W1 219/500 (43.8%, -3.80pp) vs W2 131/500 (26.2%, -24.00pp); pooled 350/1,000 (35.0%).">
+<meta name="twitter:description" content="Re-checking the same 489 Solana pools ≈65 hours later: 4/489 (0.82%, 95% CI 0.32-2.08%) still cleared the Active-Alive bar (reserve ≥$1,000, 24h volume ≥$10, ≥2 trades). No first-hour cliff on pump.fun: pooled Δ1h across six snapshots +4.91pp as of 13 Dec (one refresh hit +20.45pp — birth-slice noise is real); two newborn cohorts 47.6% → 45.0% and 50.2% → 46.0% after 1h (pooled −3.4pp); flat first hour is pump.fun-only, non-pump −21pp pooled (pumpswap-driven). Data by CoinGecko API. +24h windows diverge: W1 219/500 (43.8%, -3.80pp) vs W2 131/500 (26.2%, -24.00pp); pooled 350/1,000 (35.0%) Second re-check 14 Dec (~121h after Snapshot 1; pools 5.0-12.0 days old): still ~0 - 3/489 (0.61%, 95% CI 0.21-1.79%) Active-Alive, 297 held >=$1,000 reserve (median $1,302.20), only 4 had >=$10 volume; migrated destinations 1/22 Active-Alive, counts only.">
 <meta name="twitter:image" content="https://xkreyss-arch.github.io/hour-zero-solana/og-card.png">
 <meta name="twitter:image:alt" content="Hour Zero: 65 hours later only 4 of 489 Solana pools still clear the alive bar; pooled Δ1h +4.91pp across six snapshots as of 13 Dec (one refresh +20.45pp) and two newborn cohorts pooled −3.4pp paired in 1h; no first-hour cliff on pump.fun, non-pump −21pp pooled, pumpswap-driven (ex-pumpswap −5.88pp).">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%23edf1f6'/%3E%3Ctext x='16' y='23' font-size='19' font-family='monospace' font-weight='bold' fill='%23006b43' text-anchor='middle'%3E0%3C/text%3E%3C/svg%3E">
@@ -140,6 +140,24 @@
         </table>
       </div>
       <p class="chart-note" id="followup-note"></p>
+
+      <h3 id="followup2-heading">Second re-check: the same 489 pools, about 121 hours on</h3>
+      <p class="section-intro" id="followup2-intro">Loading the second re-check&hellip;</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Second longitudinal re-check by original cohort — scrollable table">
+        <table class="table--compact prio-followup">
+          <caption>Same 489 pools again, re-queried 14 Dec 2026 01:57&ndash;02:03 UTC
+          (&asymp;121 h after Snapshot 1; pools then 5.0&ndash;12.0 days old). Not-found pools
+          would stay in the denominator (there were none). % need n&ge;30, Wilson 95% CIs.</caption>
+          <thead>
+            <tr><th scope="col">Original cohort (Snapshot 1)</th><th scope="col">Age at re-check (median)</th>
+            <th scope="col">Found / not found</th><th scope="col">Active-Alive now</th>
+            <th scope="col">Median reserve</th><th scope="col">Reserve &ge; $1k</th>
+            <th scope="col">Median vol 24h / trades</th></tr>
+          </thead>
+          <tbody id="followup2-table-body"></tbody>
+        </table>
+      </div>
+      <p class="chart-note" id="followup2-note"></p>
 
       <h3 id="solana-heading">Launchpads and graduation</h3>
       <details class="appendix-details">
@@ -514,7 +532,8 @@
         <p class="chart-note"><strong>Honest framing:</strong> Snapshot 1 is five
           <em>birth-minute slices</em> (&asymp;2 min&ndash;&asymp;7 days old), not age ranges;
           bin labels are query windows only. We re-checked the same 489 pools &asymp;65 h later
-          (then 2.7&ndash;9.7 days old), ran an identical replication snapshot, then a bigger
+          (then 2.7&ndash;9.7 days old) and again &asymp;121 h after Snapshot 1
+          (14 Dec; then 5.0&ndash;12.0 days old, still &asymp;0: 3/489), ran an identical replication snapshot, then a bigger
           one (1,080 pools, 12 Dec). Re-check = pool status then, not token survival.</p>
       </details>
 
@@ -534,8 +553,10 @@
         (pump.fun 222→126/412, −23.30pp; activity-driven, reserves broadly intact);
         pooled +24 h 489→350/1,000 (35.0%), paired −13.90pp, descriptive only because
         the windows diverge — both +72 h scheduled, not yet collected), an eight-slice age grid at one moment, and a
-        one-by-one query of the 22 graduated pools&rsquo; migrated destinations. A second re-check of the
-        original 489 pools is planned for ~14 Dec 2026 and is not yet collected. Pools were queried in five age windows
+        one-by-one query of the 22 graduated pools&rsquo; migrated destinations, and a second
+        one-by-one re-check of the original 489 pools on 14 Dec 2026 01:57&ndash;02:03 UTC
+        (&asymp;121 h after Snapshot 1; 3/489 = 0.61%, 95% CI 0.21&ndash;1.79% Active-Alive;
+        destinations re-queried in-run, 1/22 Active-Alive, counts only, never merged). Pools were queried in five age windows
         (0&ndash;1h, 1&ndash;6h, 6&ndash;24h, 1&ndash;7d, 7&ndash;30d), newest first, up to 100 per
         cohort (89 in the oldest cohort of the 9 Dec snapshot &mdash; below the n = 100 collector
         target, because the page-7 headroom fetch was not run for that cohort; it still clears
@@ -554,11 +575,12 @@
         the share above $100, $1,000, $10,000 and $100,000 so the finding does not depend on one threshold.
         Every percentage shows its sample size n and a 95% confidence interval; we report no
         percentage for n&lt;30 (cohorts) or n&lt;10 (venues). <strong>What this is not:</strong>
-        Snapshot 1 compares pools of different ages at one instant; the re-check adds exactly
-        one later status per named pool &mdash; two time points, nothing observed in between,
+        Snapshot 1 compares pools of different ages at one instant; the re-checks add exactly
+        two later statuses per named pool &mdash; three time points, nothing observed in between,
         so no survival curve, half-life or day-of-death. Pool death is not token death: a token that migrates to another pool leaves a dead
         pool behind. Volume can be washed, and &ldquo;venue&rdquo; means the DEX where the pool trades,
         not necessarily the launchpad that created the token. Full data: <code>data/latest.json</code>, <code>data/followup-20261211T181545Z.json</code>,
+        <code>data/followup2-20261214T015713Z.json</code>,
         <code>data/replication-20261211T182212Z.json</code>, <code>data/replication2-20261212T054112Z.json</code>,
         <code>data/newborn-enrol-20261212T062941Z.json</code>,
         <code>data/newborn-requery-1h-20261212T072943Z.json</code>,
@@ -580,8 +602,8 @@
         <div class="method-card">
           <h3>AfterLaunch</h3>
           <p>AfterLaunch answers 7/30-day survival with true longitudinal follow-up, half-life and
-          day-of-death &mdash; we do not replicate that: our re-check is one status per pool
-          &asymp;65 hours after Snapshot 1, with no observations in between. Hour Zero asks a narrower question at the
+          day-of-death &mdash; we do not replicate that: our re-checks are one status per pool
+          &asymp;65 and &asymp;121 hours after Snapshot 1, with no observations in between. Hour Zero asks a narrower question at the
           young edge: is the share alive already much lower &asymp;1 h after birth than &asymp;2 min
           after birth, across all pools including never-graduated tokens, with $1k/$10k/$100k
           tiers and % alive by venue? In this snapshot the answer is no detectable first-hour
@@ -677,6 +699,7 @@
         <p id="cite-text">Loading&hellip;</p>
         <p>Repo: <a href="https://github.com/xkreyss-arch/hour-zero-solana">github.com/xkreyss-arch/hour-zero-solana</a>.
         Files: <code>data/latest.json</code>, <code>data/followup-20261211T181545Z.json</code>,
+        <code>data/followup2-20261214T015713Z.json</code>,
         <code>data/replication-20261211T182212Z.json</code>,
         <code>data/replication2-20261212T054112Z.json</code>,
         <code>data/newborn-enrol-20261212T062941Z.json</code>,
@@ -751,17 +774,17 @@
         <summary><span class="appendix-title">What this cannot prove</span><span class="appendix-hint">survivorship, causality, slice noise</span></summary>
         <div class="method-card method-card--wide">
         <ul>
-          <li><strong>Cross-sectional curve; two-point re-check.</strong> Each Snapshot 1 cohort is a
+          <li><strong>Cross-sectional curve; three-point re-checks.</strong> Each Snapshot 1 cohort is a
             different set of pools at a different age, so the curve compares different pools. The
-            re-check follows the same 489 named pools to exactly one later instant
-            (&asymp;65 hours on) &mdash; status at two time points, with the days in between
+            re-checks follow the same 489 named pools to exactly two later instants
+            (&asymp;65 and &asymp;121 hours on) &mdash; status at three time points, with the days in between
             unobserved (a pool could have traded in between and stopped, or vice versa).</li>
           <li><strong>No survival analysis.</strong> No Kaplan&ndash;Meier curve, no median survival time,
             no hazard and no half-life is estimated here, because no pool has an observed
             time-to-event and no pool is right-censored: &lsquo;alive&rsquo; is a state at measurement
             time, not an event with a date. The curve above is a cross-sectional age profile
-            &mdash; five different birth slices at one instant &mdash; and the re-check is a
-            two-point status, neither a survival function S(t).</li>
+            &mdash; five different birth slices at one instant &mdash; and the re-checks are
+            three-point statuses, neither a survival function S(t).</li>
           <li><strong>Survivorship bias.</strong> The reported share alive is a cross-sectional
             share among pools CoinGecko still indexes at measurement time &mdash; not a survival
             probability. Delisted pools (disproportionately dead) are missing from the denominator,
@@ -896,6 +919,7 @@
       <p class="csv-downloads">Download pool-level CSV (generated from the shipped JSON, no key):
         <a href="data/pools-snapshot1.csv" download>Snapshot 1 (489)</a> &middot;
         <a href="data/pools-followup-65h.csv" download>65h re-check (489)</a> &middot;
+        <a href="data/pools-followup2.csv" download>Second re-check ~121h (489)</a> &middot;
         <a href="data/pools-replication1.csv" download>Replication 1 (467)</a> &middot;
         <a href="data/pools-replication2.csv" download>Replication 2 (1,080)</a> &middot;
         <a href="data/pools-newborn-enrol.csv" download>Newborn W1 enrolment (500)</a> &middot;
