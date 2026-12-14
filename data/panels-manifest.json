@@ -1,7 +1,7 @@
 {
   "kind": "panels_manifest",
-  "manifest_generated_at_utc": "2026-12-13T23:47:02Z",
-  "manifest_generated_at_wib": "2026-12-14T06:47:02+07:00",
+  "manifest_generated_at_utc": "2026-12-14T02:04:22Z",
+  "manifest_generated_at_wib": "2026-12-14T09:04:22+07:00",
   "liveness": "static_snapshots_not_live",
   "liveness_note": "Every panel is a point-in-time snapshot or re-check with the generated_at stamp shown. Nothing here is live/streaming data; do not label any panel LIVE.",
   "definition": "Active-Alive = reserve >= $1,000 AND volume_h24 >= $10 AND tx_count_h24 >= 2. Wilson 95% CIs; % suppressed when n<30. Cohorts are thin birth slices at the young edge of each age bin.",
@@ -255,22 +255,19 @@
       "file_sha256": "98a560b0790b46d9e4d3726a1d66ef98111d63fdd6e92b2913cabd29f2a6b744"
     },
     {
-      "id": "followup2-pending",
-      "label": "Longitudinal re-check 2 (planned ~14 Dec 2026)",
+      "id": "followup2",
+      "label": "Longitudinal re-check 2",
       "kind": "longitudinal_recheck_2",
-      "status": "pending",
-      "generated_at_utc": null,
-      "generated_at_wib": null,
-      "data_as_of_display": null,
+      "status": "collected",
+      "generated_at_utc": "2026-12-14T02:03:57Z",
+      "generated_at_wib": "2026-12-14T09:03:57+07:00",
+      "data_as_of_display": "14 Dec 2026 02:03 UTC / 14 Dec 2026 09:03 WIB",
       "n": 489,
-      "source": "CoinGecko Pro API GET /onchain/networks/solana/pools/{address}, same 489 pools one by one (planned)",
-      "file": null,
-      "raw_file": null,
-      "note": "NOT collected yet \u2014 no data, no stamp. Planned for ~14 Dec 2026; do not display as measured.",
-      "planned_for": "2026-12-14",
-      "command": "python3 scripts/followup2_recheck.py --confirm-full",
-      "expected_api_calls": 489,
-      "expected_runtime": "~7 minutes"
+      "source": "CoinGecko Pro API GET /onchain/networks/solana/pools/{address}, same 489 pools one by one",
+      "file": "data/followup2-20261214T015713Z.json",
+      "raw_file": "data/raw/followup2-20261214T015713Z.json",
+      "note": "Fetch window 2026-12-14T01:57:13Z to 2026-12-14T02:03:57Z UTC.",
+      "file_sha256": "640166b7e1d1d9b91e6aaf2eafacba8b2a9aafbbf9bea3abd2c059214e2ea2f8"
     },
     {
       "id": "refresh-latest",
@@ -292,15 +289,15 @@
       "label": "Collected pools: scale, history, routes",
       "kind": "collected_summary_analysis",
       "status": "collected",
-      "generated_at_utc": "2026-12-13T23:47:00Z",
-      "generated_at_wib": "2026-12-14T06:47:00+07:00",
-      "data_as_of_display": "13 Dec 2026 23:47 UTC / 14 Dec 2026 06:47 WIB",
+      "generated_at_utc": "2026-12-14T02:04:22Z",
+      "generated_at_wib": "2026-12-14T09:04:22+07:00",
+      "data_as_of_display": "14 Dec 2026 02:04 UTC / 14 Dec 2026 09:04 WIB",
       "n": 18244,
       "source": "Derived analysis (0 API calls) of every collected panel; searchable index data/collected-index.json (collected pools only, last observation, not live)",
       "file": "data/collected-summary.json",
       "raw_file": null,
-      "note": "Distinct pools 18244, observations 23764, cross-sectional distinct 16591; rebuild with scripts/build_collected_index.py after any new panel, recount scripts/verify_collected.py.",
-      "file_sha256": "e6fe65dd0d14e1fa4fdc721edd4dd49683ff7c8cde6a12b070f53e21d3d9f33c"
+      "note": "Distinct pools 18244, observations 24275, cross-sectional distinct 16591; rebuild with scripts/build_collected_index.py after any new panel, recount scripts/verify_collected.py.",
+      "file_sha256": "0ae57937e87141e5b316b91f87d77b4dd3c06e5fd9c3b89f8a4f0928de02b5ee"
     }
   ]
 }
