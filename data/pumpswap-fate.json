@@ -1,7 +1,7 @@
 {
   "kind": "pumpswap_fate_table",
-  "generated_at": "2026-12-15T08:43:39Z",
-  "generated_at_wib": "2026-12-15T15:43:39+07:00",
+  "generated_at": "2026-12-15T11:47:05Z",
+  "generated_at_wib": "2026-12-15T18:47:05+07:00",
   "api_calls_this_run": 0,
   "liveness": "derived_analysis_of_static_snapshots_not_live",
   "definition": "Fate of PumpSwap pools between baseline and horizon, mutually exclusive classes by precedence: destination present > not indexed > strong LP-withdrawal pattern (baseline >= $1,000, horizon < $1, still indexed on pumpswap, no destination, FDV ratio >= 0.5) > still indexed near-zero (< $1) > still indexed $1-$999 > still indexed >= $1,000 > indeterminate. Denominators: all pumpswap at baseline; baseline reserve >= $1,000; collapse subset (baseline >= $1,000 and horizon < $1,000 / not indexed / destination). % suppressed when denominator < 30 (repo rule).",
@@ -2848,7 +2848,7 @@
     "n_collapse_to_lt_1usd_pools_checked": 21,
     "n_with_another_collected_pool_same_base_token": 5,
     "n_with_same_token_pool_reserve_ge_1000usd_at_last_observation": 0,
-    "max_same_token_other_pool_reserve_usd_at_last_observation": 0.05,
+    "max_same_token_other_pool_reserve_usd_at_last_observation": 0.01,
     "n_pumpswap_pools_that_are_recorded_destination_of_a_graduated_birth_pool": 6,
     "note": "Same-token pools elsewhere in the collected data are themselves near-zero at last observation, so no liquidity destination is visible offline; that does not prove none exists on-chain."
   },
@@ -2866,7 +2866,7 @@
     "n_collapse_to_lt_1usd_pools_checked": 18,
     "n_with_another_collected_pool_same_base_token": 4,
     "n_with_same_token_pool_reserve_ge_1000usd_at_last_observation": 0,
-    "max_same_token_other_pool_reserve_usd_at_last_observation": 0.05,
+    "max_same_token_other_pool_reserve_usd_at_last_observation": 0.01,
     "n_pumpswap_pools_that_are_recorded_destination_of_a_graduated_birth_pool": 2,
     "note": "Same-token pools elsewhere in the collected data are themselves near-zero at last observation, so no liquidity destination is visible offline; that does not prove none exists on-chain."
   },
