@@ -1,7 +1,7 @@
 {
   "kind": "pumpswap_fate_table",
-  "generated_at": "2026-12-15T03:47:30Z",
-  "generated_at_wib": "2026-12-15T10:47:30+07:00",
+  "generated_at": "2026-12-15T08:43:39Z",
+  "generated_at_wib": "2026-12-15T15:43:39+07:00",
   "api_calls_this_run": 0,
   "liveness": "derived_analysis_of_static_snapshots_not_live",
   "definition": "Fate of PumpSwap pools between baseline and horizon, mutually exclusive classes by precedence: destination present > not indexed > strong LP-withdrawal pattern (baseline >= $1,000, horizon < $1, still indexed on pumpswap, no destination, FDV ratio >= 0.5) > still indexed near-zero (< $1) > still indexed $1-$999 > still indexed >= $1,000 > indeterminate. Denominators: all pumpswap at baseline; baseline reserve >= $1,000; collapse subset (baseline >= $1,000 and horizon < $1,000 / not indexed / destination). % suppressed when denominator < 30 (repo rule).",
@@ -1435,6 +1435,710 @@
             "baseline_reserve_usd": 5170.2916,
             "horizon_reserve_usd": 1377.2739,
             "fdv_ratio": 0.168,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          }
+        ],
+        "indeterminate_missing_fields": []
+      }
+    },
+    "newborn_w1_72h": {
+      "baseline_file": "data/newborn-enrol-20261212T062941Z.json",
+      "horizon_file": "data/newborn-requery-72h-20261215T063016Z.json",
+      "raw_horizon_file": "data/raw/newborn-requery-72h-20261215T063016Z.json",
+      "baseline_at_utc": "2026-12-12T06:29:41Z",
+      "horizon_fetch_started_utc": "2026-12-15T06:30:16Z",
+      "horizon_label": "72h",
+      "reserve_trajectory_medians_usd": {
+        "all_pumpswap_baseline": 10864.2844,
+        "all_pumpswap_horizon": 0.0058,
+        "baseline_ge_1000_baseline": 17774.0818,
+        "baseline_ge_1000_horizon": 0.0201,
+        "collapse_to_lt_1_baseline": 17774.0818,
+        "collapse_to_lt_1_horizon": 0.0041
+      },
+      "fate_all_pumpswap_at_baseline": {
+        "denominator": 38,
+        "denominator_label": "all pumpswap pools at baseline",
+        "classes": {
+          "migrated_graduated_to_destination": {
+            "n": 0,
+            "pct_of_denominator": 0.0,
+            "pct_suppressed_n_lt_30": false,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          },
+          "not_indexed_anymore": {
+            "n": 0,
+            "pct_of_denominator": 0.0,
+            "pct_suppressed_n_lt_30": false,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          },
+          "lp_withdrawn_rug_like_strong_pattern": {
+            "n": 3,
+            "pct_of_denominator": 7.89,
+            "pct_suppressed_n_lt_30": false,
+            "median_baseline_reserve_usd": 75895.4391,
+            "median_horizon_reserve_usd": 0.0116,
+            "median_fdv_ratio": 1.1084
+          },
+          "still_indexed_near_zero_reserve_lt_1usd": {
+            "n": 23,
+            "pct_of_denominator": 60.53,
+            "pct_suppressed_n_lt_30": false,
+            "median_baseline_reserve_usd": 10.204,
+            "median_horizon_reserve_usd": 0.0029,
+            "median_fdv_ratio": 0.0527,
+            "subreasons": {
+              "fdv_crashed_with_reserve_selloff_consistent": 11,
+              "already_below_1000usd_at_baseline": 12
+            }
+          },
+          "still_indexed_reserve_1_to_999usd": {
+            "n": 7,
+            "pct_of_denominator": 18.42,
+            "pct_suppressed_n_lt_30": false,
+            "median_baseline_reserve_usd": 12598.7982,
+            "median_horizon_reserve_usd": 3.6297,
+            "median_fdv_ratio": 0.0
+          },
+          "still_indexed_reserve_ge_1000usd": {
+            "n": 5,
+            "pct_of_denominator": 13.16,
+            "pct_suppressed_n_lt_30": false,
+            "median_baseline_reserve_usd": 10432.0485,
+            "median_horizon_reserve_usd": 1144.4377,
+            "median_fdv_ratio": 0.033
+          },
+          "indeterminate_missing_fields": {
+            "n": 0,
+            "pct_of_denominator": 0.0,
+            "pct_suppressed_n_lt_30": false,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          }
+        },
+        "memo_still_indexed_near_zero_incl_strong_pattern_n": 26,
+        "reconciliation": "sum(classes)=38 == denominator=38"
+      },
+      "fate_baseline_reserve_ge_1000usd": {
+        "denominator": 24,
+        "denominator_label": "pumpswap pools with baseline reserve >= $1,000 (reserve leg at risk)",
+        "classes": {
+          "migrated_graduated_to_destination": {
+            "n": 0,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          },
+          "not_indexed_anymore": {
+            "n": 0,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          },
+          "lp_withdrawn_rug_like_strong_pattern": {
+            "n": 3,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": 75895.4391,
+            "median_horizon_reserve_usd": 0.0116,
+            "median_fdv_ratio": 1.1084
+          },
+          "still_indexed_near_zero_reserve_lt_1usd": {
+            "n": 11,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": 16782.6316,
+            "median_horizon_reserve_usd": 0.002,
+            "median_fdv_ratio": 0.0059,
+            "subreasons": {
+              "fdv_crashed_with_reserve_selloff_consistent": 11
+            }
+          },
+          "still_indexed_reserve_1_to_999usd": {
+            "n": 5,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": 29316.582,
+            "median_horizon_reserve_usd": 34.9554,
+            "median_fdv_ratio": 0.0
+          },
+          "still_indexed_reserve_ge_1000usd": {
+            "n": 5,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": 10432.0485,
+            "median_horizon_reserve_usd": 1144.4377,
+            "median_fdv_ratio": 0.033
+          },
+          "indeterminate_missing_fields": {
+            "n": 0,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          }
+        },
+        "memo_still_indexed_near_zero_incl_strong_pattern_n": 14,
+        "reconciliation": "sum(classes)=24 == denominator=24"
+      },
+      "fate_collapse_subset": {
+        "denominator": 19,
+        "denominator_label": "baseline >= $1,000 AND horizon reserve < $1,000 / not indexed / destination present (the collapse pools)",
+        "classes": {
+          "migrated_graduated_to_destination": {
+            "n": 0,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          },
+          "not_indexed_anymore": {
+            "n": 0,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          },
+          "lp_withdrawn_rug_like_strong_pattern": {
+            "n": 3,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": 75895.4391,
+            "median_horizon_reserve_usd": 0.0116,
+            "median_fdv_ratio": 1.1084
+          },
+          "still_indexed_near_zero_reserve_lt_1usd": {
+            "n": 11,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": 16782.6316,
+            "median_horizon_reserve_usd": 0.002,
+            "median_fdv_ratio": 0.0059,
+            "subreasons": {
+              "fdv_crashed_with_reserve_selloff_consistent": 11
+            }
+          },
+          "still_indexed_reserve_1_to_999usd": {
+            "n": 5,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": 29316.582,
+            "median_horizon_reserve_usd": 34.9554,
+            "median_fdv_ratio": 0.0
+          },
+          "still_indexed_reserve_ge_1000usd": {
+            "n": 0,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          },
+          "indeterminate_missing_fields": {
+            "n": 0,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          }
+        },
+        "memo_still_indexed_near_zero_incl_strong_pattern_n": 14,
+        "reconciliation": "sum(classes)=19 == denominator=19"
+      },
+      "sensitivity_collapse_to_lt_1usd": {
+        "n_baseline_ge_1000_to_horizon_lt_1usd": 14,
+        "n_fdv_ratio_ge_0_1": 4,
+        "n_fdv_ratio_ge_0_5_strong_pattern_threshold": 3,
+        "n_fdv_ratio_ge_0_9": 3,
+        "n_fdv_ratio_lt_0_1_price_crashed": 10,
+        "locked_liquidity_buckets_at_horizon": {
+          "100pct": 14
+        },
+        "locked_liquidity_note": "Reported, not a classification criterion: the field's semantics for pumpswap are unverified in the collected data (100pct and near-zero values both occur among collapsed pools)."
+      },
+      "launchpad_field_check": {
+        "n_launchpad_completed_true": 0,
+        "n_launchpad_completed_null": 38,
+        "n_destination_address_present": 0,
+        "note": "launchpad_details is null in the raw response for pumpswap pools; null is structural, not a 'not graduated' observation."
+      },
+      "example_pools_by_class": {
+        "migrated_graduated_to_destination": [],
+        "not_indexed_anymore": [],
+        "lp_withdrawn_rug_like_strong_pattern": [
+          {
+            "symbol": "Punch",
+            "address": "B9r5NqTA6KfzCQXRt9gLqDf2LJUmVjBkCGF7JNkX1Kon",
+            "solscan": "https://solscan.io/account/B9r5NqTA6KfzCQXRt9gLqDf2LJUmVjBkCGF7JNkX1Kon",
+            "baseline_reserve_usd": 90259.2704,
+            "horizon_reserve_usd": 0.0173,
+            "fdv_ratio": 3.8135,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          },
+          {
+            "symbol": "BEAT",
+            "address": "9eLKwnJg5ZhVVHSM1r3RYCVk2ooBZ5wFfCbZmWkET4Yt",
+            "solscan": "https://solscan.io/account/9eLKwnJg5ZhVVHSM1r3RYCVk2ooBZ5wFfCbZmWkET4Yt",
+            "baseline_reserve_usd": 75895.4391,
+            "horizon_reserve_usd": 0.0058,
+            "fdv_ratio": 1.1084,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          },
+          {
+            "symbol": "ADAM",
+            "address": "Aqnm9ZXZEiywE6yVtrHc17DJSkUdRQbHgDvSTvWHQdu5",
+            "solscan": "https://solscan.io/account/Aqnm9ZXZEiywE6yVtrHc17DJSkUdRQbHgDvSTvWHQdu5",
+            "baseline_reserve_usd": 17178.2353,
+            "horizon_reserve_usd": 0.0116,
+            "fdv_ratio": 0.9328,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          }
+        ],
+        "still_indexed_near_zero_reserve_lt_1usd": [
+          {
+            "symbol": "BEAT",
+            "address": "7AYmoYPwFSyEhrVmstDdw6t1mLHJgSrnKZx8kmzJhkSV",
+            "solscan": "https://solscan.io/account/7AYmoYPwFSyEhrVmstDdw6t1mLHJgSrnKZx8kmzJhkSV",
+            "baseline_reserve_usd": 76381.7846,
+            "horizon_reserve_usd": 0.0006710966116,
+            "fdv_ratio": 0.1221,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          },
+          {
+            "symbol": "PUNCH",
+            "address": "Aw3A2j72bX8QevmyraUrpwCKPFapFTuCWpAJKR2LCkZY",
+            "solscan": "https://solscan.io/account/Aw3A2j72bX8QevmyraUrpwCKPFapFTuCWpAJKR2LCkZY",
+            "baseline_reserve_usd": 28555.2445,
+            "horizon_reserve_usd": 0.001038527136,
+            "fdv_ratio": 0.0059,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          },
+          {
+            "symbol": "NEX Ai",
+            "address": "2PkUAdFQ5vzajF68AV8pjTHd5GK396c26bAUSjYEDZoL",
+            "solscan": "https://solscan.io/account/2PkUAdFQ5vzajF68AV8pjTHd5GK396c26bAUSjYEDZoL",
+            "baseline_reserve_usd": 28128.5559,
+            "horizon_reserve_usd": 0.0057,
+            "fdv_ratio": 0.0021,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          }
+        ],
+        "still_indexed_reserve_1_to_999usd": [
+          {
+            "symbol": "Icevault",
+            "address": "D1GVigieqqMwwZLqe7LEuabrFV5jj8u3hTfvRxWVfczF",
+            "solscan": "https://solscan.io/account/D1GVigieqqMwwZLqe7LEuabrFV5jj8u3hTfvRxWVfczF",
+            "baseline_reserve_usd": 85714.8023,
+            "horizon_reserve_usd": 106.5152,
+            "fdv_ratio": 0.0,
+            "locked_liquidity_percentage_at_horizon": null
+          },
+          {
+            "symbol": "QRL",
+            "address": "GjYbrMyQCv1eg9vVaR1Vq21tpZUGFoek8UPi3EPJStAw",
+            "solscan": "https://solscan.io/account/GjYbrMyQCv1eg9vVaR1Vq21tpZUGFoek8UPi3EPJStAw",
+            "baseline_reserve_usd": 29693.5867,
+            "horizon_reserve_usd": 1.2965,
+            "fdv_ratio": 0.0,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          },
+          {
+            "symbol": "hacked",
+            "address": "3DA8eCv8pxsURatxEgCVB69iwNKnuD8H3r8ADcgvRdrw",
+            "solscan": "https://solscan.io/account/3DA8eCv8pxsURatxEgCVB69iwNKnuD8H3r8ADcgvRdrw",
+            "baseline_reserve_usd": 29316.582,
+            "horizon_reserve_usd": 34.9554,
+            "fdv_ratio": 0.0048,
+            "locked_liquidity_percentage_at_horizon": null
+          }
+        ],
+        "still_indexed_reserve_ge_1000usd": [
+          {
+            "symbol": "NOAF",
+            "address": "S4UyzJMQdPxTf37GStV7yvqX2aAmGTBZaeRM1WCBXaD",
+            "solscan": "https://solscan.io/account/S4UyzJMQdPxTf37GStV7yvqX2aAmGTBZaeRM1WCBXaD",
+            "baseline_reserve_usd": 585736.0441,
+            "horizon_reserve_usd": 1004.9989,
+            "fdv_ratio": 0.0,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          },
+          {
+            "symbol": "QRL",
+            "address": "HwnwHEAvhTJwbT2FGG1yffcEJBSJeXtYiSCNRbJ9ty3K",
+            "solscan": "https://solscan.io/account/HwnwHEAvhTJwbT2FGG1yffcEJBSJeXtYiSCNRbJ9ty3K",
+            "baseline_reserve_usd": 30956.2681,
+            "horizon_reserve_usd": 1326.2789,
+            "fdv_ratio": 0.0111,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          },
+          {
+            "symbol": "RCH",
+            "address": "GLUHsLPY4jDWjR6szwMoYw4HXQSnigDbzcZ5ZVTDWu6M",
+            "solscan": "https://solscan.io/account/GLUHsLPY4jDWjR6szwMoYw4HXQSnigDbzcZ5ZVTDWu6M",
+            "baseline_reserve_usd": 10432.0485,
+            "horizon_reserve_usd": 1056.1084,
+            "fdv_ratio": 0.033,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          }
+        ],
+        "indeterminate_missing_fields": []
+      }
+    },
+    "newborn_w2_72h": {
+      "baseline_file": "data/newborn2-enrol-20261212T083600Z.json",
+      "horizon_file": "data/newborn2-requery-72h-20261215T083601Z.json",
+      "raw_horizon_file": "data/raw/newborn2-requery-72h-20261215T083601Z.json",
+      "baseline_at_utc": "2026-12-12T08:36:00Z",
+      "horizon_fetch_started_utc": "2026-12-15T08:36:01Z",
+      "horizon_label": "72h",
+      "reserve_trajectory_medians_usd": {
+        "all_pumpswap_baseline": 12494.9948,
+        "all_pumpswap_horizon": 0.0058,
+        "baseline_ge_1000_baseline": 19968.4265,
+        "baseline_ge_1000_horizon": 0.0058,
+        "collapse_to_lt_1_baseline": 26432.9844,
+        "collapse_to_lt_1_horizon": 0.0057
+      },
+      "fate_all_pumpswap_at_baseline": {
+        "denominator": 39,
+        "denominator_label": "all pumpswap pools at baseline",
+        "classes": {
+          "migrated_graduated_to_destination": {
+            "n": 0,
+            "pct_of_denominator": 0.0,
+            "pct_suppressed_n_lt_30": false,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          },
+          "not_indexed_anymore": {
+            "n": 0,
+            "pct_of_denominator": 0.0,
+            "pct_suppressed_n_lt_30": false,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          },
+          "lp_withdrawn_rug_like_strong_pattern": {
+            "n": 3,
+            "pct_of_denominator": 7.69,
+            "pct_suppressed_n_lt_30": false,
+            "median_baseline_reserve_usd": 86203.7108,
+            "median_horizon_reserve_usd": 0.0058,
+            "median_fdv_ratio": 1.2754
+          },
+          "still_indexed_near_zero_reserve_lt_1usd": {
+            "n": 30,
+            "pct_of_denominator": 76.92,
+            "pct_suppressed_n_lt_30": false,
+            "median_baseline_reserve_usd": 5329.1096,
+            "median_horizon_reserve_usd": 0.0057,
+            "median_fdv_ratio": 0.0011,
+            "subreasons": {
+              "fdv_crashed_with_reserve_selloff_consistent": 15,
+              "already_below_1000usd_at_baseline": 15
+            }
+          },
+          "still_indexed_reserve_1_to_999usd": {
+            "n": 2,
+            "pct_of_denominator": 5.13,
+            "pct_suppressed_n_lt_30": false,
+            "median_baseline_reserve_usd": 12817.7923,
+            "median_horizon_reserve_usd": 7.0796,
+            "median_fdv_ratio": 0.0
+          },
+          "still_indexed_reserve_ge_1000usd": {
+            "n": 4,
+            "pct_of_denominator": 10.26,
+            "pct_suppressed_n_lt_30": false,
+            "median_baseline_reserve_usd": 8832.6432,
+            "median_horizon_reserve_usd": 6853.6015,
+            "median_fdv_ratio": 0.7042
+          },
+          "indeterminate_missing_fields": {
+            "n": 0,
+            "pct_of_denominator": 0.0,
+            "pct_suppressed_n_lt_30": false,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          }
+        },
+        "memo_still_indexed_near_zero_incl_strong_pattern_n": 33,
+        "reconciliation": "sum(classes)=39 == denominator=39"
+      },
+      "fate_baseline_reserve_ge_1000usd": {
+        "denominator": 24,
+        "denominator_label": "pumpswap pools with baseline reserve >= $1,000 (reserve leg at risk)",
+        "classes": {
+          "migrated_graduated_to_destination": {
+            "n": 0,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          },
+          "not_indexed_anymore": {
+            "n": 0,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          },
+          "lp_withdrawn_rug_like_strong_pattern": {
+            "n": 3,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": 86203.7108,
+            "median_horizon_reserve_usd": 0.0058,
+            "median_fdv_ratio": 1.2754
+          },
+          "still_indexed_near_zero_reserve_lt_1usd": {
+            "n": 15,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": 26105.4121,
+            "median_horizon_reserve_usd": 0.0057,
+            "median_fdv_ratio": 0.0004,
+            "subreasons": {
+              "fdv_crashed_with_reserve_selloff_consistent": 15
+            }
+          },
+          "still_indexed_reserve_1_to_999usd": {
+            "n": 2,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": 12817.7923,
+            "median_horizon_reserve_usd": 7.0796,
+            "median_fdv_ratio": 0.0
+          },
+          "still_indexed_reserve_ge_1000usd": {
+            "n": 4,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": 8832.6432,
+            "median_horizon_reserve_usd": 6853.6015,
+            "median_fdv_ratio": 0.7042
+          },
+          "indeterminate_missing_fields": {
+            "n": 0,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          }
+        },
+        "memo_still_indexed_near_zero_incl_strong_pattern_n": 18,
+        "reconciliation": "sum(classes)=24 == denominator=24"
+      },
+      "fate_collapse_subset": {
+        "denominator": 20,
+        "denominator_label": "baseline >= $1,000 AND horizon reserve < $1,000 / not indexed / destination present (the collapse pools)",
+        "classes": {
+          "migrated_graduated_to_destination": {
+            "n": 0,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          },
+          "not_indexed_anymore": {
+            "n": 0,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          },
+          "lp_withdrawn_rug_like_strong_pattern": {
+            "n": 3,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": 86203.7108,
+            "median_horizon_reserve_usd": 0.0058,
+            "median_fdv_ratio": 1.2754
+          },
+          "still_indexed_near_zero_reserve_lt_1usd": {
+            "n": 15,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": 26105.4121,
+            "median_horizon_reserve_usd": 0.0057,
+            "median_fdv_ratio": 0.0004,
+            "subreasons": {
+              "fdv_crashed_with_reserve_selloff_consistent": 15
+            }
+          },
+          "still_indexed_reserve_1_to_999usd": {
+            "n": 2,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": 12817.7923,
+            "median_horizon_reserve_usd": 7.0796,
+            "median_fdv_ratio": 0.0
+          },
+          "still_indexed_reserve_ge_1000usd": {
+            "n": 0,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          },
+          "indeterminate_missing_fields": {
+            "n": 0,
+            "pct_of_denominator": null,
+            "pct_suppressed_n_lt_30": true,
+            "median_baseline_reserve_usd": null,
+            "median_horizon_reserve_usd": null,
+            "median_fdv_ratio": null
+          }
+        },
+        "memo_still_indexed_near_zero_incl_strong_pattern_n": 18,
+        "reconciliation": "sum(classes)=20 == denominator=20"
+      },
+      "sensitivity_collapse_to_lt_1usd": {
+        "n_baseline_ge_1000_to_horizon_lt_1usd": 18,
+        "n_fdv_ratio_ge_0_1": 6,
+        "n_fdv_ratio_ge_0_5_strong_pattern_threshold": 3,
+        "n_fdv_ratio_ge_0_9": 3,
+        "n_fdv_ratio_lt_0_1_price_crashed": 12,
+        "locked_liquidity_buckets_at_horizon": {
+          "100pct": 14,
+          "null": 4
+        },
+        "locked_liquidity_note": "Reported, not a classification criterion: the field's semantics for pumpswap are unverified in the collected data (100pct and near-zero values both occur among collapsed pools)."
+      },
+      "launchpad_field_check": {
+        "n_launchpad_completed_true": 0,
+        "n_launchpad_completed_null": 39,
+        "n_destination_address_present": 0,
+        "note": "launchpad_details is null in the raw response for pumpswap pools; null is structural, not a 'not graduated' observation."
+      },
+      "example_pools_by_class": {
+        "migrated_graduated_to_destination": [],
+        "not_indexed_anymore": [],
+        "lp_withdrawn_rug_like_strong_pattern": [
+          {
+            "symbol": "2026",
+            "address": "CpgssX2QPFNydyFPYssAW83g6iAPnp2EWJ7AUDAATUZx",
+            "solscan": "https://solscan.io/account/CpgssX2QPFNydyFPYssAW83g6iAPnp2EWJ7AUDAATUZx",
+            "baseline_reserve_usd": 86306.2021245881,
+            "horizon_reserve_usd": 0.0115,
+            "fdv_ratio": 1.1928,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          },
+          {
+            "symbol": "QRL",
+            "address": "5hDQW86UhYkaxjLA3zjvQ8iSsZzYAe2e9yU71RHhmC2Z",
+            "solscan": "https://solscan.io/account/5hDQW86UhYkaxjLA3zjvQ8iSsZzYAe2e9yU71RHhmC2Z",
+            "baseline_reserve_usd": 86203.7108,
+            "horizon_reserve_usd": 0.0008306198644,
+            "fdv_ratio": 1.9147,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          },
+          {
+            "symbol": "BOAR",
+            "address": "DXJXNNzLJcZAbt8fFk1tgvGAhfq7qi6w74gKV8xs8HXP",
+            "solscan": "https://solscan.io/account/DXJXNNzLJcZAbt8fFk1tgvGAhfq7qi6w74gKV8xs8HXP",
+            "baseline_reserve_usd": 15034.3189,
+            "horizon_reserve_usd": 0.0058,
+            "fdv_ratio": 1.2754,
+            "locked_liquidity_percentage_at_horizon": null
+          }
+        ],
+        "still_indexed_near_zero_reserve_lt_1usd": [
+          {
+            "symbol": "BROK",
+            "address": "F5sceJF537Lz3yTk2HzgHbGfPaumtxrPtKb4Pnt5heMu",
+            "solscan": "https://solscan.io/account/F5sceJF537Lz3yTk2HzgHbGfPaumtxrPtKb4Pnt5heMu",
+            "baseline_reserve_usd": 69464.8348,
+            "horizon_reserve_usd": 0.0058,
+            "fdv_ratio": 0.0004,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          },
+          {
+            "symbol": "PASSG",
+            "address": "DPM3Q2WA4tM3oTWSBKGnDzTnz9gHp6xPYbbMtTke3ZeG",
+            "solscan": "https://solscan.io/account/DPM3Q2WA4tM3oTWSBKGnDzTnz9gHp6xPYbbMtTke3ZeG",
+            "baseline_reserve_usd": 54824.9462,
+            "horizon_reserve_usd": 0.0173,
+            "fdv_ratio": 0.0009,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          },
+          {
+            "symbol": "XMAS PEPE",
+            "address": "Cb6nKwnYNpmZtSo3ARVZUN51NaxdXKUqbf42qqAxLHDY",
+            "solscan": "https://solscan.io/account/Cb6nKwnYNpmZtSo3ARVZUN51NaxdXKUqbf42qqAxLHDY",
+            "baseline_reserve_usd": 28919.6052,
+            "horizon_reserve_usd": 0.0115,
+            "fdv_ratio": 0.0,
+            "locked_liquidity_percentage_at_horizon": null
+          }
+        ],
+        "still_indexed_reserve_1_to_999usd": [
+          {
+            "symbol": "Boar",
+            "address": "5CRQjbFmbjZ9yu3bkqNJSqPe4rrsVV5mVSvewxXCPMUU",
+            "solscan": "https://solscan.io/account/5CRQjbFmbjZ9yu3bkqNJSqPe4rrsVV5mVSvewxXCPMUU",
+            "baseline_reserve_usd": 14616.533,
+            "horizon_reserve_usd": 9.6897,
+            "fdv_ratio": 0.0,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          },
+          {
+            "symbol": "Jesus",
+            "address": "5aVY5qP6RpdqB2tgfCh1wRVv5GE7Bj3DfEJCFmUvBnZ7",
+            "solscan": "https://solscan.io/account/5aVY5qP6RpdqB2tgfCh1wRVv5GE7Bj3DfEJCFmUvBnZ7",
+            "baseline_reserve_usd": 11019.0516,
+            "horizon_reserve_usd": 4.4694,
+            "fdv_ratio": 0.0,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          }
+        ],
+        "still_indexed_reserve_ge_1000usd": [
+          {
+            "symbol": "Boar",
+            "address": "63zDcFr4EAvktLGBGUW3q4bYwGLCbjfognTxXYPYQ42e",
+            "solscan": "https://solscan.io/account/63zDcFr4EAvktLGBGUW3q4bYwGLCbjfognTxXYPYQ42e",
+            "baseline_reserve_usd": 136717.7693,
+            "horizon_reserve_usd": 136111.4252,
+            "fdv_ratio": 0.6078,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          },
+          {
+            "symbol": "BROK",
+            "address": "5qCqVyZyTscZuhfZzLq7RWVJEmNgXwghAqa7xD8vjT5k",
+            "solscan": "https://solscan.io/account/5qCqVyZyTscZuhfZzLq7RWVJEmNgXwghAqa7xD8vjT5k",
+            "baseline_reserve_usd": 12494.9948,
+            "horizon_reserve_usd": 12491.8306,
+            "fdv_ratio": 0.8006,
+            "locked_liquidity_percentage_at_horizon": "100.0"
+          },
+          {
+            "symbol": "Boar",
+            "address": "3zdxjFLdLSNv9phayzUAQ7vdtLHtUrGpeLGPnn4T2yGk",
+            "solscan": "https://solscan.io/account/3zdxjFLdLSNv9phayzUAQ7vdtLHtUrGpeLGPnn4T2yGk",
+            "baseline_reserve_usd": 5170.2916,
+            "horizon_reserve_usd": 1215.3725,
+            "fdv_ratio": 0.1355,
             "locked_liquidity_percentage_at_horizon": "100.0"
           }
         ],

@@ -34,6 +34,7 @@ printed. Usage: python3 scripts/pumpswap_fate.py [--dry-run]
 """
 import argparse
 import collections
+import glob
 import json
 import os
 import statistics
@@ -526,6 +527,19 @@ def main():
          "data/newborn2-requery-24h-20261213T083630Z.json",
          "data/raw/newborn2-requery-24h-20261213T083630Z.json"),
     ]
+    # +72h panels land later (15 Dec); include each window once its
+    # re-query file exists, never before.
+    for panel_id, enrol_rel, prefix in (
+            ("newborn_w1_72h", "data/newborn-enrol-20261212T062941Z.json",
+             "newborn"),
+            ("newborn_w2_72h", "data/newborn2-enrol-20261212T083600Z.json",
+             "newborn2")):
+        hits = sorted(glob.glob(os.path.join(
+            fc.REPO, f"data/{prefix}-requery-72h-*.json")))
+        if hits:
+            rel = os.path.relpath(hits[-1], fc.REPO)
+            specs.append((panel_id, enrol_rel, rel,
+                          "data/raw/" + os.path.basename(rel)))
     for panel_id, enrol_rel, requery_rel, raw_rel in specs:
         meta, records = newborn_panel(panel_id, enrol_rel, requery_rel,
                                       raw_rel)

@@ -304,9 +304,9 @@ def main():
                 if dest_reserves else None),
             "routes": routes,
             "horizon_note": "Destination status at destination-query "
-                            "time, mixed horizons (newborn +1h/+24h "
-                            "destinations; 22 followup destinations "
-                            "queried 12 Dec). Counts only.",
+                            "time, mixed horizons (newborn "
+                            "+1h/+24h/+72h destinations; 22 followup "
+                            "destinations queried 12 Dec). Counts only.",
         },
         "snapshot_history": history,
         "refresh_intervals_hours": intervals_h,
