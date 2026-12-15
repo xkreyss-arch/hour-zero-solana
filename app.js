@@ -59,11 +59,13 @@
   var NEWBORN_ENROL_URL = "data/newborn-enrol-20261212T062941Z.json";
   var NEWBORN_1H_URL = "data/newborn-requery-1h-20261212T072943Z.json";
   var NEWBORN_24H_URL = "data/newborn-requery-24h-20261213T063000Z.json";
+  var NEWBORN_72H_URL = "data/newborn-requery-72h-20261215T063016Z.json";
   var AGEGRID_URL = "data/agegrid-20261212T063044Z.json";
   var MIGRATED_URL = "data/migrated-destinations-20261212T063151Z.json";
   var NEWBORN2_ENROL_URL = "data/newborn2-enrol-20261212T083600Z.json";
   var NEWBORN2_1H_URL = "data/newborn2-requery-1h-20261212T093608Z.json";
   var NEWBORN2_24H_URL = "data/newborn2-requery-24h-20261213T083630Z.json";
+  var NEWBORN2_72H_URL = "data/newborn2-requery-72h-20261215T083601Z.json";
   var VENUE_SPLIT_URL = "data/newborn-venue-split.json";
   var REFRESH_URL = "data/refresh-latest.json";
   var COLLECTED_SUMMARY_URL = "data/collected-summary.json";
@@ -484,7 +486,9 @@
                         optional(COLLECTED_SUMMARY_URL),
                         optional(NEWBORN_24H_URL),
                         optional(NEWBORN2_24H_URL),
-                        optional(FOLLOWUP2_URL)])
+                        optional(FOLLOWUP2_URL),
+                        optional(NEWBORN_72H_URL),
+                        optional(NEWBORN2_72H_URL)])
       .then(function (parts) {
         return { latest: parts[0], followup: parts[1].data, followupError: parts[1].error,
                  replication: parts[2].data, replicationError: parts[2].error,
@@ -501,7 +505,9 @@
                  collected: parts[13].data, collectedError: parts[13].error,
                  newborn24h: parts[14].data, newborn24hError: parts[14].error,
                  newborn2_24h: parts[15].data, newborn2_24hError: parts[15].error,
-                 followup2: parts[16].data, followup2Error: parts[16].error };
+                 followup2: parts[16].data, followup2Error: parts[16].error,
+                 newborn72h: parts[17].data, newborn72hError: parts[17].error,
+                 newborn2_72h: parts[18].data, newborn2_72hError: parts[18].error };
       })
       .catch(function (err) {
         if (window.location.protocol === "file:") {
@@ -1016,6 +1022,14 @@
                var st = newbornStats(bundle.newborn2Enrol, bundle.newborn2_24h);
                return st ? st.requery : null; })(),
              newborn2_24hError: bundle.newborn2_24hError,
+             newborn72h: (function () {
+               var st = newbornStats(bundle.newbornEnrol, bundle.newborn72h);
+               return st ? st.requery : null; })(),
+             newborn72hError: bundle.newborn72hError,
+             newborn2_72h: (function () {
+               var st = newbornStats(bundle.newborn2Enrol, bundle.newborn2_72h);
+               return st ? st.requery : null; })(),
+             newborn2_72hError: bundle.newborn2_72hError,
              newborn2: newbornStats(bundle.newborn2Enrol, bundle.newborn2_1h),
              newborn2Error: bundle.newborn2EnrolError || bundle.newborn2_1hError,
              venueSplit: bundle.venueSplit, venueSplitError: bundle.venueSplitError,
@@ -1652,6 +1666,45 @@
             fmtPp(extra.newborn24h.diffCI[1], 2) + ")</strong> — the first-day " +
             "share holds in window 1; the decline stays venue-specific (below)."
           : "") +
+        (extra.newborn72h && extra.newborn2_72h
+          ? (function () {
+              var a = extra.newborn72h, b = extra.newborn2_72h;
+              var e72 = nb.enrolK + nb2.enrolK, k72 = a.k + b.k, n72 = a.n + b.n;
+              var d72 = (k72 - e72) / n72 * 100;
+              var lost72 = a.lost + b.lost, bec72 = a.became + b.became;
+              var se72 = Math.sqrt(Math.max(0, lost72 + bec72 -
+                Math.pow(lost72 - bec72, 2) / n72)) / n72 * 100;
+              function w72(w, qq, label) {
+                return label + " " + w.enrolK + "/" + w.n + " (" +
+                  ((w.enrolK / w.n) * 100).toFixed(1) + "%) → " + qq.k + "/" + qq.n +
+                  " (" + ((qq.k / qq.n) * 100).toFixed(1) + "%), paired " +
+                  fmtPp(qq.diff) + " (" + fmtPp(qq.diffCI[0], 2) + " to " +
+                  fmtPp(qq.diffCI[1], 2) + ")";
+              }
+              return " <strong>At +72 h (15 Dec) both windows are ≈0: " +
+                w72(nb, a, "window 1") + "; " + w72(nb2, b, "window 2") +
+                ".</strong> Pooled " + e72 + "→" + k72 + "/" +
+                n72.toLocaleString("en-US") + " (" +
+                ((k72 / n72) * 100).toFixed(1) + "%), paired " + fmtPp(d72) +
+                " (" + fmtPp(d72 - 1.96 * se72, 2) + " to " +
+                fmtPp(d72 + 1.96 * se72, 2) + ") — descriptive only. " +
+                "The collapse to ≈0 is a between-+24 h-and-+72 h phenomenon " +
+                "in these cohorts, and it is activity-driven: reserves " +
+                "broadly stay, volume/trades stop (below). Nothing between " +
+                "+24 h and +72 h was observed — no day-of-death, no half-life.";
+            })()
+          : extra.newborn72h
+          ? " <strong>Window 1 at +72 h (15 Dec): " + nb.enrolK + "/" + nb.n +
+            " (" + ((nb.enrolK / nb.n) * 100).toFixed(1) + "%) → " +
+            extra.newborn72h.k + "/" + extra.newborn72h.n + " (" +
+            ((extra.newborn72h.k / extra.newborn72h.n) * 100).toFixed(1) +
+            "%), paired " + fmtPp(extra.newborn72h.diff) + " (" +
+            fmtPp(extra.newborn72h.diffCI[0], 2) + " to " +
+            fmtPp(extra.newborn72h.diffCI[1], 2) + ")</strong> — window 1 " +
+            "held at +24 h and is ≈0 at +72 h; the collapse is " +
+            "activity-driven (below). Window 2 +72 h scheduled 15 Dec " +
+            "08:36 UTC, not yet collected."
+          : "") +
         " Caveat: two windows one morning; pooled CI is " +
         "within-window only, effective n &lt; 1,000.";
       function enrolRow(w, label, when, sort) {
@@ -1720,9 +1773,38 @@
           : '<tr><th scope="row" data-sort="5">+24 hours (both windows)</th>' +
             '<td data-sort="5">13 Dec 06:29:41 / 08:36:00</td>' +
             '<td colspan="4"><span class="pill pill--muted">scheduled — not yet collected</span></td></tr>') +
-        '<tr><th scope="row" data-sort="6">+72 hours (both windows)</th>' +
-        '<td data-sort="6">15 Dec 06:29:41 / 08:36:00</td>' +
-        '<td colspan="4"><span class="pill pill--muted">scheduled — not yet collected</span></td></tr>';
+        (extra.newborn72h && extra.newborn2_72h
+          ? qRow(nb, extra.newborn72h, "Window 1", "15 Dec 06:29:41", 6, "72 hours") +
+            qRow(nb2, extra.newborn2_72h, "Window 2", "15 Dec 08:36:00", 6.5, "72 hours") +
+            (function () {
+              var a = extra.newborn72h, b = extra.newborn2_72h;
+              var e72 = nb.enrolK + nb2.enrolK, k72 = a.k + b.k, n72 = a.n + b.n;
+              var d72 = (k72 - e72) / n72 * 100;
+              var lost72 = a.lost + b.lost, bec72 = a.became + b.became;
+              var se72 = Math.sqrt(Math.max(0, lost72 + bec72 -
+                Math.pow(lost72 - bec72, 2) / n72)) / n72 * 100;
+              return '<tr><th scope="row" data-sort="6.75">Pooled +72 hours' +
+                '<small>descriptive; both windows ≈0 — per-window primary</small></th>' +
+                '<td data-sort="6.75">15 Dec</td>' +
+                '<td data-sort="' + n72 + '">' + (a.found + b.found) + " / " + n72 + "</td>" +
+                cohortPctCell2(k72, n72) +
+                '<td data-sort="' + d72 + '"><strong>' + fmtPp(d72) + "</strong><small>95% CI " +
+                fmtPp(d72 - 1.96 * se72, 2) + " to " + fmtPp(d72 + 1.96 * se72, 2) +
+                " · enrolment " + e72 + "/" + n72 + " (" +
+                ((e72 / n72) * 100).toFixed(1) + "%)</small></td>" +
+                '<td data-sort="' + (a.grad + b.grad) + '">' + (a.grad + b.grad) +
+                "<small>" + (a.destActive + b.destActive) + "/" +
+                (a.destN + b.destN) +
+                " destinations Active-Alive</small></td></tr>";
+            })()
+          : extra.newborn72h
+          ? qRow(nb, extra.newborn72h, "Window 1", "15 Dec 06:29:41", 6, "72 hours") +
+            '<tr><th scope="row" data-sort="6.5">Window 2 +72 hours</th>' +
+            '<td data-sort="6.5">15 Dec 08:36:00</td>' +
+            '<td colspan="4"><span class="pill pill--muted">scheduled — not yet collected</span></td></tr>'
+          : '<tr><th scope="row" data-sort="6">+72 hours (both windows)</th>' +
+            '<td data-sort="6">15 Dec 06:29:41 / 08:36:00</td>' +
+            '<td colspan="4"><span class="pill pill--muted">scheduled — not yet collected</span></td></tr>');
       el("newborn-table-body").innerHTML = rows;
       setText("newborn-table-hint", ((nb.enrolK / nb.n) * 100).toFixed(1) + "% → " +
         ((q.k / q.n) * 100).toFixed(1) + "% · " + ((nb2.enrolK / nb2.n) * 100).toFixed(1) +
@@ -1731,7 +1813,16 @@
           ? " · W1 +24 h " + ((extra.newborn24h.k / extra.newborn24h.n) * 100).toFixed(1) +
             "% (" + fmtPp(extra.newborn24h.diff) + ") · W2 +24 h " +
             ((extra.newborn2_24h.k / extra.newborn2_24h.n) * 100).toFixed(1) +
-            "% (" + fmtPp(extra.newborn2_24h.diff) + ") · +72 h scheduled"
+            "% (" + fmtPp(extra.newborn2_24h.diff) + ")" +
+            (extra.newborn72h && extra.newborn2_72h
+              ? " · W1 +72 h " + ((extra.newborn72h.k / extra.newborn72h.n) * 100).toFixed(1) +
+                "% (" + fmtPp(extra.newborn72h.diff) + ") · W2 +72 h " +
+                ((extra.newborn2_72h.k / extra.newborn2_72h.n) * 100).toFixed(1) +
+                "% (" + fmtPp(extra.newborn2_72h.diff) + ")"
+              : extra.newborn72h
+              ? " · W1 +72 h " + ((extra.newborn72h.k / extra.newborn72h.n) * 100).toFixed(1) +
+                "% (" + fmtPp(extra.newborn72h.diff) + ") · W2 +72 h scheduled"
+              : " · +72 h scheduled")
           : extra.newborn24h
           ? " · W1 +24 h " + ((extra.newborn24h.k / extra.newborn24h.n) * 100).toFixed(1) +
             "% (" + fmtPp(extra.newborn24h.diff) + ") · +72 h scheduled"
@@ -1837,6 +1928,42 @@
               " of " + vs.windows[0].paired_24h.pumpswap_mechanism.n +
               " graduation-flagged — the pumpswap collapse holds at one day, " +
               "pump.fun stays flat."
+            : "") +
+          (vs.pooled_two_window_paired_72h && vs.windows[1] && vs.windows[1].paired_72h
+            ? " <strong>At +72 h every venue is ≈0.</strong> " +
+              "Pooled: " + seg(vs.pooled_two_window_paired_72h.pump_fun, "pump-fun") +
+              " vs " + seg(vs.pooled_two_window_paired_72h.non_pump, "non-pump.fun") +
+              " (pumpswap alone " +
+              vs.pooled_two_window_paired_72h.pumpswap.n_active_enrolment + "→" +
+              vs.pooled_two_window_paired_72h.pumpswap.n_active_requery + "/" +
+              vs.pooled_two_window_paired_72h.pumpswap.n + ", " +
+              fmtPp(vs.pooled_two_window_paired_72h.pumpswap.delta_pp, 2) +
+              "; non-pump excluding pumpswap " +
+              vs.pooled_two_window_paired_72h.non_pump_ex_pumpswap.n_active_enrolment + "→" +
+              vs.pooled_two_window_paired_72h.non_pump_ex_pumpswap.n_active_requery + "/" +
+              vs.pooled_two_window_paired_72h.non_pump_ex_pumpswap.n + ", " +
+              fmtPp(vs.pooled_two_window_paired_72h.non_pump_ex_pumpswap.delta_pp, 2) +
+              "). Per window, pump-fun: window 1 " +
+              seg(vs.windows[0].paired_72h.pump_fun, "") + "; window 2 " +
+              seg(vs.windows[1].paired_72h.pump_fun, "") +
+              " — by three days the venue distinction no longer matters " +
+              "for the alive share: pump.fun pools that held at +24 h " +
+              "(window 1) have also stopped trading, while reserves " +
+              "broadly remain. Pumpswap median reserve $" +
+              vs.pooled_two_window_paired_72h.pumpswap_mechanism.median_reserve_requery_usd.toFixed(2) +
+              " pooled at +72 h, " +
+              vs.pooled_two_window_paired_72h.pumpswap_mechanism.n_graduated_flag_requery +
+              " of " + vs.pooled_two_window_paired_72h.pumpswap_mechanism.n +
+              " graduation-flagged."
+            : vs.windows[0] && vs.windows[0].paired_72h
+            ? " <strong>At +72 h (window 1 only):</strong> " +
+              seg(vs.windows[0].paired_72h.pump_fun, "pump-fun") + " vs " +
+              seg(vs.windows[0].paired_72h.non_pump, "non-pump.fun") +
+              " (pumpswap alone " +
+              vs.windows[0].paired_72h.pumpswap.n_active_enrolment + "→" +
+              vs.windows[0].paired_72h.pumpswap.n_active_requery + "/" +
+              vs.windows[0].paired_72h.pumpswap.n + ") — every venue ≈0 " +
+              "at three days in window 1."
             : "");
       })();
       setText("newborn-note",
@@ -1855,7 +1982,22 @@
             " (" + extra.newborn2_24h.grad + " graduated, destinations " +
             extra.newborn2_24h.destActive + "/" + extra.newborn2_24h.destFound +
             " alive) — secondary, never merged into the primary endpoint. " +
-            "Both +72 h scheduled; no half-life "
+            (extra.newborn72h && extra.newborn2_72h
+              ? "At +72 h active-anywhere: window 1 " + extra.newborn72h.activeAnywhere +
+                "/" + extra.newborn72h.n + " (" + extra.newborn72h.grad +
+                " graduated, destinations " + extra.newborn72h.destActive + "/" +
+                extra.newborn72h.destFound + " alive), window 2 " +
+                extra.newborn2_72h.activeAnywhere + "/" + extra.newborn2_72h.n +
+                " (" + extra.newborn2_72h.grad + " graduated, destinations " +
+                extra.newborn2_72h.destActive + "/" + extra.newborn2_72h.destFound +
+                " alive) — secondary, never merged. No half-life "
+              : extra.newborn72h
+              ? "Window 1 +72 h active-anywhere " + extra.newborn72h.activeAnywhere +
+                "/" + extra.newborn72h.n + " (" + extra.newborn72h.grad +
+                " graduated, destinations " + extra.newborn72h.destActive + "/" +
+                extra.newborn72h.destFound + " alive). Window 2 +72 h " +
+                "scheduled; no half-life "
+              : "Both +72 h scheduled; no half-life ")
           : extra.newborn24h
           ? "Window 1 +24 h active-anywhere " + extra.newborn24h.activeAnywhere +
             "/" + extra.newborn24h.n + " (" + extra.newborn24h.grad +
@@ -1874,11 +2016,13 @@
         var host = el("newborn-step-chart");
         if (!host) return;
         var mob = chartMobile();
-        function mkSeries(w, qq, qq24, label, when, color, dashed, square) {
+        function mkSeries(w, qq, qq24, qq72, label, when, color, dashed, square) {
           var pts = [{ k: w.enrolK, n: w.n },
                      { k: qq.k, n: qq.n, diff: qq.diff, diffCI: qq.diffCI }];
           if (qq24) pts.push({ k: qq24.k, n: qq24.n, diff: qq24.diff,
                                 diffCI: qq24.diffCI });
+          if (qq72) pts.push({ k: qq72.k, n: qq72.n, diff: qq72.diff,
+                                diffCI: qq72.diffCI });
           pts.forEach(function (p) {
             p.pct = p.k / p.n * 100;
             p.ci = wilson(p.k, p.n).map(function (v) { return v * 100; });
@@ -1887,30 +2031,38 @@
                    square: square, pts: pts };
         }
         var series = [
-          mkSeries(nb, q, extra.newborn24h, "Window 1", "06:29 UTC",
+          mkSeries(nb, q, extra.newborn24h, extra.newborn72h, "Window 1", "06:29 UTC",
                    "#14509e", false, false),
-          mkSeries(nb2, q2, extra.newborn2_24h, "Window 2", "08:36 UTC",
+          mkSeries(nb2, q2, extra.newborn2_24h, extra.newborn2_72h, "Window 2", "08:36 UTC",
                    "#b3261e", true, true)
         ];
-        var nPts = series[0].pts.length;
+        var nPts = Math.max(series[0].pts.length, series[1].pts.length);
+        var both72 = series[0].pts.length === 4 && series[1].pts.length === 4;
         var horizons = [{ t: "Enrolment", s: "12 Dec" },
                         { t: "+1 h", s: "12 Dec" },
-                        { t: "+24 h", s: "13 Dec" }].slice(0, nPts);
-        var zoneLines = nPts === 3
+                        { t: "+24 h", s: "13 Dec" },
+                        { t: "+72 h", s: "15 Dec" }].slice(0, nPts);
+        var zoneLines = both72 ? []
+          : nPts === 4
+          ? (mob ? ["W2 +72 h", "scheduled", "15 Dec"]
+                 : ["W2 +72 h scheduled 15 Dec", "not yet collected"])
+          : nPts === 3
           ? (mob ? ["+72 h", "scheduled", "15 Dec", "not yet", "collected"]
                  : ["+72 h", "scheduled 15 Dec", "not yet collected"])
           : ["+24 h / +72 h", "scheduled", "not yet collected"];
         var W = mob ? 340 : 720, H = mob ? 316 : 348;
         var x0 = mob ? 34 : 46, x1 = mob ? 334 : 706;
         var y0 = mob ? 52 : 40, y1 = mob ? 258 : 294;
-        var fracs = nPts === 3 ? [0.07, 0.38, 0.69] : [0.10, 0.45];
+        var fracs = nPts === 4 ? [0.05, 0.28, 0.51, 0.74]
+          : nPts === 3 ? [0.07, 0.38, 0.69] : [0.10, 0.45];
         var catX = fracs.map(function (f) { return x0 + f * (x1 - x0); });
         var zoneX = x0 + 0.90 * (x1 - x0);
         var Y = function (pct) { return y1 - (pct / 60) * (y1 - y0); };
         var svg = '<svg viewBox="0 0 ' + W + " " + H +
           '" role="presentation" aria-hidden="true">';
-        /* Scheduled zone: shaded, dashed edge, no data drawn in it. */
-        svg += '<rect x="' + (zoneX - (mob ? 34 : 58)) + '" y="' + (y0 - 8) +
+        /* Scheduled zone: shaded, dashed edge, no data drawn in it.
+           Removed once both +72 h points are collected. */
+        if (!both72) svg += '<rect x="' + (zoneX - (mob ? 34 : 58)) + '" y="' + (y0 - 8) +
           '" width="' + (x1 - zoneX + (mob ? 34 : 58)) + '" height="' +
           (y1 - y0 + 8) + '" fill="#e8edf2"></rect>' +
           '<line x1="' + zoneX + '" y1="' + (y0 - 8) + '" x2="' + zoneX +
@@ -1920,7 +2072,7 @@
            end labels at the top of the plot. */
         zoneLines.forEach(function (line, i) {
           svg += '<text x="' + zoneX + '" y="' +
-            (Y(16) + i * 16).toFixed(1) +
+            ((nPts === 4 ? Y(10) : Y(16)) + i * 16).toFixed(1) +
             '" text-anchor="middle" font-size="' + (mob ? 11 : 12) +
             '" fill="#46525e">' + esc(line) + "</text>";
         });
@@ -1983,13 +2135,16 @@
                   '" stroke="#ffffff" stroke-width="1.5"></rect>'
                 : '<circle cx="' + cx + '" cy="' + cy + '" r="5.5" fill="' +
                   sr.color + '" stroke="#ffffff" stroke-width="1.5"></circle>');
-            var last = i === sr.pts.length - 1 && nPts === 3;
+            var last = i === sr.pts.length - 1 && sr.pts.length >= 3;
             if (last) {
               var endTxt = p.pct.toFixed(1) + "% (" + p.k + "/" + p.n + ")";
               var pairTxt = "paired " + fmtPp(p.diff, 2) +
                 (mob ? "" : " vs enrolment");
               if (mob) {
-                var ey = si === 0 ? cy - 42 : cy + 22;
+                /* Both +72 h points sit at ≈0: stack both label blocks
+                   above the points, clear of the axis labels. */
+                var ey = both72 ? (si === 0 ? cy - 34 : cy - 66)
+                                : (si === 0 ? cy - 42 : cy + 22);
                 svg += '<text x="' + (cx - 14) + '" y="' + ey +
                   '" text-anchor="middle" font-size="12" font-weight="800" fill="' +
                   sr.color + '">' + esc(endTxt) + "</text>" +
@@ -1998,7 +2153,8 @@
                   sr.color + '">' + esc(pairTxt) + "</text>";
               } else {
                 svg += '<text x="' + (W - 6) + '" y="' +
-                  (si === 0 ? cy - 14 : cy + 24) +
+                  (both72 ? (si === 0 ? cy - 30 : cy - 8)
+                          : (si === 0 ? cy - 14 : cy + 24)) +
                   '" text-anchor="end" font-size="13.5" font-weight="800" fill="' +
                   sr.color + '">' + esc(endTxt + " · " + pairTxt) + "</text>";
               }
@@ -2025,12 +2181,20 @@
                     " vs enrolment (95% CI " + fmtPp(p.diffCI[0], 2) + " to " +
                     fmtPp(p.diffCI[1], 2) + ")" : "");
               }).join("; ");
-          }).join(". ") + ". " + zoneLines.join(", ") +
-          " — no future point is drawn. Exact values are in the table below.");
+          }).join(". ") + ". " +
+          (zoneLines.length ? zoneLines.join(", ") +
+            " — no future point is drawn. " : "") +
+          "Exact values are in the table below.");
         setText("newborn-step-source",
           "Same 500 addresses per window re-queried at each horizon; whiskers " +
           "= Wilson 95% CIs (within-window). " +
-          (nPts === 3
+          (both72
+            ? "Pooled +72 h " + (extra.newborn72h.k + extra.newborn2_72h.k) +
+              "/" + (extra.newborn72h.n + extra.newborn2_72h.n) + " (" +
+              ((extra.newborn72h.k + extra.newborn2_72h.k) /
+               (extra.newborn72h.n + extra.newborn2_72h.n) * 100).toFixed(1) +
+              "%) is descriptive only and is not plotted. "
+            : nPts >= 3 && extra.newborn24h && extra.newborn2_24h
             ? "Pooled +24 h " + (extra.newborn24h.k + extra.newborn2_24h.k) +
               "/" + (extra.newborn24h.n + extra.newborn2_24h.n) + " (" +
               ((extra.newborn24h.k + extra.newborn2_24h.k) /
@@ -2039,7 +2203,45 @@
             : "") +
           "Exact values in the table below. Data by CoinGecko API.");
         var note = el("newborn-step-note");
-        if (note && nPts === 3) {
+        if (note && both72) {
+          function countBar72(rows, field, thr) {
+            return rows.filter(function (r) {
+              return r.found !== false && r[field] >= thr;
+            }).length;
+          }
+          function bars(w, qq24, qq72, label) {
+            var e = w.enrol.pools, h = qq24.data.pools, t = qq72.data.pools;
+            return label + ": reserve ≥ $1,000 " +
+              countBar72(e, "reserve_in_usd", 1000) + " → " +
+              countBar72(h, "reserve_in_usd", 1000) + " → " +
+              countBar72(t, "reserve_in_usd", 1000) +
+              " (enrolment → +24 h → +72 h), while volume ≥ $10 went " +
+              countBar72(e, "volume_h24_usd", 10) + " → " +
+              countBar72(h, "volume_h24_usd", 10) + " → " +
+              countBar72(t, "volume_h24_usd", 10) + " and ≥ 2 trades " +
+              countBar72(e, "tx_count_h24", 2) + " → " +
+              countBar72(h, "tx_count_h24", 2) + " → " +
+              countBar72(t, "tx_count_h24", 2);
+          }
+          note.innerHTML =
+            "<strong>By three days both windows are ≈0 — the collapse " +
+            "is between +24 h and +72 h, and it is activity, not " +
+            "liquidity.</strong> Window 1 held at +24 h (" +
+            fmtPp(extra.newborn24h.diff, 2) + " paired) then fell to " +
+            extra.newborn72h.k + "/" + extra.newborn72h.n + " at +72 h (" +
+            fmtPp(extra.newborn72h.diff, 2) + "); window 2 fell at +24 h (" +
+            fmtPp(extra.newborn2_24h.diff, 2) + ") and is " +
+            extra.newborn2_72h.k + "/" + extra.newborn2_72h.n + " at +72 h (" +
+            fmtPp(extra.newborn2_72h.diff, 2) + "). " +
+            bars(nb, extra.newborn24h, extra.newborn72h, "Window 1") + "; " +
+            bars(nb2, extra.newborn2_24h, extra.newborn2_72h, "window 2") +
+            " (recomputed from per-pool rows). &ldquo;No first-hour " +
+            "cliff&rdquo; is a first-hour, pump.fun statement — day one " +
+            "depends on the birth window, and by day three neither " +
+            "window trades. Nothing between +24 h and +72 h was " +
+            "observed: no day-of-death, no half-life. Two windows, one " +
+            "morning; why they diverge at +24 h is not ascertained.";
+        } else if (note && nPts >= 3 && extra.newborn24h && extra.newborn2_24h) {
           function countBar(rows, field, thr) {
             return rows.filter(function (r) {
               return r.found !== false && r[field] >= thr;

@@ -1,7 +1,7 @@
 {
   "kind": "panels_manifest",
-  "manifest_generated_at_utc": "2026-12-15T03:47:31Z",
-  "manifest_generated_at_wib": "2026-12-15T10:47:31+07:00",
+  "manifest_generated_at_utc": "2026-12-15T08:43:44Z",
+  "manifest_generated_at_wib": "2026-12-15T15:43:44+07:00",
   "liveness": "static_snapshots_not_live",
   "liveness_note": "Every panel is a point-in-time snapshot or re-check with the generated_at stamp shown. Nothing here is live/streaming data; do not label any panel LIVE.",
   "definition": "Active-Alive = reserve >= $1,000 AND volume_h24 >= $10 AND tx_count_h24 >= 2. Wilson 95% CIs; % suppressed when n<30. Cohorts are thin birth slices at the young edge of each age bin.",
@@ -112,23 +112,19 @@
       "file_sha256": "c4dfba586bafc06f0f755f28b1880e03768f1c3ec99bb8845291c83c748a7ce1"
     },
     {
-      "id": "newborn-requery-72h-pending",
-      "label": "Newborn cohort re-query +72h (planned)",
+      "id": "newborn-requery-72h",
+      "label": "Newborn cohort re-query +72h",
       "kind": "newborn_requery",
-      "status": "pending",
-      "generated_at_utc": null,
-      "generated_at_wib": null,
-      "data_as_of_display": null,
+      "status": "collected",
+      "generated_at_utc": "2026-12-15T06:37:03Z",
+      "generated_at_wib": "2026-12-15T13:37:03+07:00",
+      "data_as_of_display": "15 Dec 2026 06:37 UTC / 15 Dec 2026 13:37 WIB",
       "n": 500,
-      "source": "CoinGecko Pro API GET /onchain/networks/solana/pools/{address}, same enrolled addresses one by one (planned)",
-      "file": null,
-      "raw_file": null,
-      "note": "NOT collected yet \u2014 no data, no stamp. Scheduled 2026-12-15T06:29:41Z UTC / 2026-12-15T13:29:41+07:00 WIB; do not display as measured.",
-      "planned_for_utc": "2026-12-15T06:29:41Z",
-      "planned_for_wib": "2026-12-15T13:29:41+07:00",
-      "command": "python3 scripts/newborn_requery.py --at 72h",
-      "expected_api_calls": 500,
-      "expected_runtime": "~8 minutes"
+      "source": "CoinGecko Pro API GET /onchain/networks/solana/pools/{address}, same enrolled addresses one by one",
+      "file": "data/newborn-requery-72h-20261215T063016Z.json",
+      "raw_file": "data/raw/newborn-requery-72h-20261215T063016Z.json",
+      "note": "Fetch window 2026-12-15T06:30:16Z to 2026-12-15T06:37:03Z UTC; found 500/500; Active-Alive 7/500 = 1.4% of enrolled.",
+      "file_sha256": "261d8424201858c68d5a8b840c2a03974f75ecfa2fce69c0df632e76dff03c36"
     },
     {
       "id": "newborn2-enrol",
@@ -176,23 +172,19 @@
       "file_sha256": "c54e02b41bf3b22b90f053a16598c5b0572c691446f2eec08248369e286e581c"
     },
     {
-      "id": "newborn2-requery-72h-pending",
-      "label": "Newborn cohort re-query window 2 +72h (planned)",
+      "id": "newborn2-requery-72h",
+      "label": "Newborn cohort re-query window 2 +72h",
       "kind": "newborn_requery",
-      "status": "pending",
-      "generated_at_utc": null,
-      "generated_at_wib": null,
-      "data_as_of_display": null,
+      "status": "collected",
+      "generated_at_utc": "2026-12-15T08:43:17Z",
+      "generated_at_wib": "2026-12-15T15:43:17+07:00",
+      "data_as_of_display": "15 Dec 2026 08:43 UTC / 15 Dec 2026 15:43 WIB",
       "n": 500,
-      "source": "CoinGecko Pro API GET /onchain/networks/solana/pools/{address}, same enrolled addresses one by one (planned)",
-      "file": null,
-      "raw_file": null,
-      "note": "NOT collected yet \u2014 no data, no stamp. Scheduled 2026-12-15T08:36:00Z UTC / 2026-12-15T15:36:00+07:00 WIB; do not display as measured.",
-      "planned_for_utc": "2026-12-15T08:36:00Z",
-      "planned_for_wib": "2026-12-15T15:36:00+07:00",
-      "command": "python3 scripts/newborn_requery.py --at 72h --prefix newborn2 --enrol data/newborn2-enrol-20261212T083600Z.json",
-      "expected_api_calls": 500,
-      "expected_runtime": "~8 minutes"
+      "source": "CoinGecko Pro API GET /onchain/networks/solana/pools/{address}, same enrolled addresses one by one",
+      "file": "data/newborn2-requery-72h-20261215T083601Z.json",
+      "raw_file": "data/raw/newborn2-requery-72h-20261215T083601Z.json",
+      "note": "Fetch window 2026-12-15T08:36:01Z to 2026-12-15T08:43:17Z UTC; found 500/500; Active-Alive 4/500 = 0.8% of enrolled.",
+      "file_sha256": "9993b1257e10154200f746e32766a26ed60d74bb016647a4231bd6e5e42e92db"
     },
     {
       "id": "agegrid",
@@ -244,15 +236,15 @@
       "label": "Newborn venue split + pooled two-window",
       "kind": "newborn_venue_split_analysis",
       "status": "collected",
-      "generated_at_utc": "2026-12-13T08:43:30Z",
-      "generated_at_wib": "2026-12-13T15:43:30+07:00",
-      "data_as_of_display": "13 Dec 2026 08:43 UTC / 13 Dec 2026 15:43 WIB",
+      "generated_at_utc": "2026-12-15T08:43:39Z",
+      "generated_at_wib": "2026-12-15T15:43:39+07:00",
+      "data_as_of_display": "15 Dec 2026 08:43 UTC / 15 Dec 2026 15:43 WIB",
       "n": 1000,
       "source": "Derived analysis (0 API calls) of newborn enrolment/+1h per-pool rows, split by enrolment dex",
       "file": "data/newborn-venue-split.json",
       "raw_file": null,
       "note": "Copy-ready disclosure text inside the file; pooled CI is within-window over n=2 windows ~2h apart on 12 Dec.",
-      "file_sha256": "98a560b0790b46d9e4d3726a1d66ef98111d63fdd6e92b2913cabd29f2a6b744"
+      "file_sha256": "83f6d5fb889876428f03710d27860bb4e4f220af1dc6f8443505d807a7251737"
     },
     {
       "id": "followup2",
@@ -289,15 +281,15 @@
       "label": "Collected pools: scale, history, routes",
       "kind": "collected_summary_analysis",
       "status": "collected",
-      "generated_at_utc": "2026-12-15T03:47:28Z",
-      "generated_at_wib": "2026-12-15T10:47:28+07:00",
-      "data_as_of_display": "15 Dec 2026 03:47 UTC / 15 Dec 2026 10:47 WIB",
-      "n": 29289,
+      "generated_at_utc": "2026-12-15T08:43:42Z",
+      "generated_at_wib": "2026-12-15T15:43:42+07:00",
+      "data_as_of_display": "15 Dec 2026 08:43 UTC / 15 Dec 2026 15:43 WIB",
+      "n": 29291,
       "source": "Derived analysis (0 API calls) of every collected panel; searchable index data/collected-index.json (collected pools only, last observation, not live)",
       "file": "data/collected-summary.json",
       "raw_file": null,
-      "note": "Distinct pools 29289, observations 42070, cross-sectional distinct 27636; rebuild with scripts/build_collected_index.py after any new panel, recount scripts/verify_collected.py.",
-      "file_sha256": "7868b9d9a89f382d72ebeb5c61d4c889e1f487193ce141aa912f2aa49f0ac28d"
+      "note": "Distinct pools 29291, observations 43108, cross-sectional distinct 27636; rebuild with scripts/build_collected_index.py after any new panel, recount scripts/verify_collected.py.",
+      "file_sha256": "5ead83e16a9fc3fe1cb3ad28d99481a2394a05c970e748d41c7d2735386c7976"
     }
   ]
 }
