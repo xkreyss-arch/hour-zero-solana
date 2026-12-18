@@ -1,7 +1,7 @@
 {
   "kind": "panels_manifest",
-  "manifest_generated_at_utc": "2026-12-17T23:48:26Z",
-  "manifest_generated_at_wib": "2026-12-18T06:48:26+07:00",
+  "manifest_generated_at_utc": "2026-12-18T01:48:09Z",
+  "manifest_generated_at_wib": "2026-12-18T08:48:09+07:00",
   "liveness": "static_snapshots_not_live",
   "liveness_note": "Every panel is a point-in-time snapshot or re-check with the generated_at stamp shown. Nothing here is live/streaming data; do not label any panel LIVE.",
   "definition": "Active-Alive = reserve >= $1,000 AND volume_h24 >= $10 AND tx_count_h24 >= 2. Wilson 95% CIs; % suppressed when n<30. Cohorts are thin birth slices at the young edge of each age bin.",
@@ -266,30 +266,30 @@
       "label": "Latest snapshot (refresh panel)",
       "kind": "refresh_snapshot",
       "status": "collected",
-      "generated_at_utc": "2026-12-17T23:45:08Z",
-      "generated_at_wib": "2026-12-18T06:45:08+07:00",
-      "data_as_of_display": "17 Dec 2026 23:45 UTC / 18 Dec 2026 06:45 WIB",
-      "n": 1453,
+      "generated_at_utc": "2026-12-18T01:44:49Z",
+      "generated_at_wib": "2026-12-18T08:44:49+07:00",
+      "data_as_of_display": "18 Dec 2026 01:44 UTC / 18 Dec 2026 08:44 WIB",
+      "n": 1280,
       "source": "CoinGecko Pro API megafilter, replication-2 method (target 220/cohort) + 72-80h/336-360h extension slices; refreshed about every 3h, pointer site/data/refresh-latest.json",
-      "file": "data/refresh-20261217T234508Z.json",
-      "raw_file": "data/raw/refresh-20261217T234508Z.json",
-      "note": "Refresh #50 archived; fetch window 2026-12-17T23:45:08Z to 2026-12-17T23:47:46Z UTC; per-cohort n=220/200/220/220/153/220/220; \u03941h = -4.09pp. Cross-sectional indexed-only shares, not survival rates; frozen panels unchanged.",
-      "file_sha256": "badd7c0344f9e855aa8af72f5621168daf526a2ba5db5b8d6f720d67cfbf8d00"
+      "file": "data/refresh-20261218T014449Z.json",
+      "raw_file": "data/raw/refresh-20261218T014449Z.json",
+      "note": "Refresh #51 archived; fetch window 2026-12-18T01:44:49Z to 2026-12-18T01:47:18Z UTC; per-cohort n=220/220/44/220/220/136/220; \u03941h = -4.55pp. Cross-sectional indexed-only shares, not survival rates; frozen panels unchanged.",
+      "file_sha256": "0e435ef548cbf9421814e454122582dfefbc01576d49dd598c39aba5aeff1f32"
     },
     {
       "id": "collected-summary",
       "label": "Collected pools: scale, history, routes",
       "kind": "collected_summary_analysis",
       "status": "collected",
-      "generated_at_utc": "2026-12-17T23:48:11Z",
-      "generated_at_wib": "2026-12-18T06:48:11+07:00",
-      "data_as_of_display": "17 Dec 2026 23:48 UTC / 18 Dec 2026 06:48 WIB",
-      "n": 47713,
+      "generated_at_utc": "2026-12-18T01:47:52Z",
+      "generated_at_wib": "2026-12-18T08:47:52+07:00",
+      "data_as_of_display": "18 Dec 2026 01:47 UTC / 18 Dec 2026 08:47 WIB",
+      "n": 48521,
       "source": "Derived analysis (0 API calls) of every collected panel; searchable index data/collected-index.json (collected pools only, last observation, not live)",
       "file": "data/collected-summary.json",
       "raw_file": null,
-      "note": "Distinct pools 47713, observations 77870, cross-sectional distinct 46058; rebuild with scripts/build_collected_index.py after any new panel, recount scripts/verify_collected.py.",
-      "file_sha256": "214368a07f452e1c6608fb1e7f40a417c86884936c7971ccafbd5dabc3df9516"
+      "note": "Distinct pools 48521, observations 79150, cross-sectional distinct 46866; rebuild with scripts/build_collected_index.py after any new panel, recount scripts/verify_collected.py.",
+      "file_sha256": "3318cdadf0ff207675fcbfebd38d129c9452dbed06d5495108623e06518e5afa"
     }
   ]
 }
