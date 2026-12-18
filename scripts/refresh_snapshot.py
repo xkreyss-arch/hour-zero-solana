@@ -98,7 +98,14 @@ def pooled_block(panel, archive_rel):
         "file": archive_rel,
         "cohort_0_1h_kn": [c01["n_active_alive"], c01["n"]],
         "cohort_1_6h_kn": [c16["n_active_alive"], c16["n"]],
-        "delta_1h_pp": panel["delta_1h_pp"]})
+        # Direct k/n delta, like every prior snapshot above. The panel
+        # headline delta_1h_pp is the difference of the rounded cohort
+        # percentages and can differ by 0.01pp; mixing the two in the
+        # snapshot-level t-interval broke verify_refresh (18 Dec 2026:
+        # 15.46 headline vs 15.45 direct, t-interval upper 7.32 vs 7.31).
+        "delta_1h_pp": round(
+            100.0 * c01["n_active_alive"] / c01["n"]
+            - 100.0 * c16["n_active_alive"] / c16["n"], 2)})
     pk1 = sum(s["cohort_0_1h_kn"][0] for s in per_snapshot)
     pn1 = sum(s["cohort_0_1h_kn"][1] for s in per_snapshot)
     pk2 = sum(s["cohort_1_6h_kn"][0] for s in per_snapshot)
@@ -145,8 +152,12 @@ def rederive_pooled(archive_path):
         "corrected_at_utc": fc.iso(fc.now()),
         "reason": "pooled block recomputed from stored per-pool rows "
                   "across Snapshot 1, both replications and every "
-                  "refresh archive up to this one (an earlier pooled "
-                  "block dropped the previous refresh archive). "
+                  "refresh archive up to this one, with the current "
+                  "snapshot's per-snapshot delta computed directly "
+                  "from k/n like every prior snapshot (the headline "
+                  "delta is the difference of rounded cohort "
+                  "percentages and can differ by 0.01pp, which broke "
+                  "the t-interval recount on 18 Dec 2026). "
                   "Per-pool rows and raw pages unchanged; no new "
                   "API calls.",
     }
@@ -340,7 +351,12 @@ def main(argv=None):
         "file": "data/refresh-%s.json" % st,
         "cohort_0_1h_kn": [c01["n_active_alive"], c01["n"]],
         "cohort_1_6h_kn": [c16["n_active_alive"], c16["n"]],
-        "delta_1h_pp": delta})
+        # Direct k/n delta, like every prior snapshot above (see
+        # pooled_block: headline delta is rounded-pct difference and
+        # can differ by 0.01pp).
+        "delta_1h_pp": round(
+            100.0 * c01["n_active_alive"] / c01["n"]
+            - 100.0 * c16["n_active_alive"] / c16["n"], 2)})
     pk1 = sum(s["cohort_0_1h_kn"][0] for s in per_snapshot)
     pn1 = sum(s["cohort_0_1h_kn"][1] for s in per_snapshot)
     pk2 = sum(s["cohort_1_6h_kn"][0] for s in per_snapshot)
