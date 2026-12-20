@@ -1,7 +1,7 @@
 {
   "kind": "pumpswap_fate_table",
-  "generated_at": "2026-12-20T21:47:23Z",
-  "generated_at_wib": "2026-12-21T04:47:23+07:00",
+  "generated_at": "2026-12-20T23:47:34Z",
+  "generated_at_wib": "2026-12-21T06:47:34+07:00",
   "api_calls_this_run": 0,
   "liveness": "derived_analysis_of_static_snapshots_not_live",
   "definition": "Fate of PumpSwap pools between baseline and horizon, mutually exclusive classes by precedence: destination present > not indexed > strong LP-withdrawal pattern (baseline >= $1,000, horizon < $1, still indexed on pumpswap, no destination, FDV ratio >= 0.5) > still indexed near-zero (< $1) > still indexed $1-$999 > still indexed >= $1,000 > indeterminate. Denominators: all pumpswap at baseline; baseline reserve >= $1,000; collapse subset (baseline >= $1,000 and horizon < $1,000 / not indexed / destination). % suppressed when denominator < 30 (repo rule).",
