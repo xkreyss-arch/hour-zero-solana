@@ -1,38 +1,38 @@
 {
  "kind": "collected_summary",
- "generated_at": "2026-12-21T13:47:41Z",
- "derived_at_utc": "2026-12-21T13:47:41Z",
+ "generated_at": "2026-12-21T15:47:17Z",
+ "derived_at_utc": "2026-12-21T15:47:17Z",
  "liveness": "derived_from_static_snapshots_not_live",
  "definition": "Active-Alive = reserve >= $1,000 AND volume_h24 >= $10 AND tx_count_h24 >= 2, recomputed from per-pool rows (stored flags/summaries ignored).",
  "note": "Distinct pools = distinct pool addresses across every collected panel below (re-queried pools counted once); observation rows count repeats. Cross-sectional distinct = Snapshot 1 + replications + refreshes only. Venue = CoinGecko dex id where a pool trades, not a launchpad and not a Solana program id (program ids are not in the collected data). The searchable index covers only these collected pools at their last observation; it is not a live checker.",
  "totals": {
-  "distinct_pools": 75739,
-  "distinct_base_tokens": 72130,
-  "observation_rows": 134624,
-  "cross_sectional_distinct_pools": 74084,
+  "distinct_pools": 76412,
+  "distinct_base_tokens": 72776,
+  "observation_rows": 136098,
+  "cross_sectional_distinct_pools": 74757,
   "n_venues": 19,
   "n_graduated_distinct": 60
  },
  "venues": [
   {
    "dex": "pump-fun",
-   "distinct_pools": 56073
+   "distinct_pools": 56494
   },
   {
    "dex": "meteora-damm-v2",
-   "distinct_pools": 9107
+   "distinct_pools": 9287
   },
   {
    "dex": "pumpswap",
-   "distinct_pools": 5647
+   "distinct_pools": 5678
   },
   {
    "dex": "meteora-dbc",
-   "distinct_pools": 2238
+   "distinct_pools": 2261
   },
   {
    "dex": "raydium-launchlab",
-   "distinct_pools": 720
+   "distinct_pools": 724
   },
   {
    "dex": "stonkfun",
@@ -40,23 +40,23 @@
   },
   {
    "dex": "raydium",
-   "distinct_pools": 349
+   "distinct_pools": 352
   },
   {
    "dex": "orca",
-   "distinct_pools": 240
+   "distinct_pools": 245
   },
   {
    "dex": "raydium-clmm",
-   "distinct_pools": 238
+   "distinct_pools": 240
   },
   {
    "dex": "bags-fm",
-   "distinct_pools": 222
+   "distinct_pools": 223
   },
   {
    "dex": "meteora-dlmm-pro",
-   "distinct_pools": 201
+   "distinct_pools": 203
   },
   {
    "dex": "meteora",
@@ -68,7 +68,7 @@
   },
   {
    "dex": "moonshot",
-   "distinct_pools": 39
+   "distinct_pools": 40
   },
   {
    "dex": "fluxbeam",
@@ -1138,6 +1138,17 @@
    "k_1_6h": 89,
    "n_1_6h": 220,
    "delta_1h_pp": 14.55
+  },
+  {
+   "label": "Refresh",
+   "file": "data/refresh-20261221T154449Z.json",
+   "generated_at": "2026-12-21T15:44:49Z",
+   "n": 1474,
+   "k_0_1h": 119,
+   "n_0_1h": 220,
+   "k_1_6h": 113,
+   "n_1_6h": 220,
+   "delta_1h_pp": 2.73
   }
  ],
  "refresh_intervals_hours": [
@@ -1229,7 +1240,8 @@
   2.0,
   2.0,
   2.01,
-  2.0
+  2.0,
+  1.99
  ],
  "sources": [
   {
@@ -1746,6 +1758,11 @@
    "file": "data/refresh-20261221T134524Z.json",
    "generated_at": "2026-12-21T13:45:24Z",
    "n_rows": 1376
+  },
+  {
+   "file": "data/refresh-20261221T154449Z.json",
+   "generated_at": "2026-12-21T15:44:49Z",
+   "n_rows": 1474
   },
   {
    "file": "data/replication-20261211T182212Z.json",
