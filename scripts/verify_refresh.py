@@ -109,10 +109,15 @@ def main():
         ages = sorted((start - datetime.fromisoformat(
             r["pool_created_at"].replace("Z", "+00:00"))
             ).total_seconds() / 3600.0 for r in crows)
+        median_ok = (c["median_age_hours"] is None if not ages else
+                     c["median_age_hours"] is not None
+                     and abs(statistics.median(ages)
+                             - c["median_age_hours"]) < 0.01)
         check("%s ages inside window + median" % c["id"],
               all(c["age_hours_min"] <= a < c["age_hours_max"] for a in ages)
-              and abs(statistics.median(ages) - c["median_age_hours"]) < 0.01,
-              "median %.3fh" % statistics.median(ages))
+              and median_ok,
+              "median %s" % ("None (empty cohort)" if not ages
+                             else "%.3fh" % statistics.median(ages)))
         dex = {}
         for r in crows:
             d = r["dex"] or "unknown"
